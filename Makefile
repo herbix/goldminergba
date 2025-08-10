@@ -34,12 +34,12 @@ GRAPHICS	:= gfx
 #---------------------------------------------------------------------------------
 ARCH	:=	-mthumb -mthumb-interwork
 
-#-O2
-CFLAGS	:=	-std=c++11 -g -Wall\
+CFLAGS	:=	-std=c++11 -g -Wall -O2\
 		-mcpu=arm7tdmi -mtune=arm7tdmi\
 		$(ARCH)
 
 CFLAGS	+=	$(INCLUDE)
+CFLAGS  +=  $(DEBUG_CFLAGS)
 
 CXXFLAGS	:=	$(CFLAGS) -fno-rtti -fno-exceptions
 
@@ -121,6 +121,10 @@ export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 $(BUILD):
 	@[ -d $@ ] || mkdir -p $@
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+
+#---------------------------------------------------------------------------------
+debug: export DEBUG_CFLAGS := -DDEBUG -O0
+debug: $(BUILD)
 
 #---------------------------------------------------------------------------------
 clean:

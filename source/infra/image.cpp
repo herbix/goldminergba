@@ -1,0 +1,21 @@
+#include "image.h"
+
+ImageData::ImageData(const uint8_t *data)
+    : data(*(struct image_data*)data) {
+}
+
+TileMapData::TileMapData(const uint8_t *data)
+    : data(*(struct tile_map_data*)data) {
+}
+
+AnimData::AnimData(const uint8_t *data)
+    : data(*(struct anim_data*)data),
+      layer_frames((const struct anim_layer_frame_data*)(data + sizeof(struct anim_data))),
+      img_frames((const struct anim_img_frame_data*)(data + sizeof(struct anim_data) + sizeof(struct anim_layer_frame_data) * this->data.layer_num * this->data.frame_num)),
+      img_data(data + (sizeof(struct anim_data) + sizeof(struct anim_layer_frame_data) * this->data.layer_num * this->data.frame_num + sizeof(struct anim_img_frame_data) * this->data.img_num + 3) / 4 * 4) {
+}
+
+PaletteData::PaletteData(const uint8_t *data, const u32 size)
+    : palette(*(const COLOR(*)[][16])data),
+      num_palettes(size / sizeof(COLOR) / 16) {
+}

@@ -1,0 +1,73 @@
+#ifndef _INFRA_IMAGE_H_
+#define _INFRA_IMAGE_H_
+
+#include <tonc.h>
+#include "vram_manager.h"
+
+struct image_data {
+	const u16 bytes_per_row;
+	const u16 width;
+	const u16 height;
+    const u16 padding;
+	const u8 data[];
+};
+
+class ImageData {
+    public:
+        ImageData(const uint8_t *data);
+        const struct image_data &data;
+};
+
+struct tile_map_data {
+	const u16 width;
+	const u16 height;
+	const u16 data[];
+};
+
+class TileMapData {
+    public:
+        TileMapData(const uint8_t *data);
+        const struct tile_map_data &data;
+};
+
+struct anim_layer_frame_data {
+	const u16 img_index;
+	const s16 x;
+	const s16 y;
+};
+
+struct anim_img_frame_data {
+	const u8 palette;
+	const u8 x;
+	const u8 y;
+	const u8 width;
+	const u8 height;
+};
+
+struct anim_data {
+	const u16 layer_num;
+	const u16 frame_num;
+	const u16 img_num;
+	// const struct anim_layer_frame_data frames[layer_num][frame_num];
+	// const struct anim_img_frame_data img_frames[img_num];
+	// _align to 4 bytes
+	// const struct img_data img;
+};
+
+class AnimData {
+    public:
+        AnimData(const uint8_t *data);
+        const struct anim_data &data;
+        const struct anim_layer_frame_data* const layer_frames;
+        const struct anim_img_frame_data* const img_frames;
+        const ImageData img_data;
+};
+
+class PaletteData {
+    public:
+        PaletteData(const uint8_t *data, const u32 size);
+        const COLOR (&palette)[][16];
+        const u32 num_palettes;
+};
+
+#endif
