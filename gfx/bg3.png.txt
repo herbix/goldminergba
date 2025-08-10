@@ -1,0 +1,4 @@
+input=bg3.png
+tile=false
+palette=bgpalette.png
+paletteIndex=2
