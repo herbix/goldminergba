@@ -2,7 +2,6 @@
 #define _INFRA_IMAGE_H_
 
 #include <tonc.h>
-#include "vram_manager.h"
 
 struct image_data {
 	const u16 bytes_per_row;
@@ -66,6 +65,8 @@ class AnimData {
 class PaletteData {
     public:
         PaletteData(const uint8_t *data, const u32 size);
+		void set_bg_palette(const u8 data_index, const u8 palette_index);
+		void set_obj_palette(const u8 data_index, const u8 palette_index);
         const COLOR (&palette)[][16];
         const u32 num_palettes;
 };

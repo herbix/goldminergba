@@ -79,7 +79,7 @@ VramManager::~VramManager() {
 
 VramSurface& VramManager::allocate_surface(const u8 char_block_id, const u8 width, const u8 height, const bool bpp8) {
     u32 from = MEM_VRAM + char_block_id * CBB_SIZE;
-    u32 to = MEM_VRAM + (char_block_id + (char_block_id < 4 ? 1 : 2)) * CBB_SIZE;
+    u32 to = MEM_VRAM + (char_block_id + (char_block_id == 3 ? 1 : 2)) * CBB_SIZE;
     u32 tile_size = bpp8 ? 64 : 32;
     u32 size = tile_size * width * height;
 
@@ -99,10 +99,18 @@ VramSurface& VramManager::allocate_surface(const u8 char_block_id, const u8 widt
 
     VramSurface *result;
     if (it == unused_vram.end()) {
-        result = new VramSurface(*this, char_block_id, width, height, bpp8, nullptr, 0);
+        if (bpp8) {
+            result = new VramSurface8Bpp(*this, char_block_id, width, height, nullptr, 0);
+        } else {
+            result = new VramSurface4Bpp(*this, char_block_id, width, height, nullptr, 0);
+        }
     } else {
         split_vram_manager_node(unused_vram, it, aligned_base_ptr, size);
-        result = new VramSurface(*this, char_block_id, width, height, bpp8, (void*)aligned_base_ptr, size);
+        if (bpp8) {
+            result = new VramSurface8Bpp(*this, char_block_id, width, height, (void*)aligned_base_ptr, size);
+        } else {
+            result = new VramSurface4Bpp(*this, char_block_id, width, height, (void*)aligned_base_ptr, size);
+        }
     }
 
     allocated_surfaces.push_back(result);
@@ -185,9 +193,9 @@ void VramManager::deallocate_vram(void *p, u32 size) {
     unused_vram.insert(it, { .base_ptr = ptr, .size = size });
 }
 
-VramSurface::VramSurface(VramManager& mgr, const u8 char_block_id, const u8 width, const u8 height, const bool bpp8, void *base_ptr, const u32 size)
-    : manager(mgr), char_block_id(char_block_id), width(width), height(height), bpp8(bpp8), base_ptr(base_ptr), size(size),
-    base_index(base_ptr != nullptr ? ((u32)base_ptr - (MEM_VRAM + char_block_id * CBB_SIZE)) / (bpp8 ? 64 : 32) : 0) {
+VramSurface::VramSurface(VramManager& mgr, const u8 char_block_id, const u8 width, const u8 height, void *base_ptr, const u32 size, const u16 base_index)
+    : char_block_id(char_block_id), tile_width(width), tile_height(height),
+      base_ptr(base_ptr), base_index(base_index), manager(mgr), size(size) {
 }
 
 VramSurface::~VramSurface() {
@@ -195,9 +203,10 @@ VramSurface::~VramSurface() {
 }
 
 VramScreenBlock::VramScreenBlock(VramManager &mgr, void *base_ptr, const u32 size)
-    : manager(mgr), base_ptr(base_ptr), size(size),
+    : base_ptr(base_ptr), 
     sbb_id(base_ptr != nullptr ? ((u32)base_ptr - MEM_VRAM) / SBB_SIZE : 0),
-    sbb_size(size / SBB_SIZE) {
+    sbb_size(size / SBB_SIZE),
+    manager(mgr), size(size) {
 }
 
 VramScreenBlock::~VramScreenBlock() {

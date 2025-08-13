@@ -19,3 +19,13 @@ PaletteData::PaletteData(const uint8_t *data, const u32 size)
     : palette(*(const COLOR(*)[][16])data),
       num_palettes(size / sizeof(COLOR) / 16) {
 }
+
+void PaletteData::set_bg_palette(const u8 data_index, const u8 palette_index) {
+    // 2 * 16 = 32 bytes per palette
+	CpuFastSet(palette[data_index], pal_bg_mem + 16 * palette_index, (32 / 4) | CS_CPY32);
+}
+
+void PaletteData::set_obj_palette(const u8 data_index, const u8 palette_index) {
+    // 2 * 16 = 32 bytes per palette
+	CpuFastSet(palette[data_index], pal_obj_mem + 16 * palette_index, (32 / 4) | CS_CPY32);
+}

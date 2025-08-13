@@ -172,7 +172,7 @@ soundbank.bin soundbank.h : $(AUDIOFILES)
 	@echo $(notdir $<)
 	@java -cp $(DEPSDIR)/../tools/gbagfxhelper.jar io.chaofan.gbagfxhelper.AnimConverter $< $(DEPSDIR)
 
-palette.bin : bgpalette.png minerpalette.png toppanelpalette.png
+palette.bin : bgpalette.png toppanelpalette.png minerpalette.png
 	@echo $(notdir $^)
 	@java -cp $(DEPSDIR)/../tools/gbagfxhelper.jar io.chaofan.gbagfxhelper.PaletteMerger $^ $(DEPSDIR)/palette.bin
 
