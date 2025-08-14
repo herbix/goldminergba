@@ -117,7 +117,32 @@ VramSurface& VramManager::allocate_surface(const u8 char_block_id, const u8 widt
     return *result;
 }
 
-VramScreenBlock& VramManager::allocate_screen_block(const u8 num_sbb) {
+VramScreenBlockRegular& VramManager::allocate_screen_block_regular(const u16 size_def) {
+    return static_cast<VramScreenBlockRegular&>(allocate_screen_block(size_def, false));
+}
+
+VramScreenBlockAffine& VramManager::allocate_screen_block_affine(const u16 size_def) {
+    return static_cast<VramScreenBlockAffine&>(allocate_screen_block(size_def, true));
+}
+
+VramScreenBlock& VramManager::allocate_screen_block(const u16 size_def, const bool affine) {
+    u8 width, height, num_sbb;
+    if (!affine) {
+        switch (size_def) {
+            case BG_REG_32x64: width = 32; height = 64; num_sbb = 2; break;
+            case BG_REG_64x32: width = 64; height = 32; num_sbb = 2; break;
+            case BG_REG_64x64: width = 64; height = 64; num_sbb = 4; break;
+            default: width = 32; height = 32; num_sbb = 1; break;
+        }
+    } else {
+        switch (size_def) {
+            case BG_AFF_32x32: width = 32; height = 32; num_sbb = 1; break;
+            case BG_AFF_64x64: width = 64; height = 64; num_sbb = 2; break;
+            case BG_AFF_128x128: width = 128; height = 128; num_sbb = 8; break;
+            default: width = 16; height = 16; num_sbb = 1; break;
+        }
+    }
+
     u32 size = num_sbb * SBB_SIZE;
     u32 from = MEM_VRAM + VRAM_BG_SIZE - size;
 
@@ -140,10 +165,18 @@ VramScreenBlock& VramManager::allocate_screen_block(const u8 num_sbb) {
 
     VramScreenBlock *result;
     if (not_found) {
-        result = new VramScreenBlock(*this, nullptr, 0); // TODO
+        if (affine) {
+            result = new VramScreenBlockAffine(*this, nullptr, 0, size_def, 0, 0);
+        } else {
+            result = new VramScreenBlockRegular(*this, nullptr, 0, size_def, 0, 0); // TODO
+        }
     } else {
         split_vram_manager_node(unused_vram, it, from, size);
-        result = new VramScreenBlock(*this, (void*)from, size);
+        if (affine) {
+            result = new VramScreenBlockAffine(*this, (void*)from, size, size_def, width, height);
+        } else {
+            result = new VramScreenBlockRegular(*this, (void*)from, size, size_def, width, height);
+        }
     }
 
     allocated_screen_blocks.push_back(result);
@@ -191,24 +224,4 @@ void VramManager::deallocate_vram(void *p, u32 size) {
     }
 
     unused_vram.insert(it, { .base_ptr = ptr, .size = size });
-}
-
-VramSurface::VramSurface(VramManager& mgr, const u8 char_block_id, const u8 width, const u8 height, void *base_ptr, const u32 size, const u16 base_index)
-    : char_block_id(char_block_id), tile_width(width), tile_height(height),
-      base_ptr(base_ptr), base_index(base_index), manager(mgr), size(size) {
-}
-
-VramSurface::~VramSurface() {
-    manager.deallocate_surface(this, base_ptr, size);
-}
-
-VramScreenBlock::VramScreenBlock(VramManager &mgr, void *base_ptr, const u32 size)
-    : base_ptr(base_ptr), 
-    sbb_id(base_ptr != nullptr ? ((u32)base_ptr - MEM_VRAM) / SBB_SIZE : 0),
-    sbb_size(size / SBB_SIZE),
-    manager(mgr), size(size) {
-}
-
-VramScreenBlock::~VramScreenBlock() {
-    manager.deallocate_screen_block(this, base_ptr, size);
 }

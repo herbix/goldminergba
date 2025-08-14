@@ -5,7 +5,6 @@
 #include "miner_anim_bin.h"
 #include "palette_bin.h"
 #include "infra/core.h"
-#include "infra/types.h"
 
 int main(void) {
     irq_init(NULL);
@@ -33,34 +32,34 @@ int main(void) {
     VramSurface &toppaneltiles_surface = vram_manager.allocate_surface(0, toppaneltiles.data.width / 8, toppaneltiles.data.height / 8);
     toppaneltiles_surface.draw_image(toppaneltiles, 0, 0, 0, 0, toppaneltiles.data.width, toppaneltiles.data.height);
 
-    VramScreenBlock& bg_screen_block = vram_manager.allocate_screen_block(1);
-    SCR_ENTRY *screen = se_mem[bg_screen_block.sbb_id];
+    VramScreenBlockRegular& bg_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_64x64);
     for (u16 y = 0, idx = bg_surface.base_index; y < 18; y++) {
         for (u16 x = 0; x < 30; x++, idx++) {
-            screen[y * 32 + x] = idx | SE_PALBANK(0);
+            bg_screen_block[y][x] = idx | SE_PALBANK(0);
         }
     }
 
-    const tilemap_data &toppanel_tiles_data = to_tilemap_data(toppanel_bin);
+    TileMapData toppanel_tiles(toppanel_bin);
 
-    VramScreenBlock& toppanel_screen_block = vram_manager.allocate_screen_block(1);
-    SCR_ENTRY *toppanel_screen = se_mem[toppanel_screen_block.sbb_id];
-    for (u16 y = 0, idx = 0; y < toppanel_tiles_data.height; y++) {
-        for (u16 x = 0; x < toppanel_tiles_data.width; x++, idx++) {
-            toppanel_screen[y * 32 + x] = (toppanel_tiles_data.data[idx] + toppaneltiles_surface.base_index) | SE_PALBANK(4);
+    VramScreenBlockRegular& toppanel_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_32x32);
+    for (u16 y = 0, idx = 0; y < toppanel_tiles.data.height; y++) {
+        for (u16 x = 0; x < toppanel_tiles.data.width; x++, idx++) {
+            toppanel_screen_block[y][x] = (toppanel_tiles.data.data[idx] + toppaneltiles_surface.base_index) | SE_PALBANK(4);
         }
     }
 
-    REG_BG_OFS[2].x = 0;
-    REG_BG_OFS[2].y = 1;
-	REG_BGCNT[2] = BG_SBB(toppanel_screen_block.sbb_id) | BG_CBB(0) | BG_PRIO(3);
-    
-    REG_BG_OFS[3].x = 0;
-    REG_BG_OFS[3].y = -16;
-	REG_BGCNT[3] = BG_SBB(bg_screen_block.sbb_id) | BG_CBB(0) | BG_PRIO(3);
+    REG_DISPCNT = DCNT_MODE0;
 
-	REG_DISPCNT = DCNT_MODE0 | DCNT_BG3 | DCNT_BG2;
+    VramRegularBg toppanel_bg(2);
+    VramRegularBg bg(3);
 
+    toppanel_bg.set_offset(0, 1);
+    toppanel_bg.set_screen_block(toppanel_screen_block, toppaneltiles_surface, 3);
+    toppanel_bg.set_visible(true);
+
+    bg.set_offset(0, -16);
+    bg.set_screen_block(bg_screen_block, bg_surface, 3);
+    bg.set_visible(true);
 
     while (true) {
         VBlankIntrWait();

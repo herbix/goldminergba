@@ -7,7 +7,7 @@
 #define U32S_PER_TILE (BYTES_PER_TILE / sizeof(u32))
 
 VramSurface4Bpp::VramSurface4Bpp(VramManager& mgr, const u8 char_block_id, const u8 width, const u8 height, void *base_ptr, const u32 size)
-    : VramSurface(mgr, char_block_id, width, height, base_ptr, size, base_ptr != nullptr ? ((u32)base_ptr - (MEM_VRAM + char_block_id * CBB_SIZE)) / BYTES_PER_TILE : 0) {
+    : VramSurface(mgr, char_block_id, width, height, base_ptr, size, base_ptr != nullptr ? ((u32)base_ptr - (MEM_VRAM + char_block_id * CBB_SIZE)) / BYTES_PER_TILE : 0, false) {
 }
 
 static void clamp_rect(s16 &x, s16 &y, u16 &w, u16 &h, u16 max_width, u16 max_height) {
