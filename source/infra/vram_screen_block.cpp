@@ -23,24 +23,33 @@ void VramScreenBlock::clear() {
 // VramScreenBlockRegular
 //==================================================
 
-VramScreenBlockRegularRowAccessor::VramScreenBlockRegularRowAccessor(VramScreenBlockRegular &block, const u16 y)
-    : block(block), y(y), sbb_base((block.width / 32) * (y / 32)) {}
-
-SCR_ENTRY& VramScreenBlockRegularRowAccessor::operator[](const u16 x) {
-    u8 sbb = sbb_base + ((x & (block.width - 1)) / 32);
-    return ((SCR_ENTRY*)block.base_ptr)[sbb * 1024 + (y % 32) * 32 + x % 32];
-}
+VramScreenBlockRegular::RowAccessor::RowAccessor(VramScreenBlockRegular &block, const u16 y)
+    : block(block), y(y % 32), sbb_base((block.width / 32) * (y / 32)) {}
 
 VramScreenBlockRegular::VramScreenBlockRegular(VramManager &mgr, void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height)
     : VramScreenBlock(mgr, base_ptr, size, size_def, false, width, height) {
 }
 
-VramScreenBlockRegularRowAccessor VramScreenBlockRegular::operator[](const u16 y) {
-    return VramScreenBlockRegularRowAccessor(*this, y & (height - 1));
+void VramScreenBlockRegular::put_surface(VramSurface &surface, u8 palette_index, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h) {
+    clamp_rect(sx, sy, w, h, surface.tile_width, surface.tile_height);
+    for (u16 y = 0; y < h; y++) {
+        RowAccessor row = (*this)[dy + y];
+        u16 tile_base = surface.base_index + (sy + y) * surface.tile_width + sx;
+        for (u16 x = 0; x < w; x++) {
+            row[dx + x] = (tile_base + x) | SE_PALBANK(palette_index);
+        }
+    }
 }
 
-void VramScreenBlockRegular::put_tilemap(TileMapData &tilemap, s16 x, s16 y, u16 w, u16 h) {
-    // TODO
+void VramScreenBlockRegular::put_tilemap(VramSurface &tileset, TileMapData &tilemap, u8 palette_index, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h) {
+    clamp_rect(sx, sy, w, h, tilemap.data.width, tilemap.data.height);
+    for (u16 y = 0; y < h; y++) {
+        RowAccessor row = (*this)[dy + y];
+        const u16 *tilemap_row = &tilemap.data.data[(sy + y) * tilemap.data.width + sx];
+        for (u16 x = 0; x < w; x++) {
+            row[dx + x] = (tilemap_row[x] + tileset.base_index) | SE_PALBANK(palette_index);
+        }
+    }
 }
 
 //==================================================

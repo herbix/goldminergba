@@ -32,23 +32,15 @@ int main(void) {
     VramSurface &toppaneltiles_surface = vram_manager.allocate_surface(0, toppaneltiles.data.width / 8, toppaneltiles.data.height / 8);
     toppaneltiles_surface.draw_image(toppaneltiles, 0, 0, 0, 0, toppaneltiles.data.width, toppaneltiles.data.height);
 
-    VramScreenBlockRegular& bg_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_64x64);
-    for (u16 y = 0, idx = bg_surface.base_index; y < 18; y++) {
-        for (u16 x = 0; x < 30; x++, idx++) {
-            bg_screen_block[y][x] = idx | SE_PALBANK(0);
-        }
-    }
+    VramScreenBlockRegular& bg_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_32x32);
+    bg_screen_block.put_surface(bg_surface, 0, 0, 0, 0, 0, 30, 18);
 
     TileMapData toppanel_tiles(toppanel_bin);
-
     VramScreenBlockRegular& toppanel_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_32x32);
-    for (u16 y = 0, idx = 0; y < toppanel_tiles.data.height; y++) {
-        for (u16 x = 0; x < toppanel_tiles.data.width; x++, idx++) {
-            toppanel_screen_block[y][x] = (toppanel_tiles.data.data[idx] + toppaneltiles_surface.base_index) | SE_PALBANK(4);
-        }
-    }
+    toppanel_screen_block.put_tilemap(toppaneltiles_surface, toppanel_tiles, 4, 0, 0, 0, 0, toppanel_tiles.data.width, toppanel_tiles.data.height);
 
-    REG_DISPCNT = DCNT_MODE0;
+    VramControl::set_mode(DCNT_MODE0);
+    VramControl::set_obj_mapping_mode(DCNT_OBJ_1D);
 
     VramRegularBg toppanel_bg(2);
     VramRegularBg bg(3);

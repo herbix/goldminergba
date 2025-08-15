@@ -5,7 +5,7 @@
 #include "vram_manager.h"
 #include "debug.h"
 
-static void init_vram_manager_node(std::list<vram_manager_node> &list) {
+static void init_vram_manager_node(std::list<VramManager::node> &list) {
     list.push_back({ .base_ptr = MEM_VRAM, .size = VRAM_BG_SIZE + VRAM_OBJ_SIZE });
 }
 
@@ -13,7 +13,7 @@ static u32 align_pointer(u32 ptr, u32 alignment) {
     return (ptr + alignment - 1) & (~(alignment - 1));
 }
 
-static void split_vram_manager_node(std::list<vram_manager_node> &unused_vram, std::list<vram_manager_node>::iterator &it, u32 start_ptr, u32 size) {
+static void split_vram_manager_node(std::list<VramManager::node> &unused_vram, std::list<VramManager::node>::iterator &it, u32 start_ptr, u32 size) {
 
     nocash_printf("split_vram_manager_node: it->base_ptr %x, it->size %x, start_ptr %x, size %x, unused_vram.size %u\n", it->base_ptr, it->size, start_ptr, size, unused_vram.size());
 
@@ -32,7 +32,7 @@ static void split_vram_manager_node(std::list<vram_manager_node> &unused_vram, s
     nocash_printf("split_vram_manager_node: new_size %x\n", new_size);
 
     if (new_size > 0) {
-        std::list<vram_manager_node>::iterator it2 = std::next(it, 1);
+        std::list<VramManager::node>::iterator it2 = std::next(it, 1);
         nocash_printf("split_vram_manager_node insert base_ptr %x, size %x\n", start_ptr + size, new_size);
         unused_vram.insert(it2, { .base_ptr = start_ptr + size, .size = new_size });
     }
@@ -83,10 +83,10 @@ VramSurface& VramManager::allocate_surface(const u8 char_block_id, const u8 widt
     u32 tile_size = bpp8 ? 64 : 32;
     u32 size = tile_size * width * height;
 
-    std::list<vram_manager_node>::iterator it = unused_vram.begin();
+    std::list<node>::iterator it = unused_vram.begin();
     u32 aligned_base_ptr;
     while (it != unused_vram.end()) {
-        struct vram_manager_node &current = *it;
+        struct node &current = *it;
         aligned_base_ptr = align_pointer(MAX(current.base_ptr, from), tile_size);
         u32 end_ptr = aligned_base_ptr + size;
         if (end_ptr <= to && end_ptr <= current.base_ptr + current.size) {
@@ -146,7 +146,7 @@ VramScreenBlock& VramManager::allocate_screen_block(const u16 size_def, const bo
     u32 size = num_sbb * SBB_SIZE;
     u32 from = MEM_VRAM + VRAM_BG_SIZE - size;
 
-    std::list<vram_manager_node>::iterator it = unused_vram.end();
+    std::list<node>::iterator it = unused_vram.end();
     bool not_found = false;
     while (it != unused_vram.begin()) {
         it--;
@@ -199,7 +199,7 @@ void VramManager::deallocate_vram(void *p, u32 size) {
     }
 
     u32 ptr = (u32)p;
-    std::list<vram_manager_node>::iterator it = unused_vram.begin();
+    std::list<node>::iterator it = unused_vram.begin();
     while (it != unused_vram.end()) {
         if (it->base_ptr > ptr) {
             break;
@@ -207,7 +207,7 @@ void VramManager::deallocate_vram(void *p, u32 size) {
         it++;
     }
 
-    std::list<vram_manager_node>::iterator prev_it = std::prev(it, 1);
+    std::list<node>::iterator prev_it = std::prev(it, 1);
     if (prev_it != unused_vram.begin() && prev_it->base_ptr + prev_it->size == ptr) {
         prev_it->size += size;
         if (it != unused_vram.end() && it->base_ptr == ptr + size) {

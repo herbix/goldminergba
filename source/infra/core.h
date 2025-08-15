@@ -3,6 +3,6 @@
 
 #include "image.h"
 #include "vram_manager.h"
-#include "debug.h"
+#include "vram_bg.h"
 
 #endif
