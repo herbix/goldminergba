@@ -10,9 +10,10 @@ TileMapData::TileMapData(const uint8_t *data)
 
 AnimData::AnimData(const uint8_t *data)
     : data(*(struct anim_data*)data),
-      layer_frames((const struct anim_layer_frame_data*)(data + sizeof(struct anim_data))),
-      img_frames((const struct anim_img_frame_data*)(data + sizeof(struct anim_data) + sizeof(struct anim_layer_frame_data) * this->data.layer_num * this->data.frame_num)),
-      img_data(data + (sizeof(struct anim_data) + sizeof(struct anim_layer_frame_data) * this->data.layer_num * this->data.frame_num + sizeof(struct anim_img_frame_data) * this->data.img_num + 3) / 4 * 4) {
+      layers((struct anim_layer_data*)(data = data + sizeof(struct anim_data))),
+      layer_frames((const struct anim_layer_frame_data*)(data = data + sizeof(struct anim_layer_data) * this->data.layer_num)),
+      img_frames((const struct anim_img_frame_data*)(data = data + sizeof(struct anim_layer_frame_data) * this->data.layer_num * this->data.frame_num)),
+      img_data(data + (sizeof(struct anim_img_frame_data) * this->data.img_num + 3) / 4 * 4) {
 }
 
 PaletteData::PaletteData(const uint8_t *data, const u32 size)

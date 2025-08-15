@@ -1,5 +1,5 @@
 img=miner.png
 anim=miner.json
-palette=bgpalette.png
+palette=minerpalette.png
 paletteIndex=1
 paletteIndex.Wheel=0

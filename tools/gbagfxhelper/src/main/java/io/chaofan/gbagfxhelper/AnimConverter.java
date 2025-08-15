@@ -99,6 +99,24 @@ public class AnimConverter {
         out.writeShort(reverseShort(imageFrames.length));
         bytesWritten += 6;
 
+        // layers
+        for (int layer = 0; layer < layerNum; layer++) {
+            int maxWidth = 0;
+            int maxHeight = 0;
+            for (int frame = 0; frame < frameNum; frame++) {
+                AnimLayerFrameData layerData = layerFrameData[layer][frame];
+                if (layerData.img.w > maxWidth) {
+                    maxWidth = layerData.img.w;
+                }
+                if (layerData.img.h > maxHeight) {
+                    maxHeight = layerData.img.h;
+                }
+            }
+            out.writeShort(reverseShort(maxWidth));
+            out.writeShort(reverseShort(maxHeight));
+            bytesWritten += 4;
+        }
+
         // frames
         for (int layer = 0; layer < layerNum; layer++) {
             for (int frame = 0; frame < frameNum; frame++) {

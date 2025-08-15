@@ -54,6 +54,9 @@ class VramControl {
         inline static void set_obj_mapping_mode(u16 mode) {
             REG_DISPCNT = (REG_DISPCNT & ~DCNT_OBJ_1D) | mode;
         }
+        inline static void set_obj_visible(bool visible) {
+            REG_DISPCNT = visible ? (REG_DISPCNT | DCNT_OBJ) : (REG_DISPCNT & ~DCNT_OBJ);
+        }
 };
 
 #endif

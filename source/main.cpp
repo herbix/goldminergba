@@ -9,6 +9,7 @@
 int main(void) {
     irq_init(NULL);
     irq_enable(II_VBLANK);
+    REG_DISPCNT = 0;
     
     PaletteData palette(palette_bin, palette_bin_size);
     for (u8 i = 0; i < palette.num_palettes; i++) {
@@ -21,7 +22,6 @@ int main(void) {
 
     ImageData bg1(bg1_png_bin);
     ImageData toppaneltiles(toppaneltiles_png_bin);
-    AnimData miner(miner_anim_bin);
 
     VramSurface &blank_surface = vram_manager.allocate_surface(0, 1, 1);
     blank_surface.clear(0, 0, 16, 16);
@@ -41,6 +41,7 @@ int main(void) {
 
     VramControl::set_mode(DCNT_MODE0);
     VramControl::set_obj_mapping_mode(DCNT_OBJ_1D);
+    VramControl::set_obj_visible(true);
 
     VramRegularBg toppanel_bg(2);
     VramRegularBg bg(3);
@@ -52,9 +53,20 @@ int main(void) {
     bg.set_offset(0, -16);
     bg.set_screen_block(bg_screen_block, bg_surface, 3);
     bg.set_visible(true);
+    
+    AnimData miner(miner_anim_bin);
+    VramSurface &miner_surface = vram_manager.allocate_surface(4, 4, 4);
+    miner_surface.draw_image(miner.img_data, 0, 0, 0, 0, miner.img_data.data.width, miner.img_data.data.height);
+    VramSpriteRegular sprite = vram_sprite_manager.allocate_regular();
+    u16 y = 100;
+    sprite.set_image(miner_surface, ATTR0_SQUARE, ATTR1_SIZE_32x32, 0, 1, 3);
+    sprite.set_position(100, y);
+    sprite.show();
 
     while (true) {
         VBlankIntrWait();
 
+        y = (y + 1) % 100;
+        sprite.set_position(100, y);
     }
 }

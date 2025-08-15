@@ -2,7 +2,9 @@
 #define _INFRA_CORE_H_
 
 #include "image.h"
+#include "object.h"
 #include "vram_manager.h"
 #include "vram_bg.h"
+#include "vram_sprite.h"
 
 #endif
