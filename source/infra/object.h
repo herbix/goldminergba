@@ -7,32 +7,42 @@ class Scene;
 
 class Object {
     public:
-        Object(Scene &scene) : parent(nullptr), scene(scene) {}
+        Object(const Scene &scene) : parent(nullptr), scene(scene) {}
         virtual void draw() = 0;
         virtual void update() = 0;
         virtual ~Object() = default;
         Object *parent;
-        Scene &scene;
+        const Scene &scene;
 };
 
 class Container : public Object {
     public:
-        Container(Scene &scene) : Object(scene) {}
+        Container(const Scene &scene) : Object(scene) {}
         void add(Object *object);
         void remove(Object *object);
         void draw() override;
         void update() override;
         ~Container() override;
-    private:
+    protected:
         std::vector<Object*> objects;
+    private:
         std::vector<Object*> to_remove;
         std::vector<Object*> to_add;
         bool iterating = false;
 };
 
-class Scene final : public Container {
+class Scene : public Container {
     public:
         Scene() : Container(*this) {}
+        virtual void enter() {};
+        virtual void exit() {};
+        static void main_loop(Scene &first_scene);
+        static void set_next_scene(Scene &next_scene);
+        static void exit_main_loop();
+    private:
+        static Scene *current_scene;
+        static Scene *next_scene;
+        static bool run_loop;
 };
 
 #endif

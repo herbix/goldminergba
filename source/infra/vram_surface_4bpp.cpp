@@ -10,6 +10,10 @@ VramSurface4Bpp::VramSurface4Bpp(VramManager& mgr, const u8 char_block_id, const
     : VramSurface(mgr, char_block_id, width, height, base_ptr, size, base_ptr != nullptr ? ((u32)base_ptr - (MEM_VRAM + char_block_id * CBB_SIZE)) / BYTES_PER_TILE : 0, false) {
 }
 
+void VramSurface4Bpp::clear() {
+    clear(0, 0, tile_width * TILE_SIZE, tile_height * TILE_SIZE);
+}
+
 void VramSurface4Bpp::clear(s16 dx, s16 dy, u16 w, u16 h) {
     if (base_ptr == nullptr) {
         return;

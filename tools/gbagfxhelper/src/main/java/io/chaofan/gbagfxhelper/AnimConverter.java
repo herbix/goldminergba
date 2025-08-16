@@ -112,9 +112,11 @@ public class AnimConverter {
                     maxHeight = layerData.img.h;
                 }
             }
+            String layerName = animData.meta.layers[layer].name;
             out.writeShort(reverseShort(maxWidth));
             out.writeShort(reverseShort(maxHeight));
-            bytesWritten += 4;
+            out.writeShort(reverseShort(paletteIndexByLayer.get(layerName)));
+            bytesWritten += 6;
         }
 
         // frames
@@ -130,12 +132,12 @@ public class AnimConverter {
 
         // image frames
         for (AnimImageFrameData frameData : imageFrames) {
-            out.writeByte(frameData.palette);
+            //out.writeByte(frameData.palette);
             out.writeByte(frameData.x);
             out.writeByte(frameData.y);
             out.writeByte(frameData.w);
             out.writeByte(frameData.h);
-            bytesWritten += 5;
+            bytesWritten += 4;
         }
 
         // padding

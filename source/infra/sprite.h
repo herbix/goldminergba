@@ -1,0 +1,44 @@
+#ifndef _INFRA_SPRITE_H_
+#define _INFRA_SPRITE_H_
+
+#include "vram_sprite.h"
+#include "object.h"
+#include "image.h"
+#include <vector>
+
+class Sprite : public Object {
+    public:
+        static bool keep_vram_sprites;
+        Sprite(const Scene &scene, u16 width, u16 height, u8 palette);
+        ~Sprite() override;
+        void set_position(s16 x, s16 y);
+        void set_priority(u8 priority);
+        void set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h);
+        void draw() override;
+        void update() override {};
+        union sprite_or_size {
+            VramSpriteRegular sprite;
+            struct { u16 size, shape; } size;
+        };
+    private:
+        VramSurface *surface;
+        sprite_or_size sprite;
+        s16 x, y;
+        u8 palette;
+        u8 priority;
+};
+
+class AnimSprite : public Container {
+    public:
+        AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes);
+        void set_position(s16 x, s16 y);
+        void set_frame(u16 frame, bool force_redraw = false);
+        void set_priority(u8 priority);
+        u16 get_frame() const { return frame; }
+    private:
+        const AnimData anim_data;
+        s16 x, y;
+        u16 frame;
+};
+
+#endif

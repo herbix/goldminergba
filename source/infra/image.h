@@ -32,6 +32,7 @@ class AnimData {
 		struct anim_layer_data {
 			const u16 width;
 			const u16 height;
+			const u16 palette;
 		};
 
 		struct anim_layer_frame_data {
@@ -41,7 +42,6 @@ class AnimData {
 		};
 
 		struct anim_img_frame_data {
-			const u8 palette;
 			const u8 x;
 			const u8 y;
 			const u8 width;

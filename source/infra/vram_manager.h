@@ -7,6 +7,10 @@
 #include "vram_surface.h"
 #include "vram_screen_block.h"
 
+#ifndef CHAR_BLOCK_OBJ
+#define CHAR_BLOCK_OBJ 4
+#endif
+
 class VramManager final {
     public:
         struct node {

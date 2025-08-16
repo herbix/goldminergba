@@ -1,5 +1,6 @@
 #include "object.h"
 #include <algorithm>
+#include <tonc.h>
 
 void Container::add(Object *object) {
     if (object != nullptr && &object->scene == &scene) {
@@ -58,4 +59,40 @@ Container::~Container() {
         delete object;
     }
     to_add.clear();
+}
+
+Scene* Scene::current_scene = nullptr;
+Scene* Scene::next_scene = nullptr;
+bool Scene::run_loop = true;
+
+void Scene::main_loop(Scene &first_scene) {
+    current_scene = &first_scene;
+    run_loop = true;
+    current_scene->enter();
+
+    while (run_loop) {
+        VBlankIntrWait();
+
+        current_scene->draw();
+        current_scene->update();
+
+        if (next_scene != nullptr) {
+            current_scene->exit();
+            current_scene = next_scene;
+            next_scene = nullptr;
+            current_scene->enter();
+        }
+    }
+
+    current_scene->exit();
+    current_scene = nullptr;
+}
+
+void Scene::set_next_scene(Scene &next_scene) {
+    Scene::next_scene = &next_scene;
+}
+
+void Scene::exit_main_loop() {
+    run_loop = false;
+    next_scene = nullptr;
 }
