@@ -80,8 +80,9 @@ class PaletteData {
 class FontData {
 	public:
 		struct font_data {
-			const u16 padding;
-			const u8 font_start;
+			const u8 char_start;
+			const u8 char_count;
+			const u8 char_width;
 			const u8 char_height;
 			const u8 char_widths[128];
 			// ImageData::image_data image;

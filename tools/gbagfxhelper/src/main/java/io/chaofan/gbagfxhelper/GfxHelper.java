@@ -83,13 +83,15 @@ public class GfxHelper {
         BufferedImage image = ImageIO.read(imageFile);
         DataOutputStream imageOut = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(new File(outDir, imageFile.getName() + ".bin"))));
 
-        imageOut.writeShort(0); // padding
+        int charPerRow = image.getWidth() / charWidth;
+        int numRows = image.getHeight() / charHeight;
+
         imageOut.writeByte(fontStart);
+        imageOut.writeByte(numRows * charPerRow);
+        imageOut.writeByte(charWidth); // padding
         imageOut.writeByte(charHeight);
 
         int[] charWidths = new int[128];
-        int charPerRow = image.getWidth() / charWidth;
-        int numRows = image.getHeight() / charHeight;
 
         for (int i = 0, charIndex = fontStart; i < numRows; i++) {
             for (int j = 0; j < charPerRow; j++, charIndex++) {

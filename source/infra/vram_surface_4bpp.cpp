@@ -136,9 +136,12 @@ void VramSurface4Bpp::draw_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s
 
     if (transparent) {
         draw_image_transparent(img, sx, sy, dx, dy, width, height);
-        return;
+    } else {
+        draw_image_overwrite(img, sx, sy, dx, dy, width, height);
     }
+}
 
+void VramSurface4Bpp::draw_image_overwrite(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 width, u16 height) {
     u32 *char_block = (u32*)base_ptr;
     u32 *img_data = (u32*)img.data.data;
 
@@ -242,6 +245,81 @@ void VramSurface4Bpp::draw_image_transparent(const ImageData &img, s16 sx, s16 s
             if (img_data != 0) {
                 u32 mask = BITS_MASK(char_block_bit_offset, BITS_PER_PIXEL);
                 char_block_dword = (char_block_dword & ~mask) | ((img_data << char_block_bit_offset) & mask);
+            }
+            char_block_bit_offset += BITS_PER_PIXEL;
+            if (char_block_bit_offset == 32) {
+                *char_block_row = char_block_dword;
+                char_block_row += U32S_PER_TILE;
+                char_block_dword = *char_block_row;
+                char_block_bit_offset = 0;
+            }
+            img_data_bit_offset += BITS_PER_PIXEL;
+            if (img_data_bit_offset == 32) {
+                img_data_row++;
+                img_data_dword = *img_data_row;
+                img_data_bit_offset = 0;
+            }
+        }
+
+        *char_block_row = char_block_dword;
+    }
+}
+
+void VramSurface4Bpp::draw_font(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent) {
+    if (base_ptr == nullptr || font.image_data.data.bpp8 != bpp8) {
+        return;
+    }
+
+    u8 char_height = font.data.char_height;
+    s8 c;
+    u16 char_each_row = font.image_data.data.width / font.data.char_width;
+    while ((c = *str) != '\0') {
+        str++;
+        s16 img_char_index = c - font.data.char_start;
+        if (img_char_index < 0 || img_char_index >= font.data.char_count) {
+            continue;
+        }
+
+        u8 char_width = font.data.char_widths[c];
+        if (char_width == 0) {
+            continue;
+        }
+
+        u16 img_x = (img_char_index % char_each_row) * font.data.char_width;
+        u16 img_y = (img_char_index / char_each_row) * char_height;
+
+        draw_char_image(font.image_data, img_x, img_y, x, y, char_width, char_height, color_in_palette, transparent);
+        x += char_width + 1;
+    }
+}
+
+void VramSurface4Bpp::draw_char_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 width, u16 height, u8 color, bool transparent) {
+    u32 *char_block = (u32*)base_ptr;
+    u32 *img_data = (u32*)img.data.data;
+
+    u16 dx_tile = dx / TILE_SIZE;
+    u16 img_data_row_offset = sx % PIXELS_PER_U32;
+    u16 char_block_row_offset = dx % TILE_SIZE;
+
+    for (u16 y = 0; y < height; y++) {
+        u16 csy = sy + y, cdy = dy + y;
+        u16 cdy_tile = cdy / TILE_SIZE, cdy_offset = cdy % TILE_SIZE;
+
+        u32 *img_data_row = img_data + (csy * img.data.bytes_per_row / sizeof(u32)) + (sx / PIXELS_PER_U32);
+
+        u16 tile = dx_tile + (cdy_tile * tile_width);
+        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset;
+
+        u32 char_block_dword = *char_block_row;
+        u32 img_data_dword = *img_data_row;
+        u8 char_block_bit_offset = char_block_row_offset * BITS_PER_PIXEL;
+        u8 img_data_bit_offset = img_data_row_offset * BITS_PER_PIXEL;
+
+        for (u16 x = 0; x < width; x++) {
+            u32 img_data = (img_data_dword >> img_data_bit_offset) & 0xF;
+            if (!transparent || img_data != 0) {
+                u32 mask = BITS_MASK(char_block_bit_offset, BITS_PER_PIXEL);
+                char_block_dword = (char_block_dword & ~mask) | (((img_data == 0 ? 0 : color) << char_block_bit_offset) & mask);
             }
             char_block_bit_offset += BITS_PER_PIXEL;
             if (char_block_bit_offset == 32) {

@@ -8,6 +8,7 @@
 #include "toppanel_bin.h"
 #include "miner_anim_bin.h"
 #include "item_anim_bin.h"
+#include "font_png_bin.h"
 
 void GameScene::enter() {
     ImageData bg1(bg1_png_bin);
@@ -54,9 +55,31 @@ void GameScene::enter() {
     player->set_priority(3);
     player->set_visible(true);
 
+    FontData font(font_png_bin);
+    Sprite *sprite = new Sprite(*this, 64, 32, PALETTE_ITEM3); 
+    sprite->set_position(30, 4);
+    sprite->set_priority(3);
+    sprite->get_surface().draw_font(font, "$0", 0, 0, 10);
+    sprite->get_surface().draw_font(font, "$100", 0, 14, 9);
+    sprite->set_visible(true);
+    add(sprite);
+
+    sprite = new Sprite(*this, 32, 32, PALETTE_ITEM3);
+    sprite->set_position(219, 4);
+    sprite->set_priority(3);
+    sprite->get_surface().draw_font(font, "60", 0, 0, 9);
+    sprite->get_surface().draw_font(font, "1", 0, 14, 9);
+    sprite->set_visible(true);
+    add(sprite);
+
+    asprite = new AffineSprite(*this, 32, 32, PALETTE_ITEM1);
     AnimData item(item_anim_bin);
-    VramSurface &item_surface = vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 10, 5);
-    item_surface.draw_image(item.img_data, 0, 0, 0, 0, item.img_data.data.width, item.img_data.data.height);
+    asprite->set_center_position(16, 16);
+    asprite->set_priority(2);
+    const AnimData::anim_img_frame_data &img = item.img_frames[item.layer_frames[2].img_index];
+    asprite->set_image(item.img_data, img.x, img.y, 0, 0, img.width, img.height);
+    asprite->set_visible(true);
+    add(asprite);
 }
 
 void GameScene::draw() {
@@ -71,6 +94,15 @@ void GameScene::update() {
         player_anim_frame_cd = 0;
         player->set_frame((player->get_frame() + 1) % 5);
     }
+
+    rotate++;
+    if (rotate >= 360) {
+        rotate = 0;
+    }
+
+    AffineMatrix matrix;
+    matrix.rotate(rotate << 8);
+    asprite->set_affine_matrix(matrix);
 }
 
 void GameScene::exit() {

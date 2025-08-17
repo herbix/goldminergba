@@ -34,6 +34,35 @@ class Sprite : public Object {
         const bool shared_surface;
 };
 
+class AffineSprite : public Object {
+    public:
+        AffineSprite(const Scene &scene, u16 width, u16 height, u8 palette);
+        AffineSprite(const Scene &scene, VramSurface &surface, u8 palette);
+        ~AffineSprite() override;
+        void set_position(s16 x, s16 y);
+        void set_center_position(s16 x, s16 y);
+        void set_priority(u8 priority);
+        void set_visible(bool visible);
+        void set_image(const ImageData &img, u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h);
+        void set_affine_matrix(AffineMatrix &matrix);
+        void draw() override;
+        void update() override {};
+        VramSurface &get_surface() { return *surface; }
+        union sprite_or_size {
+            VramSpriteAffine sprite;
+            struct { u16 size, shape; AffineMatrix affine_matrix; } size;
+        };
+    private:
+        VramSurface *surface;
+        sprite_or_size sprite;
+        s16 x, y;
+        u8 palette;
+        u8 priority;
+        bool visible = false;
+    public:
+        const bool shared_surface;
+};
+
 class AnimSprite : public Container {
     public:
         AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes);
