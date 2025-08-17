@@ -1,4 +1,3 @@
 input=toppaneltiles.png
-tile=false
 palette=toppanelpalette.png
 paletteIndex=0

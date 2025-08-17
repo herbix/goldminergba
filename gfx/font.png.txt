@@ -1,0 +1,6 @@
+input=font.png
+type=font
+charWidth=6
+charHeight=11
+fontStart=32
+charWidth32=5

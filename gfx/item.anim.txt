@@ -1,0 +1,10 @@
+img=item.png
+anim=item.json
+palette=itempalette.png
+paletteIndex=0
+paletteIndex.Bag=1
+paletteIndex.Skull=1
+paletteIndex.Bone=1
+paletteIndex.TNT=1
+paletteIndex.Bomb=1
+paletteIndex.Diamond=2

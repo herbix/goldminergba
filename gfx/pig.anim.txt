@@ -1,0 +1,4 @@
+img=pig.png
+anim=pig.json
+palette=itempalette.png
+paletteIndex=2

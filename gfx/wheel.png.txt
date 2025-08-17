@@ -1,4 +1,3 @@
 input=wheel.png
-tile=false
 palette=minerpalette.png
 paletteIndex=0

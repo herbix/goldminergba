@@ -2,7 +2,7 @@
 #define _INFRA_VRAM_SURFACE_H
 
 #include <tonc.h>
-#include "image.h"
+#include "bindata.h"
 
 class VramManager;
 

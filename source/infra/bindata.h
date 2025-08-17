@@ -9,7 +9,8 @@ class ImageData {
 			const u16 bytes_per_row;
 			const u16 width;
 			const u16 height;
-			const u16 padding;
+			const u16 bpp8 : 1;
+			const u16 padding : 15;
 			const u8 data[];
 		};
         ImageData(const uint8_t *data);
@@ -74,6 +75,20 @@ class PaletteData {
 		void set_obj_palette(const u8 data_index, const u8 palette_index);
         const COLOR (&palette)[][16];
         const u32 num_palettes;
+};
+
+class FontData {
+	public:
+		struct font_data {
+			const u16 padding;
+			const u8 font_start;
+			const u8 char_height;
+			const u8 char_widths[128];
+			// ImageData::image_data image;
+		};
+		FontData(const uint8_t *data);
+		const struct font_data &data;
+		const ImageData image_data;
 };
 
 #endif

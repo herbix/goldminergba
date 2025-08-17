@@ -17,33 +17,31 @@ public class GfxHelper {
         Properties properties = new Properties();
         File txtFile = new File(args[0]);
         properties.load(new FileInputStream(txtFile));
-
-        File baseDirectory = txtFile.getParentFile();
-        File imageFile = new File(baseDirectory, properties.getProperty("input"));
-        File paletteFile = new File(baseDirectory, properties.getProperty("palette"));
-        boolean isTile = Boolean.parseBoolean(properties.getProperty("tile", "false"));
-        boolean outputPalette = Boolean.parseBoolean(properties.getProperty("outputPalette", "false"));
-        int paletteIndex = Integer.parseInt(properties.getProperty("paletteIndex", "-1"));
-
+        String type = properties.getProperty("type", "image");
         File outDir = new File(args[1]);
-
-        if (isTile) {
-            outputAsTiles(imageFile, paletteFile, outDir, outputPalette, paletteIndex);
-        } else {
-            outputAsImage(imageFile, paletteFile, outDir, outputPalette, paletteIndex);
+        switch (type) {
+            case "image":
+                outputAsImage(properties, txtFile, outDir);
+                break;
+            case "font":
+                outputAsFont(properties, txtFile, outDir);
+                break;
+            default:
+                System.out.println("Unsupported type: " + type);
+                break;
         }
     }
 
-    private static void outputAsImage(File imageFile, File paletteFile, File outDir, boolean outputPalette, int paletteIndex) throws IOException {
-        /*System.out.println("Output as image");
-        System.out.println("Image: " + imageFile.getPath());
-        System.out.println("Palette: " + paletteFile.getPath());
-        System.out.println("Out dir: " + outDir.getPath());*/
+    private static void outputAsImage(Properties properties, File txtFile, File outDir) throws IOException {
+        File baseDirectory = txtFile.getParentFile();
+        File imageFile = new File(baseDirectory, properties.getProperty("input"));
+        File paletteFile = new File(baseDirectory, properties.getProperty("palette"));
+        int paletteIndex = Integer.parseInt(properties.getProperty("paletteIndex", "-1"));
 
         BufferedImage image = ImageIO.read(imageFile);
         DataOutputStream imageOut = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(new File(outDir, imageFile.getName() + ".bin"))));
 
-        PaletteData paletteData = getAndOutputPaletteData(paletteFile, outDir, outputPalette, paletteIndex);
+        PaletteData paletteData = new PaletteData(paletteFile);
 
         int imageWidth = image.getWidth();
         imageOut.writeShort(Short.reverseBytes((short) ((imageWidth + 7) / 8 * 4)));
@@ -75,49 +73,74 @@ public class GfxHelper {
         imageOut.close();
     }
 
-    private static void outputAsTiles(File imageFile, File paletteFile, File outDir, boolean outputPalette, int paletteIndex) throws IOException {
-        System.out.println("Output as tiles");
-        System.out.println("Image: " + imageFile.getPath());
-        System.out.println("Palette: " + paletteFile.getPath());
-        System.out.println("Out dir: " + outDir.getPath());
+    private static void outputAsFont(Properties properties, File txtFile, File outDir) throws IOException {
+        File baseDirectory = txtFile.getParentFile();
+        File imageFile = new File(baseDirectory, properties.getProperty("input"));
+        int charWidth = Integer.parseInt(properties.getProperty("charWidth", "8"));
+        int charHeight = Integer.parseInt(properties.getProperty("charHeight", "8"));
+        int fontStart = Integer.parseInt(properties.getProperty("fontStart", "32"));
 
         BufferedImage image = ImageIO.read(imageFile);
-        if (image.getWidth() % 8 != 0 || image.getHeight() % 8 != 0) {
-            System.out.println("Image width and height must be multiples of 8.");
-            return;
-        }
-
         DataOutputStream imageOut = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(new File(outDir, imageFile.getName() + ".bin"))));
 
-        PaletteData paletteData = getAndOutputPaletteData(paletteFile, outDir, outputPalette, paletteIndex);
+        imageOut.writeShort(0); // padding
+        imageOut.writeByte(fontStart);
+        imageOut.writeByte(charHeight);
 
-        for (int y = 0; y < image.getHeight(); y += 8) {
-            for (int x = 0; x < image.getWidth(); x += 8) {
-                for (int i = 0; i < 8; i++) {
-                    int dataCache = 0;
-                    for (int j = 0; j < 8; j++) {
-                        int color = image.getRGB(x + j, y + i);
-                        int minIndex = paletteData.findNearestColorIndex(color, paletteIndex);
-                        if (j % 2 == 0) {
-                            dataCache = minIndex;
-                        } else {
-                            dataCache = (minIndex << 4) | dataCache;
-                            imageOut.writeByte(dataCache);
+        int[] charWidths = new int[128];
+        int charPerRow = image.getWidth() / charWidth;
+        int numRows = image.getHeight() / charHeight;
+
+        for (int i = 0, charIndex = fontStart; i < numRows; i++) {
+            for (int j = 0; j < charPerRow; j++, charIndex++) {
+                for (int x = j * charWidth, x1 = 0; x < (j + 1) * charWidth; x++, x1++) {
+                    for (int y = i * charHeight; y < (i + 1) * charHeight; y++) {
+                        int color = image.getRGB(x, y);
+                        if (((color >> 24) & 0xFF) > 0x80) {
+                            charWidths[charIndex] = x1 + 1;
+                            break;
                         }
                     }
                 }
             }
         }
 
-        imageOut.close();
-    }
+        for (int i = 0; i < charWidths.length; i++) {
+            if (properties.containsKey("charWidth" + i)) {
+                charWidths[i] = Integer.parseInt(properties.getProperty("charWidth" + i));
+            }
 
-    private static PaletteData getAndOutputPaletteData(File paletteFile, File outDir, boolean outputPalette, int paletteIndex) throws IOException {
-        PaletteData paletteData = new PaletteData(paletteFile);
-        if (outputPalette) {
-            paletteData.outputToFile(new File(outDir, paletteFile.getName() + ".bin"), paletteIndex);
+            imageOut.writeByte(charWidths[i]);
         }
 
-        return paletteData;
+        // Image
+        int imageWidth = image.getWidth();
+        imageOut.writeShort(Short.reverseBytes((short) ((imageWidth + 7) / 8 * 4)));
+        imageOut.writeShort(Short.reverseBytes((short) imageWidth));
+        imageOut.writeShort(Short.reverseBytes((short) image.getHeight()));
+        imageOut.writeShort(0); // padding
+
+        for (int y = 0; y < image.getHeight(); y++) {
+            int dataCache = 0;
+            for (int x = 0; x < imageWidth; x++) {
+                int color = image.getRGB(x, y);
+                int colorIndex = ((color >> 24) & 0xFF) < 0x80 ? 0 : 1;
+                if (x % 2 == 0) {
+                    dataCache = colorIndex;
+                } else {
+                    dataCache = (colorIndex << 4) | dataCache;
+                    imageOut.writeByte(dataCache);
+                }
+            }
+            for (int x = imageWidth; x < (imageWidth + 7) / 8; x++) {
+                if (x % 2 == 0) {
+                    dataCache = 0;
+                } else {
+                    imageOut.writeByte(dataCache);
+                }
+            }
+        }
+
+        imageOut.close();
     }
 }

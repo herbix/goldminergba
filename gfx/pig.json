@@ -1,0 +1,83 @@
+{ "frames": {
+   "Pig-0": {
+    "frame": { "x": 12, "y": 0, "w": 13, "h": 9 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 0, "y": 1, "w": 13, "h": 9 },
+    "sourceSize": { "w": 20, "h": 20 },
+    "duration": 100
+   },
+   "Pig-1": {
+    "frame": { "x": 12, "y": 9, "w": 13, "h": 9 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 0, "y": 1, "w": 13, "h": 9 },
+    "sourceSize": { "w": 20, "h": 20 },
+    "duration": 100
+   },
+   "Pig-2": {
+    "frame": { "x": 0, "y": 0, "w": 12, "h": 10 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 12, "h": 10 },
+    "sourceSize": { "w": 20, "h": 20 },
+    "duration": 100
+   },
+   "Pig-3": {
+    "frame": { "x": 12, "y": 9, "w": 13, "h": 9 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 0, "y": 1, "w": 13, "h": 9 },
+    "sourceSize": { "w": 20, "h": 20 },
+    "duration": 100
+   },
+   "Diamond-0": {
+    "frame": { "x": 0, "y": 10, "w": 5, "h": 4 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 8, "y": 6, "w": 5, "h": 4 },
+    "sourceSize": { "w": 20, "h": 20 },
+    "duration": 100
+   },
+   "Diamond-1": {
+    "frame": { "x": 0, "y": 10, "w": 5, "h": 4 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 8, "y": 6, "w": 5, "h": 4 },
+    "sourceSize": { "w": 20, "h": 20 },
+    "duration": 100
+   },
+   "Diamond-2": {
+    "frame": { "x": 0, "y": 10, "w": 5, "h": 4 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 9, "y": 6, "w": 5, "h": 4 },
+    "sourceSize": { "w": 20, "h": 20 },
+    "duration": 100
+   },
+   "Diamond-3": {
+    "frame": { "x": 0, "y": 10, "w": 5, "h": 4 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 9, "y": 6, "w": 5, "h": 4 },
+    "sourceSize": { "w": 20, "h": 20 },
+    "duration": 100
+   }
+ },
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.x-dev",
+  "image": "pig.png",
+  "format": "RGBA8888",
+  "size": { "w": 25, "h": 18 },
+  "scale": "1",
+  "frameTags": [
+  ],
+  "layers": [
+   { "name": "Pig", "opacity": 255, "blendMode": "normal" },
+   { "name": "Diamond", "opacity": 255, "blendMode": "normal" }
+  ],
+  "slices": [
+  ]
+ }
+}

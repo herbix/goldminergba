@@ -1,6 +1,7 @@
 #include <tonc.h>
 #include "sprite.h"
 #include "vram_manager.h"
+#include "debug.h"
 
 bool Sprite::keep_vram_sprites = true;
 
@@ -43,7 +44,7 @@ static struct size_and_shape get_minimal_size_and_shape(u16 width, u16 height) {
 }
 
 Sprite::Sprite(const Scene &scene, u16 width, u16 height, u8 palette)
-    : Object(scene), sprite({ .size = {0, 0} }), x(0), y(0), palette(palette), priority(0) {
+    : Object(scene), sprite({ .size = {0, 0} }), x(0), y(0), palette(palette), priority(0), shared_surface(false) {
     const struct size_and_shape sas = get_minimal_size_and_shape(width, height);
     surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, sas.tile_width, sas.tile_height);
     surface->clear();
@@ -56,8 +57,27 @@ Sprite::Sprite(const Scene &scene, u16 width, u16 height, u8 palette)
     }
 }
 
+Sprite::Sprite(const Scene &scene, VramSurface &surface, u8 palette)
+    : Object(scene), surface(&surface), sprite({ .size = {0, 0} }), x(0), y(0), palette(palette), priority(0), shared_surface(true) {
+    const struct size_and_shape sas = get_minimal_size_and_shape(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
+    if (sas.tile_width != surface.tile_width || sas.tile_height != surface.tile_height) {
+        nocash_printf("Warning: Sprite surface size (%u, %u) can't be used for sprites (%u, %u)\n",
+                      surface.tile_width, surface.tile_height,
+                      sas.tile_width, sas.tile_height);
+    }
+    if (Sprite::keep_vram_sprites) {
+        VramSpriteRegular spr = vram_sprite_manager.allocate_regular();
+        spr.set_image(surface, sas.shape, sas.size, 0, palette, priority);
+        sprite = { .sprite = spr };
+    } else {
+        sprite = { .size = { .size = sas.size, .shape = sas.shape } };
+    }
+}
+
 Sprite::~Sprite() {
-    delete surface;
+    if (!shared_surface) {
+        delete surface;
+    }
 }
 
 void Sprite::set_position(s16 x, s16 y) {
@@ -78,17 +98,21 @@ void Sprite::set_priority(u8 priority) {
 void Sprite::set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h) {
     surface->clear();
     surface->draw_image(img, sx, sy, 0, 0, w, h);
+}
+
+void Sprite::set_visible(bool visible) {
+    this->visible = visible;
     if (Sprite::keep_vram_sprites) {
-        sprite.sprite.show();
+        sprite.sprite.set_visible(visible);
     }
 }
 
 void Sprite::draw() {
-    if (!Sprite::keep_vram_sprites) {
+    if (!Sprite::keep_vram_sprites && visible) {
         VramSpriteRegular spr = vram_sprite_manager.allocate_regular();
         spr.set_image(*surface, sprite.size.shape, sprite.size.size, 0, palette, priority);
         spr.set_position(x, y);
-        spr.show();
+        spr.set_visible(true);
     }
 }
 
@@ -140,5 +164,12 @@ void AnimSprite::set_priority(u8 priority) {
     for (Object *obj : objects) {
         Sprite *sprite = static_cast<Sprite*>(obj);
         sprite->set_priority(priority);
+    }
+}
+
+void AnimSprite::set_visible(bool visible) {
+    for (Object *obj : objects) {
+        Sprite *sprite = static_cast<Sprite*>(obj);
+        sprite->set_visible(visible);
     }
 }

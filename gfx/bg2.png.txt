@@ -1,4 +1,3 @@
 input=bg2.png
-tile=false
 palette=bgpalette.png
 paletteIndex=1

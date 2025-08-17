@@ -117,7 +117,7 @@ void VramSurface4Bpp::fill(s16 dx, s16 dy, u16 w, u16 h, u8 color_in_palette) {
 }
 
 void VramSurface4Bpp::draw_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 width, u16 height, bool transparent) {
-    if (base_ptr == nullptr) {
+    if (base_ptr == nullptr || img.data.bpp8 != bpp8) {
         return;
     }
 

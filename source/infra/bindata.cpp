@@ -1,4 +1,4 @@
-#include "image.h"
+#include "bindata.h"
 
 ImageData::ImageData(const uint8_t *data)
     : data(*(struct image_data*)data) {
@@ -29,4 +29,8 @@ void PaletteData::set_bg_palette(const u8 data_index, const u8 palette_index) {
 void PaletteData::set_obj_palette(const u8 data_index, const u8 palette_index) {
     // 2 * 16 = 32 bytes per palette
 	CpuFastSet(palette[data_index], pal_obj_mem + 16 * palette_index, (32 / 4) | CS_CPY32);
+}
+
+FontData::FontData(const uint8_t *data)
+    : data(*(struct font_data*)data), image_data(data + sizeof(struct font_data)) {
 }

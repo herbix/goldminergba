@@ -57,10 +57,6 @@ void VramSpriteRegular::set_priority(u8 priority) {
     attr->attr2 = (attr->attr2 & ~ATTR2_PRIO_MASK) | ATTR2_PRIO(priority);
 }
 
-void VramSpriteRegular::show() {
-    attr->attr0 &= ~ATTR0_HIDE;
-}
-
-void VramSpriteRegular::hide() {
-    attr->attr0 |= ATTR0_HIDE;
+void VramSpriteRegular::set_visible(bool visible) {
+    attr->attr0 = visible ? (attr->attr0 & ~ATTR0_HIDE) : (attr->attr0 | ATTR0_HIDE);
 }

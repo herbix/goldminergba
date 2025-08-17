@@ -7,6 +7,7 @@
 #include "toppaneltiles_png_bin.h"
 #include "toppanel_bin.h"
 #include "miner_anim_bin.h"
+#include "item_anim_bin.h"
 
 void GameScene::enter() {
     ImageData bg1(bg1_png_bin);
@@ -51,6 +52,11 @@ void GameScene::enter() {
 
     player->set_position(114, 6);
     player->set_priority(3);
+    player->set_visible(true);
+
+    AnimData item(item_anim_bin);
+    VramSurface &item_surface = vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 10, 5);
+    item_surface.draw_image(item.img_data, 0, 0, 0, 0, item.img_data.data.width, item.img_data.data.height);
 }
 
 void GameScene::draw() {

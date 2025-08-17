@@ -23,8 +23,7 @@ class VramSpriteRegular : public VramSprite {
         void set_position(s16 x, s16 y);
         void set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority, bool flip_x = false, bool flip_y = false);
         void set_priority(u8 priority);
-        void show();
-        void hide();
+        void set_visible(bool visible);
 };
 
 class VramSpriteManager {

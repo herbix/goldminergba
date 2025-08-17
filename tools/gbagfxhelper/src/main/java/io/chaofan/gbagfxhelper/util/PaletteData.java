@@ -70,8 +70,10 @@ public class PaletteData {
         for (int[][] palette : this.data) {
             for (int k = 0; k < palette.length; k++) {
                 int distance = 0;
-                for (int l = 0; l < 4; l++) {
-                    distance += Math.abs(((color >> (8 * (3 - l))) & 0xFF) - palette[k][l]);
+                if (palette[k][0] != 0 || (((color >> 24) & 0xFF) != 0)) {
+                    for (int l = 0; l < 4; l++) {
+                        distance += Math.abs(((color >> (8 * (3 - l))) & 0xFF) - palette[k][l]);
+                    }
                 }
                 if (distance < minDistance) {
                     minDistance = distance;
@@ -93,8 +95,10 @@ public class PaletteData {
         int[][] palette = this.data[paletteIndex];
         for (int k = 0; k < palette.length; k++) {
             int distance = 0;
-            for (int l = 0; l < 4; l++) {
-                distance += Math.abs(((color >> (8 * (3 - l))) & 0xFF) - palette[k][l]);
+            if (palette[k][0] != 0 || (((color >> 24) & 0xFF) != 0)) {
+                for (int l = 0; l < 4; l++) {
+                    distance += Math.abs(((color >> (8 * (3 - l))) & 0xFF) - palette[k][l]);
+                }
             }
             if (distance < minDistance) {
                 minDistance = distance;
