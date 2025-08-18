@@ -14,7 +14,6 @@ static u32 align_pointer(u32 ptr, u32 alignment) {
 }
 
 static void split_vram_manager_node(std::list<VramManager::node> &unused_vram, std::list<VramManager::node>::iterator &it, u32 start_ptr, u32 size) {
-
     nocash_printf("split_vram_manager_node: it->base_ptr %x, it->size %x, start_ptr %x, size %x, unused_vram.size %u\n", it->base_ptr, it->size, start_ptr, size, unused_vram.size());
 
     if (start_ptr == it->base_ptr) {
@@ -69,12 +68,14 @@ void VramManager::reset() {
 }
 
 VramManager::~VramManager() {
+    resetting = true;
     for (VramSurface* item : allocated_surfaces) {
         delete item;
     }
     for (VramScreenBlock* item : allocated_screen_blocks) {
         delete item;
     }
+    resetting = false;
 }
 
 VramSurface& VramManager::allocate_surface(const u8 char_block_id, const u8 width, const u8 height, const bool bpp8) {
@@ -184,13 +185,19 @@ VramScreenBlock& VramManager::allocate_screen_block(const u16 size_def, const bo
 }
 
 void VramManager::deallocate_surface(VramSurface *surface, void *ptr, u32 size) {
-    allocated_surfaces.erase(std::remove(allocated_surfaces.begin(), allocated_surfaces.end(), surface), allocated_surfaces.end());
-    deallocate_vram(ptr, size);
+    nocash_printf("Deallocating surface: ptr %x, size %x. resetting %d.\n", (u32)ptr, size, resetting);
+    if (!resetting) {
+        allocated_surfaces.erase(std::remove(allocated_surfaces.begin(), allocated_surfaces.end(), surface), allocated_surfaces.end());
+        deallocate_vram(ptr, size);
+    }
 }
 
 void VramManager::deallocate_screen_block(VramScreenBlock *screen_block, void *ptr, u32 size) {
-    allocated_screen_blocks.erase(std::remove(allocated_screen_blocks.begin(), allocated_screen_blocks.end(), screen_block), allocated_screen_blocks.end());
-    deallocate_vram(ptr, size);
+    nocash_printf("Deallocating screen block: ptr %x, size %x. resetting %d.\n", (u32)ptr, size, resetting);
+    if (!resetting) {
+        allocated_screen_blocks.erase(std::remove(allocated_screen_blocks.begin(), allocated_screen_blocks.end(), screen_block), allocated_screen_blocks.end());
+        deallocate_vram(ptr, size);
+    }
 }
 
 void VramManager::deallocate_vram(void *p, u32 size) {

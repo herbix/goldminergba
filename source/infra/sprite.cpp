@@ -233,8 +233,8 @@ void AnimSprite::set_frame(u16 frame, bool force_redraw) {
 
     const ImageData &img = anim_data.img_data;
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
-        const AnimData::anim_layer_frame_data &old_layer_frame = anim_data.layer_frames[i * anim_data.data.frame_num + old_frame];
-        const AnimData::anim_layer_frame_data &layer_frame = anim_data.layer_frames[i * anim_data.data.frame_num + frame];
+        const AnimData::anim_layer_frame_data &old_layer_frame = anim_data.get_layer_frame(i, old_frame);
+        const AnimData::anim_layer_frame_data &layer_frame = anim_data.get_layer_frame(i, frame);
         Sprite *sprite = static_cast<Sprite*>(objects[i]);
         if (force_redraw || old_layer_frame.img_index != layer_frame.img_index) {
             const AnimData::anim_img_frame_data &img_frame = anim_data.img_frames[layer_frame.img_index];

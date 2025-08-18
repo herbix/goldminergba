@@ -9,6 +9,9 @@ void Container::add(Object *object) {
             to_add.push_back(object);
         } else {
             objects.push_back(object);
+            if (Scene::current_scene == &scene) {
+                object->enter();
+            }
         }
     }
 }
@@ -19,6 +22,9 @@ void Container::remove(Object *object) {
         if (iterating) {
             to_remove.push_back(object);
         } else {
+            if (Scene::current_scene == &scene) {
+                object->exit();
+            }
             objects.erase(std::remove(objects.begin(), objects.end(), object), objects.end());
         }
     }
@@ -40,13 +46,35 @@ void Container::update() {
     iterating = false;
 
     for (Object* object : to_remove) {
+        if (Scene::current_scene == &scene) {
+            object->exit();
+        }
         objects.erase(std::remove(objects.begin(), objects.end(), object), objects.end());
     }
     to_remove.clear();
     for (Object* object : to_add) {
         objects.push_back(object);
+        if (Scene::current_scene == &scene) {
+            object->enter();
+        }
     }
     to_add.clear();
+}
+
+void Container::enter() {
+    iterating = true;
+    for (Object* object : objects) {
+        object->enter();
+    }
+    iterating = false;
+}
+
+void Container::exit() {
+    iterating = true;
+    for (Object* object : objects) {
+        object->exit();
+    }
+    iterating = false;
 }
 
 Container::~Container() {

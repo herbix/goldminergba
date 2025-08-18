@@ -10,6 +10,8 @@ class Object {
         Object(const Scene &scene) : parent(nullptr), scene(scene) {}
         virtual void draw() = 0;
         virtual void update() = 0;
+        virtual void enter() {};
+        virtual void exit() {};
         virtual ~Object() = default;
         Object *parent;
         const Scene &scene;
@@ -22,6 +24,8 @@ class Container : public Object {
         void remove(Object *object);
         void draw() override;
         void update() override;
+        void enter() override;
+        void exit() override;
         ~Container() override;
     protected:
         std::vector<Object*> objects;
@@ -34,8 +38,6 @@ class Container : public Object {
 class Scene : public Container {
     public:
         Scene() : Container(*this) {}
-        virtual void enter() {};
-        virtual void exit() {};
         static void main_loop(Scene &first_scene);
         static void set_next_scene(Scene &next_scene);
         static void exit_main_loop();
@@ -43,6 +45,7 @@ class Scene : public Container {
         static Scene *current_scene;
         static Scene *next_scene;
         static bool run_loop;
+        friend class Container;
 };
 
 #endif

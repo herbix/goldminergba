@@ -66,6 +66,12 @@ class AnimData {
         const struct anim_layer_frame_data* const layer_frames;
         const struct anim_img_frame_data* const img_frames;
         const ImageData img_data;
+		const AnimData::anim_img_frame_data &get_img_frame(u16 layer, u16 frame) const {
+			return img_frames[get_layer_frame(layer, frame).img_index];
+		}
+		const AnimData::anim_layer_frame_data &get_layer_frame(u16 layer, u16 frame) const {
+			return layer_frames[layer * data.frame_num + frame];
+		}
 };
 
 class PaletteData {

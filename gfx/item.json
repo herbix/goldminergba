@@ -94,6 +94,14 @@
     "spriteSourceSize": { "x": 50, "y": 21, "w": 6, "h": 11 },
     "sourceSize": { "w": 64, "h": 64 },
     "duration": 100
+   },
+   "Rock3-0": {
+    "frame": { "x": 14, "y": 33, "w": 8, "h": 7 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 37, "y": 55, "w": 8, "h": 7 },
+    "sourceSize": { "w": 64, "h": 64 },
+    "duration": 100
    }
  },
  "meta": {
@@ -101,7 +109,7 @@
   "version": "1.x-dev",
   "image": "item.png",
   "format": "RGBA8888",
-  "size": { "w": 78, "h": 38 },
+  "size": { "w": 78, "h": 40 },
   "scale": "1",
   "frameTags": [
   ],
@@ -117,7 +125,8 @@
    { "name": "Bone", "opacity": 255, "blendMode": "normal" },
    { "name": "TNT", "opacity": 255, "blendMode": "normal" },
    { "name": "Diamond", "opacity": 255, "blendMode": "normal" },
-   { "name": "Bomb", "opacity": 255, "blendMode": "normal" }
+   { "name": "Bomb", "opacity": 255, "blendMode": "normal" },
+   { "name": "Rock3", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]
