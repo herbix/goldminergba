@@ -36,8 +36,8 @@ class Sprite : public Object {
 
 class AffineSprite : public Object {
     public:
-        AffineSprite(const Scene &scene, u16 width, u16 height, u8 palette);
-        AffineSprite(const Scene &scene, VramSurface &surface, u8 palette);
+        AffineSprite(const Scene &scene, u16 width, u16 height, u8 palette, OBJ_AFFINE *affine_matrix = nullptr);
+        AffineSprite(const Scene &scene, VramSurface &surface, u8 palette, OBJ_AFFINE *affine_matrix = nullptr);
         ~AffineSprite() override;
         void set_position(s16 x, s16 y);
         void set_center_position(s16 x, s16 y);
@@ -50,7 +50,7 @@ class AffineSprite : public Object {
         VramSurface &get_surface() { return *surface; }
         union sprite_or_size {
             VramSpriteAffine sprite;
-            struct { u16 size, shape; AffineMatrix affine_matrix; } size;
+            struct { u16 size, shape; AffineMatrix affine_matrix; OBJ_AFFINE *allocated_affine_matrix; } size;
         };
     private:
         VramSurface *surface;

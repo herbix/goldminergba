@@ -22,6 +22,13 @@ class Container : public Object {
         Container(const Scene &scene) : Object(scene) {}
         void add(Object *object);
         void remove(Object *object);
+        template<typename T> void remove_delete(T *&object) {
+            if (object != nullptr) {
+                remove(object);
+                delete object;
+                object = nullptr;
+            }
+        }
         void draw() override;
         void update() override;
         void enter() override;

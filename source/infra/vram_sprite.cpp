@@ -29,21 +29,29 @@ VramSpriteRegular VramSpriteManager::allocate_regular() {
     }
 }
 
-VramSpriteAffine VramSpriteManager::allocate_affine() {
-    if (sprite_id == 0 || affine_id == 0) {
+VramSpriteAffine VramSpriteManager::allocate_affine(OBJ_AFFINE *affine_matrix) {
+    if (sprite_id == 0 || (affine_id == 0 && affine_matrix == nullptr)) {
         return VramSpriteAffine();
     } else {
         OBJ_ATTR &attr = obj_mem[--sprite_id];
-        OBJ_AFFINE &affine = obj_aff_mem[--affine_id];
+        OBJ_AFFINE *affine = affine_matrix == nullptr ? allocate_affine_matrix() : affine_matrix;
         attr.attr0 = ATTR0_HIDE;
         attr.attr1 = ATTR1_AFF_ID(affine_id);
         attr.attr2 = 0;
-        affine.pa = 1 << 8;
-        affine.pb = 0;
-        affine.pc = 0;
-        affine.pd = 1 << 8;
-        return VramSpriteAffine(&attr, &affine);
+        return VramSpriteAffine(&attr, affine);
     }
+}
+
+OBJ_AFFINE* VramSpriteManager::allocate_affine_matrix() {
+    if (affine_id == 0) {
+        return &dummy_affine;
+    }
+    OBJ_AFFINE &affine = obj_aff_mem[--affine_id];
+    affine.pa = 1 << 8;
+    affine.pb = 0;
+    affine.pc = 0;
+    affine.pd = 1 << 8;
+    return &affine;
 }
 
 VramSprite::VramSprite(OBJ_ATTR *attr) : attr(attr) {

@@ -48,6 +48,7 @@ class VramSpriteAffine : public VramSprite {
         void set_affine_matrix(const AffineMatrix &matrix);
     private:
         OBJ_AFFINE *affine;
+        friend class VramSpriteManager;
 };
 
 class VramSpriteManager {
@@ -56,7 +57,8 @@ class VramSpriteManager {
         VramSpriteManager();
         void reset();
         VramSpriteRegular allocate_regular();
-        VramSpriteAffine allocate_affine();
+        VramSpriteAffine allocate_affine(OBJ_AFFINE *affine_matrix = nullptr);
+        OBJ_AFFINE* allocate_affine_matrix();
     private:
         s16 sprite_id;
         s8 affine_id;

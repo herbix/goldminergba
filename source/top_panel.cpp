@@ -5,8 +5,8 @@
 #include "font_png_bin.h"
 #include "item_anim_bin.h"
 
-TopPanel::TopPanel(const Scene &scene, struct game_state &game_state)
-    : Container(scene), game_state(game_state), font(font_png_bin) {
+TopPanel::TopPanel(const Scene &scene)
+    : Container(scene), font(font_png_bin) {
 }
 
 void TopPanel::enter() {
@@ -51,21 +51,12 @@ void TopPanel::enter() {
     current_num_bomb = -1;
 }
 
-static inline void delete_sprite(TopPanel &top_panel, Sprite *&sprite) {
-    if (sprite != nullptr) {
-        top_panel.remove(sprite);
-        delete sprite;
-        sprite = nullptr;
-    }
-}
-        
-
 void TopPanel::exit() {
     panel.set_visible(false);
 
-    delete_sprite(*this, money_sprite);
-    delete_sprite(*this, level_time_sprite);
-    delete_sprite(*this, bomb_sprite);
+    remove_delete(money_sprite);
+    remove_delete(level_time_sprite);
+    remove_delete(bomb_sprite);
 
     Container::exit();
 }

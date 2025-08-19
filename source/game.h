@@ -4,6 +4,7 @@
 #include "infra/object.h"
 #include "infra/vram_bg.h"
 #include "infra/sprite.h"
+#include <vector>
 
 #define PALETTE_BG_1      0
 #define PALETTE_BG_2      1
@@ -39,31 +40,33 @@ struct game_state {
     u16 num_bomb;
 };
 
+extern struct game_state game_state;
+
 class TopPanel;
+class Player;
 
 class GameScene : public Scene {
     public:
         GameScene();
-        void draw() override;
-        void update() override;
         void enter() override;
         void exit() override;
-        struct game_state game_state;
+        void draw() override;
+        void update() override;
     private:
         TopPanel *top_panel;
+        Player *player;
         VramRegularBg bg = VramRegularBg(3);
 };
 
 class TopPanel : public Container {
     public:
-        TopPanel(const Scene &scene, game_state &game_state);
-        void draw() override;
-        void update() override;
+        TopPanel(const Scene &scene);
         void enter() override;
         void exit() override;
+        void draw() override;
+        void update() override;
     private:
         VramRegularBg panel = VramRegularBg(2);
-        struct game_state &game_state;
         Sprite *money_sprite = nullptr;
         Sprite *level_time_sprite = nullptr;
         Sprite *bomb_sprite = nullptr;
@@ -73,6 +76,37 @@ class TopPanel : public Container {
         u16 current_level;
         u16 current_time;
         u16 current_num_bomb;
+};
+
+class Player : public Container {
+    public:
+        Player(const Scene &scene);
+        void enter() override;
+        void exit() override;
+        void draw() override;
+        void update() override;
+    private:
+        AnimSprite *player_sprite = nullptr;
+        AffineSprite *hook_sprite = nullptr;
+        // AffineSprite *hook_sprite_up = nullptr;
+        OBJ_AFFINE *rope_affine = nullptr;
+        VramSurface *rope_surface = nullptr;
+        AffineSprite *rope_head_sprite = nullptr;
+        std::vector<AffineSprite*> rope_sprites;
+        u16 player_sprite_timer = 0;
+        u16 rope_swing_timer = 0;
+        u16 rope_length = 8;
+
+        enum {
+            SWING = 0,
+            THROW = 1,
+            DRAG = 2,
+        } state;
+
+        static const u16 ROPE_SWING_TIMER_MAX = 180;
+        static const u8 ROPE_START_X = 120;
+        static const u8 ROPE_START_Y = 24;
+        static const u8 ROPE_LENGTH_MIN = 8;
 };
 
 #endif
