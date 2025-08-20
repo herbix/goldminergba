@@ -78,15 +78,6 @@ void Container::exit() {
 }
 
 Container::~Container() {
-    for (Object* object : objects) {
-        delete object;
-    }
-    objects.clear();
-    to_remove.clear();
-    for (Object* object : to_add) {
-        delete object;
-    }
-    to_add.clear();
 }
 
 Scene* Scene::current_scene = nullptr;

@@ -2,6 +2,7 @@
 #define _GAME_H_
 
 #include "infra/object.h"
+#include "infra/util_object.h"
 #include "infra/vram_bg.h"
 #include "infra/sprite.h"
 #include <vector>
@@ -30,7 +31,6 @@
 #define ITEM_TNT       9
 #define ITEM_DIAMOND   10
 #define ITEM_BOMB      11
-#define ITEM_ROCK_3    12
 
 struct game_state {
     u32 money;
@@ -41,22 +41,6 @@ struct game_state {
 };
 
 extern struct game_state game_state;
-
-class TopPanel;
-class Player;
-
-class GameScene : public Scene {
-    public:
-        GameScene();
-        void enter() override;
-        void exit() override;
-        void draw() override;
-        void update() override;
-    private:
-        TopPanel *top_panel;
-        Player *player;
-        VramRegularBg bg = VramRegularBg(3);
-};
 
 class TopPanel : public Container {
     public:
@@ -103,10 +87,35 @@ class Player : public Container {
             DRAG = 2,
         } state;
 
-        static const u16 ROPE_SWING_TIMER_MAX = 180;
-        static const u8 ROPE_START_X = 120;
-        static const u8 ROPE_START_Y = 24;
-        static const u8 ROPE_LENGTH_MIN = 8;
+        static constexpr u16 ROPE_SWING_TIMER_MAX = 180;
+        static constexpr u8 ROPE_START_X = 120;
+        static constexpr u8 ROPE_START_Y = 24;
+        static constexpr u8 ROPE_LENGTH_MIN = 8;
+};
+
+class MineField : public Container {
+    public:
+        MineField(const Scene &scene);
+        void enter() override;
+        void exit() override;
+        void draw() override;
+        void update() override;
+    private:
+        VramRegularBg field_bg = VramRegularBg(3);
+};
+
+class GameScene : public Scene {
+    public:
+        GameScene();
+        void enter() override;
+        void exit() override;
+        void draw() override;
+        void update() override;
+    private:
+        TopPanel top_panel = TopPanel(*this);
+        Player player = Player(*this);
+        MineField mine_field = MineField(*this);
+        FadeController fade_controller = FadeController(*this);
 };
 
 #endif

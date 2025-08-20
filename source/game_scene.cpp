@@ -1,15 +1,5 @@
 #include "game.h"
 #include "infra/vram_manager.h"
-#include "infra/vram_sprite.h"
-#include "infra/sprite.h"
-#include "palette_bin.h"
-#include "bg1_png_bin.h"
-#include "bg2_png_bin.h"
-#include "bg3_png_bin.h"
-#include "bg4_png_bin.h"
-#include "miner_anim_bin.h"
-#include "item_anim_bin.h"
-#include "font_png_bin.h"
 
 struct game_state game_state = {
     .money = 0,
@@ -19,56 +9,26 @@ struct game_state game_state = {
     .num_bomb = 0,
 };
 
-struct bg_image_data {
-    ImageData image;
-    u8 palette;
-};
-
-static struct bg_image_data get_bg_image_data(u16 level) {
-    switch (((level - 1) / 2) % 4) {
-        default:
-        case 0:
-            return { ImageData(bg1_png_bin), PALETTE_BG_1 };
-        case 1:
-            return { ImageData(bg2_png_bin), PALETTE_BG_2 };
-        case 2:
-            return { ImageData(bg3_png_bin), PALETTE_BG_3 };
-        case 3:
-            return { ImageData(bg4_png_bin), PALETTE_BG_4 };
-    }
-}
-
-GameScene::GameScene()
-    : Scene(),
-    top_panel(new TopPanel(*this)),
-    player(new Player(*this)) {
-    add(top_panel);
-    add(player);
+GameScene::GameScene() : Scene() {
+    add(&top_panel);
+    add(&player);
+    add(&mine_field);
+    add(&fade_controller);
 }
 
 void GameScene::enter() {
     // Set first tile to transparent
     vram_manager.allocate_surface(0, 1, 1).clear();
 
-    struct bg_image_data bg_data = get_bg_image_data(game_state.level);
-    VramSurface &bg_surface = vram_manager.allocate_surface(0, 30, 18);
-    bg_surface.draw_image(bg_data.image, 0, 0, 0, 0, bg_data.image.data.width, bg_data.image.data.height);
+    VramControl::set_mode(DCNT_MODE0);
+    Sprite::keep_vram_sprites = true;
 
-    VramScreenBlockRegular &bg_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_32x32);
-    bg_screen_block.clear();
-    bg_screen_block.put_surface(bg_surface, bg_data.palette, 0, 0, 0, 0, 30, 18);
-
-    bg.set_offset(0, -16);
-    bg.set_screen_block(bg_screen_block, bg_surface, 3);
+    fade_controller.fade_in(10);
 
     Scene::enter();
-    
-    VramControl::set_mode(DCNT_MODE0);
-    VramControl::set_obj_mapping_mode(DCNT_OBJ_1D);
-    bg.set_visible(true);
-    VramControl::set_obj_visible(true);
 
-    Sprite::keep_vram_sprites = true;
+    VramControl::set_obj_mapping_mode(DCNT_OBJ_1D);
+    VramControl::set_obj_visible(true);
 }
 
 void GameScene::draw() {
@@ -88,7 +48,6 @@ void GameScene::update() {
 }
 
 void GameScene::exit() {
-    bg.set_visible(false);
     Scene::exit();
 
     vram_manager.reset();

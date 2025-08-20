@@ -66,6 +66,7 @@ class AffineSprite : public Object {
 class AnimSprite : public Container {
     public:
         AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes);
+        ~AnimSprite() override;
         void set_position(s16 x, s16 y);
         void set_frame(u16 frame, bool force_redraw = false);
         void set_priority(u8 priority);

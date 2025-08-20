@@ -213,6 +213,13 @@ AnimSprite::AnimSprite(const Scene &scene, const AnimData &anim_data, std::vecto
     set_frame(0, true);
 }
 
+AnimSprite::~AnimSprite() {
+    for (Object *obj : objects) {
+        delete obj;
+    }
+    objects.clear();
+}
+
 void AnimSprite::set_position(s16 x, s16 y) {
     this->x = x;
     this->y = y;

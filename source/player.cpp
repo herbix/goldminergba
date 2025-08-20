@@ -8,6 +8,8 @@ Player::Player(const Scene &scene)
 }
 
 void Player::enter() {
+    Container::enter();
+
     AnimData miner(miner_anim_bin);
     player_sprite = new AnimSprite(scene, miner, {0, 1});
     player_sprite->set_position(114, 6);

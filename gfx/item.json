@@ -1,9 +1,9 @@
 { "frames": {
    "Rock2-0": {
-    "frame": { "x": 62, "y": 16, "w": 16, "h": 14 },
+    "frame": { "x": 0, "y": 24, "w": 13, "h": 11 },
     "rotated": false,
     "trimmed": true,
-    "spriteSourceSize": { "x": 20, "y": 46, "w": 16, "h": 14 },
+    "spriteSourceSize": { "x": 20, "y": 48, "w": 13, "h": 11 },
     "sourceSize": { "w": 64, "h": 64 },
     "duration": 100
    },
@@ -32,7 +32,7 @@
     "duration": 100
    },
    "Gold14-0": {
-    "frame": { "x": 0, "y": 24, "w": 14, "h": 13 },
+    "frame": { "x": 26, "y": 20, "w": 14, "h": 13 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 40, "y": 8, "w": 14, "h": 13 },
@@ -40,7 +40,7 @@
     "duration": 100
    },
    "Gold8-0": {
-    "frame": { "x": 39, "y": 31, "w": 8, "h": 7 },
+    "frame": { "x": 13, "y": 33, "w": 8, "h": 7 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 40, "y": 0, "w": 8, "h": 7 },
@@ -48,7 +48,7 @@
     "duration": 100
    },
    "Bag-0": {
-    "frame": { "x": 26, "y": 20, "w": 13, "h": 15 },
+    "frame": { "x": 62, "y": 16, "w": 13, "h": 15 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 27, "y": 0, "w": 13, "h": 15 },
@@ -64,7 +64,7 @@
     "duration": 100
    },
    "Bone-0": {
-    "frame": { "x": 14, "y": 24, "w": 11, "h": 9 },
+    "frame": { "x": 13, "y": 24, "w": 11, "h": 9 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 15, "y": 0, "w": 11, "h": 9 },
@@ -80,7 +80,7 @@
     "duration": 100
    },
    "Diamond-0": {
-    "frame": { "x": 62, "y": 30, "w": 9, "h": 8 },
+    "frame": { "x": 62, "y": 31, "w": 9, "h": 8 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 38, "y": 46, "w": 9, "h": 8 },
@@ -88,18 +88,10 @@
     "duration": 100
    },
    "Bomb-0": {
-    "frame": { "x": 39, "y": 20, "w": 6, "h": 11 },
+    "frame": { "x": 40, "y": 20, "w": 6, "h": 11 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 50, "y": 21, "w": 6, "h": 11 },
-    "sourceSize": { "w": 64, "h": 64 },
-    "duration": 100
-   },
-   "Rock3-0": {
-    "frame": { "x": 14, "y": 33, "w": 8, "h": 7 },
-    "rotated": false,
-    "trimmed": true,
-    "spriteSourceSize": { "x": 37, "y": 55, "w": 8, "h": 7 },
     "sourceSize": { "w": 64, "h": 64 },
     "duration": 100
    }
@@ -125,8 +117,7 @@
    { "name": "Bone", "opacity": 255, "blendMode": "normal" },
    { "name": "TNT", "opacity": 255, "blendMode": "normal" },
    { "name": "Diamond", "opacity": 255, "blendMode": "normal" },
-   { "name": "Bomb", "opacity": 255, "blendMode": "normal" },
-   { "name": "Rock3", "opacity": 255, "blendMode": "normal" }
+   { "name": "Bomb", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]
