@@ -4,40 +4,42 @@
 #include "hook_png_bin.h"
 
 Player::Player(const Scene &scene)
-    : Container(scene) {
+    : Container(scene), state(SWING) {
 }
 
 void Player::enter() {
     Container::enter();
 
     AnimData miner(miner_anim_bin);
-    player_sprite = new AnimSprite(scene, miner, {0, 1});
+    add(player_sprite = new AnimSprite(scene, miner, {0, 1}));
     player_sprite->set_position(114, 6);
     player_sprite->set_priority(3);
     player_sprite->set_visible(true);
-    add(player_sprite);
 
     ImageData hook_image(hook_png_bin);
-    hook_sprite = new AffineSprite(scene, 16, 16, PALETTE_WHEEL);
+    add(hook_sprite = new AffineSprite(scene, 16, 16, PALETTE_WHEEL));
     hook_sprite->set_priority(2);
     hook_sprite->set_image(hook_image, 0, 8, 0, 0, 16, 16);
     hook_sprite->set_visible(true);
-    add(hook_sprite);
 
     rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 2, 2);
     rope_surface->clear();
     rope_surface->draw_image(hook_image, 0, 0, 0, 0, 16, 8);
     rope_surface->draw_image(hook_image, 0, 0, 0, 8, 16, 8);
-    rope_head_sprite = new AffineSprite(scene, *rope_surface, PALETTE_WHEEL);
+    add(rope_head_sprite = new AffineSprite(scene, *rope_surface, PALETTE_WHEEL));
     rope_head_sprite->set_priority(2);
-    add(rope_head_sprite);
 
     rope_affine = vram_sprite_manager.allocate_affine_matrix();
+    
+    player_sprite_timer = 0;
+    state = SWING;
+    rope_length = ROPE_LENGTH_MIN;
 }
 
 void Player::exit() {
     remove_delete(player_sprite);
     remove_delete(hook_sprite);
+    remove_delete(rope_head_sprite);
     for (AffineSprite *rope_sprite : rope_sprites) {
         remove_delete(rope_sprite);
     }
@@ -75,8 +77,8 @@ void Player::draw() {
     for (rope_length_remaining = rope_length, rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
         if (rope_index >= rope_sprites.size()) {
             AffineSprite *rope_sprite = new AffineSprite(scene, *rope_surface, PALETTE_WHEEL, rope_affine);
-            rope_sprite->set_priority(2);
             add(rope_sprite);
+            rope_sprite->set_priority(2);
             rope_sprites.push_back(rope_sprite);
         }
 
@@ -105,6 +107,7 @@ void Player::update() {
         case SWING:
         {
             if (key_hit(KEY_DOWN)) {
+                player_sprite_timer = 30;
                 state = THROW;
             } else {
                 rope_swing_timer++;
@@ -132,6 +135,7 @@ void Player::update() {
             rope_length -= 1;
             if (rope_length <= ROPE_LENGTH_MIN) {
                 rope_length = ROPE_LENGTH_MIN;
+                player_sprite_timer = 0;
                 state = SWING;
             }
             break;

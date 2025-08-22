@@ -5,6 +5,7 @@
 #include "infra/util_object.h"
 #include "infra/vram_bg.h"
 #include "infra/sprite.h"
+#include "item.h"
 #include <vector>
 
 #define PALETTE_BG_1      0
@@ -31,6 +32,7 @@
 #define ITEM_TNT       9
 #define ITEM_DIAMOND   10
 #define ITEM_BOMB      11
+#define MAX_ITEMS      12
 
 struct game_state {
     u32 money;
@@ -101,7 +103,9 @@ class MineField : public Container {
         void draw() override;
         void update() override;
     private:
+        Item *create_item(u8 item_type);
         VramRegularBg field_bg = VramRegularBg(3);
+        std::vector<VramSurface*> item_surfaces;
 };
 
 class GameScene : public Scene {

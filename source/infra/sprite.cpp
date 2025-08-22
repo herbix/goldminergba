@@ -5,14 +5,7 @@
 
 bool Sprite::keep_vram_sprites = true;
 
-struct size_and_shape {
-    u16 size;
-    u16 shape;
-    u8 tile_width;
-    u8 tile_height;
-};
-
-static struct size_and_shape get_minimal_size_and_shape(u16 width, u16 height) {
+struct sprite_size_info get_sprite_size_info(u16 width, u16 height) {
     if (width <= 8 && height <= 8) {
         return { .size = ATTR1_SIZE_8x8, .shape = ATTR0_SQUARE, .tile_width = 1, .tile_height = 1 };
     } else if (width <= 16 && height <= 8) {
@@ -45,7 +38,7 @@ static struct size_and_shape get_minimal_size_and_shape(u16 width, u16 height) {
 
 Sprite::Sprite(const Scene &scene, u16 width, u16 height, u8 palette)
     : Object(scene), sprite({ .size = {0, 0} }), x(0), y(0), palette(palette), priority(0), shared_surface(false) {
-    const struct size_and_shape sas = get_minimal_size_and_shape(width, height);
+    const struct sprite_size_info sas = get_sprite_size_info(width, height);
     surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, sas.tile_width, sas.tile_height);
     surface->clear();
     if (Sprite::keep_vram_sprites) {
@@ -59,7 +52,7 @@ Sprite::Sprite(const Scene &scene, u16 width, u16 height, u8 palette)
 
 Sprite::Sprite(const Scene &scene, VramSurface &surface, u8 palette)
     : Object(scene), surface(&surface), sprite({ .size = {0, 0} }), x(0), y(0), palette(palette), priority(0), shared_surface(true) {
-    const struct size_and_shape sas = get_minimal_size_and_shape(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
+    const struct sprite_size_info sas = get_sprite_size_info(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
     if (sas.tile_width != surface.tile_width || sas.tile_height != surface.tile_height) {
         nocash_printf("Warning: Sprite surface size (%u, %u) can't be used for sprites (%u, %u)\n",
                       surface.tile_width, surface.tile_height,
@@ -83,16 +76,10 @@ Sprite::~Sprite() {
 void Sprite::set_position(s16 x, s16 y) {
     this->x = x;
     this->y = y;
-    if (Sprite::keep_vram_sprites) {
-        sprite.sprite.set_position(x, y);
-    }
 }
 
 void Sprite::set_priority(u8 priority) {
     this->priority = priority;
-    if (Sprite::keep_vram_sprites) {
-        sprite.sprite.set_priority(priority);
-    }
 }
 
 void Sprite::set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h) {
@@ -102,23 +89,32 @@ void Sprite::set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h) {
 
 void Sprite::set_visible(bool visible) {
     this->visible = visible;
-    if (Sprite::keep_vram_sprites) {
-        sprite.sprite.set_visible(visible);
-    }
 }
 
 void Sprite::draw() {
-    if (!Sprite::keep_vram_sprites && visible) {
-        VramSpriteRegular spr = vram_sprite_manager.allocate_regular();
-        spr.set_image(*surface, sprite.size.shape, sprite.size.size, 0, palette, priority);
+    VramSpriteRegular spr;
+    bool has_spr = true;
+    if (!Sprite::keep_vram_sprites) {
+        if (visible) {
+            spr = vram_sprite_manager.allocate_regular();
+            spr.set_image(*surface, sprite.size.shape, sprite.size.size, 0, palette, priority);
+        } else {
+            has_spr = false;
+        }
+    } else {
+        spr = sprite.sprite;
+        spr.set_priority(priority);
+    }
+
+    if (has_spr) {
         spr.set_position(x, y);
-        spr.set_visible(true);
+        spr.set_visible(visible);
     }
 }
 
 AffineSprite::AffineSprite(const Scene &scene, u16 width, u16 height, u8 palette, OBJ_AFFINE *affine_matrix)
     : Object(scene), sprite({ .size = {0, 0} }), x(0), y(0), palette(palette), priority(0), shared_surface(false) {
-    const struct size_and_shape sas = get_minimal_size_and_shape(width, height);
+    const struct sprite_size_info sas = get_sprite_size_info(width, height);
     surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, sas.tile_width, sas.tile_height);
     surface->clear();
     if (Sprite::keep_vram_sprites) {
@@ -132,7 +128,7 @@ AffineSprite::AffineSprite(const Scene &scene, u16 width, u16 height, u8 palette
 
 AffineSprite::AffineSprite(const Scene &scene, VramSurface &surface, u8 palette, OBJ_AFFINE *affine_matrix)
     : Object(scene), surface(&surface), sprite({ .size = {0, 0} }), x(0), y(0), palette(palette), priority(0), shared_surface(true) {
-    const struct size_and_shape sas = get_minimal_size_and_shape(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
+    const struct sprite_size_info sas = get_sprite_size_info(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
     if (sas.tile_width != surface.tile_width || sas.tile_height != surface.tile_height) {
         nocash_printf("Warning: AffineSprite surface size (%u, %u) can't be used for sprites (%u, %u)\n",
                       surface.tile_width, surface.tile_height,
@@ -156,9 +152,6 @@ AffineSprite::~AffineSprite() {
 void AffineSprite::set_position(s16 x, s16 y) {
     this->x = x;
     this->y = y;
-    if (Sprite::keep_vram_sprites) {
-        sprite.sprite.set_position(x, y);
-    }
 }
 
 void AffineSprite::set_center_position(s16 x, s16 y) {
@@ -167,9 +160,6 @@ void AffineSprite::set_center_position(s16 x, s16 y) {
 
 void AffineSprite::set_priority(u8 priority) {
     this->priority = priority;
-    if (Sprite::keep_vram_sprites) {
-        sprite.sprite.set_priority(priority);
-    }
 }
 
 void AffineSprite::set_image(const ImageData &img, u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h) {
@@ -179,10 +169,8 @@ void AffineSprite::set_image(const ImageData &img, u16 sx, u16 sy, u16 dx, u16 d
 
 void AffineSprite::set_visible(bool visible) {
     this->visible = visible;
-    if (Sprite::keep_vram_sprites) {
-        sprite.sprite.set_visible(visible);
-    }
 }
+
 void AffineSprite::set_affine_matrix(AffineMatrix &matrix) {
     if (Sprite::keep_vram_sprites) {
         sprite.sprite.set_affine_matrix(matrix);
@@ -192,12 +180,24 @@ void AffineSprite::set_affine_matrix(AffineMatrix &matrix) {
 }
 
 void AffineSprite::draw() {
-    if (!Sprite::keep_vram_sprites && visible) {
-        VramSpriteAffine spr = vram_sprite_manager.allocate_affine(sprite.size.allocated_affine_matrix);
-        spr.set_image(*surface, sprite.size.shape, sprite.size.size, 0, palette, priority);
+    VramSpriteAffine spr;
+    bool has_spr = true;
+    if (!Sprite::keep_vram_sprites) {
+        if (visible) {
+            spr = vram_sprite_manager.allocate_affine(sprite.size.allocated_affine_matrix);
+            spr.set_image(*surface, sprite.size.shape, sprite.size.size, 0, palette, priority);
+            spr.set_affine_matrix(sprite.size.affine_matrix);
+        } else {
+            has_spr = false;
+        }
+    } else {
+        spr = sprite.sprite;
+        spr.set_priority(priority);
+    }
+
+    if (has_spr) {
         spr.set_position(x, y);
-        spr.set_affine_matrix(sprite.size.affine_matrix);
-        spr.set_visible(true);
+        spr.set_visible(visible);
     }
 }
 
@@ -206,8 +206,7 @@ AnimSprite::AnimSprite(const Scene &scene, const AnimData &anim_data, std::vecto
 
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
         const AnimData::anim_layer_data &layer = anim_data.layers[i];
-        Sprite *sprite = new Sprite(scene, layer.width, layer.height, palettes[layer.palette]);
-        add(sprite);
+        add(new Sprite(scene, layer.width, layer.height, palettes[layer.palette]));
     }
 
     set_frame(0, true);

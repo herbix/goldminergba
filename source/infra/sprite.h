@@ -6,6 +6,15 @@
 #include "bindata.h"
 #include <vector>
 
+struct sprite_size_info {
+    u16 size;
+    u16 shape;
+    u8 tile_width;
+    u8 tile_height;
+};
+
+struct sprite_size_info get_sprite_size_info(u16 width, u16 height);
+
 class Sprite : public Object {
     public:
         static bool keep_vram_sprites;
@@ -19,6 +28,8 @@ class Sprite : public Object {
         void draw() override;
         void update() override {};
         VramSurface &get_surface() { return *surface; }
+        u16 get_width() { return surface->tile_width * VramSurface::TILE_SIZE; }
+        u16 get_height() { return surface->tile_height * VramSurface::TILE_SIZE; }
         union sprite_or_size {
             VramSpriteRegular sprite;
             struct { u16 size, shape; } size;
@@ -48,6 +59,8 @@ class AffineSprite : public Object {
         void draw() override;
         void update() override {};
         VramSurface &get_surface() { return *surface; }
+        u16 get_width() { return surface->tile_width * VramSurface::TILE_SIZE; }
+        u16 get_height() { return surface->tile_height * VramSurface::TILE_SIZE; }
         union sprite_or_size {
             VramSpriteAffine sprite;
             struct { u16 size, shape; AffineMatrix affine_matrix; OBJ_AFFINE *allocated_affine_matrix; } size;
