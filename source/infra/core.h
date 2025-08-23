@@ -7,5 +7,6 @@
 #include "vram_manager.h"
 #include "vram_bg.h"
 #include "vram_sprite.h"
+#include "collision.h"
 
 #endif

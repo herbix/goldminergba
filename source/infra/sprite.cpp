@@ -71,6 +71,9 @@ Sprite::~Sprite() {
     if (!shared_surface) {
         delete surface;
     }
+    if (Sprite::keep_vram_sprites) {
+        sprite.sprite.set_visible(false);
+    }
 }
 
 void Sprite::set_position(s16 x, s16 y) {
@@ -122,7 +125,7 @@ AffineSprite::AffineSprite(const Scene &scene, u16 width, u16 height, u8 palette
         spr.set_image(*surface, sas.shape, sas.size, 0, palette, priority);
         sprite = { .sprite = spr };
     } else {
-        sprite = { .size = { .size = sas.size, .shape = sas.shape, .affine_matrix = AffineMatrix(), .allocated_affine_matrix = affine_matrix } };
+        sprite = { .size = { .size = sas.size, .shape = sas.shape, .allocated_affine_matrix = affine_matrix } };
     }
 }
 
@@ -139,13 +142,16 @@ AffineSprite::AffineSprite(const Scene &scene, VramSurface &surface, u8 palette,
         spr.set_image(surface, sas.shape, sas.size, 0, palette, priority);
         sprite = { .sprite = spr };
     } else {
-        sprite = { .size = { .size = sas.size, .shape = sas.shape, .affine_matrix = AffineMatrix(), .allocated_affine_matrix = affine_matrix } };
+        sprite = { .size = { .size = sas.size, .shape = sas.shape, .allocated_affine_matrix = affine_matrix } };
     }
 }
 
 AffineSprite::~AffineSprite() {
     if (!shared_surface) {
         delete surface;
+    }
+    if (Sprite::keep_vram_sprites) {
+        sprite.sprite.set_visible(false);
     }
 }
 
@@ -172,11 +178,7 @@ void AffineSprite::set_visible(bool visible) {
 }
 
 void AffineSprite::set_affine_matrix(AffineMatrix &matrix) {
-    if (Sprite::keep_vram_sprites) {
-        sprite.sprite.set_affine_matrix(matrix);
-    } else {
-        sprite.size.affine_matrix = matrix;
-    }
+    affine_matrix = matrix;
 }
 
 void AffineSprite::draw() {
@@ -186,7 +188,6 @@ void AffineSprite::draw() {
         if (visible) {
             spr = vram_sprite_manager.allocate_affine(sprite.size.allocated_affine_matrix);
             spr.set_image(*surface, sprite.size.shape, sprite.size.size, 0, palette, priority);
-            spr.set_affine_matrix(sprite.size.affine_matrix);
         } else {
             has_spr = false;
         }
@@ -196,7 +197,10 @@ void AffineSprite::draw() {
     }
 
     if (has_spr) {
-        spr.set_position(x, y);
+        if (visible) {
+            spr.set_affine_matrix(affine_matrix);
+            spr.set_position(x, y);
+        }
         spr.set_visible(visible);
     }
 }

@@ -3,8 +3,8 @@
 #include "miner_anim_bin.h"
 #include "hook_png_bin.h"
 
-Player::Player(const Scene &scene)
-    : Container(scene), state(SWING) {
+Player::Player(const Scene &scene, MineField &mine_field)
+    : Container(scene), mine_field(mine_field), state(SWING) {
 }
 
 void Player::enter() {
@@ -22,10 +22,9 @@ void Player::enter() {
     hook_sprite->set_image(hook_image, 0, 8, 0, 0, 16, 16);
     hook_sprite->set_visible(true);
 
-    rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 2, 2);
+    rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 4, 4);
     rope_surface->clear();
-    rope_surface->draw_image(hook_image, 0, 0, 0, 0, 16, 8);
-    rope_surface->draw_image(hook_image, 0, 0, 0, 8, 16, 8);
+    rope_surface->fill(15, 0, 1, 32, 14);
     add(rope_head_sprite = new AffineSprite(scene, *rope_surface, PALETTE_WHEEL));
     rope_head_sprite->set_priority(2);
 
@@ -51,10 +50,13 @@ void Player::exit() {
 }
 
 void Player::draw() {
-    player_sprite->set_frame(player_sprite_timer / 10);
+    Container::draw();
+}
 
+void Player::update() {
     u32 sin_base = rope_swing_timer * 0x10000 / ROPE_SWING_TIMER_MAX;
-    FIXED swing_angle = fxmul(lu_sin(sin_base) >> 4, int2fx(80));
+    s8 max_swing_degree = 80;
+    FIXED swing_angle = fxmul(lu_sin(sin_base) >> 4, int2fx(max_swing_degree));
     FIXED sin_angle = lu_sin(fxmul(swing_angle, 182)) >> 4;
     FIXED cos_angle = lu_cos(fxmul(swing_angle, 182)) >> 4;
 
@@ -70,9 +72,8 @@ void Player::draw() {
     }
 
     matrix.reset();
-    matrix.scale(int2fx(1), int2fx(2));
+    matrix.scale(int2fx(1), int2fx(1));
     matrix.rotate(swing_angle);
-    matrix.apply(*rope_affine);
     u16 rope_length_remaining, rope_index;
     for (rope_length_remaining = rope_length, rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
         if (rope_index >= rope_sprites.size()) {
@@ -87,10 +88,11 @@ void Player::draw() {
             ROPE_START_X + 1 + (sin_angle * (rope_length_remaining - 16) >> FIX_SHIFT),
             ROPE_START_Y + (cos_angle * (rope_length_remaining - 16) >> FIX_SHIFT));
         rope_sprite->set_visible(true);
+        rope_sprite->set_affine_matrix(matrix);
     }
     
     matrix.reset();
-    matrix.scale(int2fx(1), int2fx(2) * rope_length_remaining / 32);
+    matrix.scale(int2fx(1), int2fx(1) * rope_length_remaining / 32);
     matrix.rotate(swing_angle);
     rope_head_sprite->set_center_position(
         ROPE_START_X + 1 + (sin_angle * rope_length_remaining / 2 >> FIX_SHIFT),
@@ -98,10 +100,6 @@ void Player::draw() {
     rope_head_sprite->set_affine_matrix(matrix);
     rope_head_sprite->set_visible(true);
 
-    Container::draw();
-}
-
-void Player::update() {
     switch (state)
     {
         case SWING:
@@ -119,6 +117,19 @@ void Player::update() {
         }
         case THROW:
         {
+            CollisionZone hook_zone;
+            hook_zone.set_size_circle(9);
+            hook_zone.set_position(
+                ROPE_START_X + 1 + (sin_angle * (rope_length + 1) >> FIX_SHIFT) - 4,
+                ROPE_START_Y + (cos_angle * (rope_length + 1) >> FIX_SHIFT) - 4);
+
+            Item *item = mine_field.get_intersecting_item(hook_zone);
+            if (item != nullptr) {
+                state = DRAG;
+                draging_item = item;
+                break;
+            }
+
             rope_length += 1;
             if (rope_length > 140) {
                 state = DRAG;
@@ -132,10 +143,22 @@ void Player::update() {
                 player_sprite_timer = 0;
             }
 
+            if (draging_item != nullptr) {
+                u16 size = max(draging_item->info.width, draging_item->info.height);
+                draging_item->set_center_position(
+                    ROPE_START_X + 1 + (sin_angle * (rope_length + 6 + size / 2) >> FIX_SHIFT),
+                    ROPE_START_Y + (cos_angle * (rope_length + 6 + size / 2) >> FIX_SHIFT));
+            }
+
             rope_length -= 1;
             if (rope_length <= ROPE_LENGTH_MIN) {
                 rope_length = ROPE_LENGTH_MIN;
                 player_sprite_timer = 0;
+                if (draging_item != nullptr) {
+                    draging_item->collect();
+                    mine_field.remove_delete(draging_item);
+                    draging_item = nullptr;
+                }
                 state = SWING;
             }
             break;
@@ -144,6 +167,8 @@ void Player::update() {
     default:
         break;
     }
+    
+    player_sprite->set_frame(player_sprite_timer / 10);
 
     Container::update();
 }

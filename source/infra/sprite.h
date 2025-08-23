@@ -63,10 +63,11 @@ class AffineSprite : public Object {
         u16 get_height() { return surface->tile_height * VramSurface::TILE_SIZE; }
         union sprite_or_size {
             VramSpriteAffine sprite;
-            struct { u16 size, shape; AffineMatrix affine_matrix; OBJ_AFFINE *allocated_affine_matrix; } size;
+            struct { u16 size, shape; OBJ_AFFINE *allocated_affine_matrix; } size;
         };
     private:
         VramSurface *surface;
+        AffineMatrix affine_matrix;
         sprite_or_size sprite;
         s16 x, y;
         u8 palette;

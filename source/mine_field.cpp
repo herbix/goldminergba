@@ -56,29 +56,29 @@ void MineField::enter() {
 
     Item *item;
     add(item = create_item(ITEM_ROCK_2));
-    item->set_position(100, 100);
+    item->set_center_position(100, 100);
     add(item = create_item(ITEM_ROCK_2));
-    item->set_position(60, 100);
+    item->set_center_position(60, 100);
     add(item = create_item(ITEM_ROCK_1));
-    item->set_position(120, 100);
+    item->set_center_position(120, 100);
     add(item = create_item(ITEM_GOLD_25));
-    item->set_position(140, 60);
+    item->set_center_position(140, 60);
     add(item = create_item(ITEM_GOLD_20));
-    item->set_position(160, 100);
+    item->set_center_position(160, 100);
     add(item = create_item(ITEM_GOLD_14));
-    item->set_position(180, 60);
+    item->set_center_position(180, 60);
     add(item = create_item(ITEM_GOLD_8));
-    item->set_position(200, 100);
+    item->set_center_position(200, 100);
     add(item = create_item(ITEM_BAG));
-    item->set_position(100, 140);
+    item->set_center_position(100, 140);
     add(item = create_item(ITEM_SKULL));
-    item->set_position(120, 140);
+    item->set_center_position(120, 140);
     add(item = create_item(ITEM_BONE));
-    item->set_position(140, 140);
+    item->set_center_position(140, 140);
     add(item = create_item(ITEM_TNT));
-    item->set_position(160, 140);
+    item->set_center_position(160, 140);
     add(item = create_item(ITEM_DIAMOND));
-    item->set_position(180, 140);
+    item->set_center_position(180, 140);
 }
 
 void MineField::exit() {
@@ -91,6 +91,16 @@ void MineField::exit() {
     Container::exit();
 }
 
+Item *MineField::get_intersecting_item(CollisionZone &zone) {
+    for (Object *obj : objects) {
+        Item *item = static_cast<Item*>(obj);
+        if (item->get_collision_zone().intersects(zone)) {
+            return item;
+        }
+    }
+    return nullptr;
+}
+
 void MineField::draw() {
     Container::draw();
 }
@@ -99,18 +109,8 @@ void MineField::update() {
     Container::update();
 }
 
-struct item_info {
-    FIXED weight;
-    u16 price;
-    u16 width;
-    u16 height;
-    s8 sprite_x_offset;
-    s8 sprite_y_offset;
-    u8 palette;
-    u8 shape;
-};
-
-static struct item_info item_infos[MAX_ITEMS] = {
+static struct Item::item_info item_infos[MAX_ITEMS] = {
+    // weight,   price,  w,  h,  x,  y, palette,       shape
     { float2fx(2),  20, 13, 10,  0,  0, PALETTE_ITEM1, Item::RECTANGLE }, // Rock small
     { float2fx(2),  11, 17, 14, -1, -1, PALETTE_ITEM1, Item::RECTANGLE }, // Rock big
     { float2fx(2), 500, 25, 25, -1,  1, PALETTE_ITEM1, Item::CIRCLE }, // Gold25
@@ -129,13 +129,7 @@ Item* MineField::create_item(u8 item_type) {
         return nullptr;
     }
 
-    item_info &info = item_infos[item_type];
-    Item *item;
-    if (info.shape == Item::RECTANGLE) {
-        item = new Item(scene, item_type, info.price, info.weight, info.width, info.height, info.sprite_x_offset, info.sprite_y_offset);
-    } else {
-        item = new Item(scene, item_type, info.price, info.weight, info.width, info.sprite_x_offset, info.sprite_y_offset);
-    }
-    item->set_image(*item_surfaces[item_type], info.palette);
+    Item::item_info &info = item_infos[item_type];
+    Item *item = new Item(scene, info, *item_surfaces[item_type]);
     return item;
 }

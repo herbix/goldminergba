@@ -1,38 +1,35 @@
 #include "item.h"
+#include "game.h"
 
-Item::Item(const Scene &scene, u8 type, u16 price, FIXED weight, u16 diameter, s8 sprite_x_offset, s8 sprite_y_offset)
-    : Object(scene), center_x(0), center_y(0),
-    sprite_x_offset(sprite_x_offset), sprite_y_offset(sprite_y_offset),
-    shape(CIRCLE), type(type), weight(weight), price(price), width(diameter), height(diameter) {
-}
-
-Item::Item(const Scene &scene, u8 type, u16 price, FIXED weight, u16 width, u16 height, s8 sprite_x_offset, s8 sprite_y_offset)
-    : Object(scene), center_x(0), center_y(0),
-    sprite_x_offset(sprite_x_offset), sprite_y_offset(sprite_y_offset),
-    shape(RECTANGLE), type(type), weight(weight), price(price), width(width), height(height) {
-}
-
-void Item::set_position(s16 x, s16 y) {
-    center_x = x;
-    center_y = y;
-    if (sprite != nullptr) {
-        set_sprite_position(x - width / 2, y - height / 2);
-    }
-}
-
-void Item::set_image(VramSurface &image, u8 palette) {
-    if (sprite != nullptr) {
-        delete sprite;
-    }
-
-    sprite = new Sprite(scene, image, palette);
-    set_position(center_x, center_y);
+Item::Item(const Scene &scene, item_info &info, VramSurface &image)
+    : Item(scene, info) {
+    sprite = new Sprite(scene, image, info.palette);
     sprite->set_visible(true);
     sprite->set_priority(3);
 }
 
+Item::Item(const Scene &scene, item_info &info)
+    : Object(scene), info(info), sprite(nullptr) {
+    if (info.shape == RECTANGLE) {
+        collision_zone.set_size_rectangle(info.width, info.height);
+    } else if (info.shape == CIRCLE) {
+        collision_zone.set_size_circle(info.width);
+    }
+}
+
+void Item::set_center_position(s16 x, s16 y) {
+    x -= info.width / 2;
+    y -= info.height / 2;
+    collision_zone.set_position(x, y);
+    if (sprite != nullptr) {
+        set_sprite_position(x, y);
+    }
+}
+
 void Item::set_sprite_position(s16 x, s16 y) {
-    sprite->set_position(x + sprite_x_offset, y + sprite_y_offset);
+    if (sprite != nullptr) {
+        sprite->set_position(x + info.sprite_x_offset, y + info.sprite_y_offset);
+    }
 }
 
 void Item::draw() {
@@ -45,4 +42,8 @@ void Item::update() {
     if (sprite != nullptr) {
         sprite->update();
     }
+}
+
+void Item::collect() {
+    game_state.money += info.price;
 }

@@ -9,7 +9,7 @@ struct game_state game_state = {
     .num_bomb = 0,
 };
 
-GameScene::GameScene() : Scene() {
+GameScene::GameScene() : Scene(), top_panel(*this), mine_field(*this), player(*this, mine_field), fade_controller(*this) {
     add(&top_panel);
     add(&player);
     add(&mine_field);

@@ -3,7 +3,8 @@
 
 #include "infra/object.h"
 #include "infra/sprite.h"
-#include <tonc.h>
+#include "infra/collision.h"
+#include <tonc_types.h>
 
 // Gold25 $500
 // Gold20 $250
@@ -30,26 +31,29 @@ class Item : public Object {
             RECTANGLE = 0,
             CIRCLE = 1,
         };
-        Item(const Scene &scene, u8 type, u16 price, FIXED weight, u16 diameter, s8 sprite_x_offset = 0, s8 sprite_y_offset = 0);
-        Item(const Scene &scene, u8 type, u16 price, FIXED weight, u16 width, u16 height, s8 sprite_x_offset = 0, s8 sprite_y_offset = 0);
+        struct item_info {
+            FIXED weight;
+            u16 price;
+            u16 width;
+            u16 height;
+            s8 sprite_x_offset;
+            s8 sprite_y_offset;
+            u8 palette;
+            u8 shape;
+        };
+        Item(const Scene &scene, item_info &info, VramSurface &image);
+        Item(const Scene &scene, item_info &info);
         ~Item() override { delete sprite; };
-        void set_position(s16 x, s16 y);
-        void set_image(VramSurface &image, u8 palette);
+        void set_center_position(s16 x, s16 y);
         void update() override;
         void draw() override;
+        virtual void collect();
+        const CollisionZone& get_collision_zone() const { return collision_zone; }
+        const item_info &info;
     protected:
         virtual void set_sprite_position(s16 x, s16 y);
-        Sprite *sprite = nullptr;
-        s16 center_x;
-        s16 center_y;
-        s8 sprite_x_offset;
-        s8 sprite_y_offset;
-        u8 shape;
-        u8 type;
-        FIXED weight;
-        u16 price;
-        u16 width;
-        u16 height;
+        CollisionZone collision_zone;
+        Sprite *sprite;
 };
 
 #endif

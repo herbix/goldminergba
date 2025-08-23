@@ -5,6 +5,7 @@
 #include "infra/util_object.h"
 #include "infra/vram_bg.h"
 #include "infra/sprite.h"
+#include "infra/collision.h"
 #include "item.h"
 #include <vector>
 
@@ -64,24 +65,39 @@ class TopPanel : public Container {
         u16 current_num_bomb;
 };
 
+class MineField : public Container {
+    public:
+        MineField(const Scene &scene);
+        void enter() override;
+        void exit() override;
+        void draw() override;
+        void update() override;
+        Item* get_intersecting_item(CollisionZone &zone);
+    private:
+        Item* create_item(u8 item_type);
+        VramRegularBg field_bg = VramRegularBg(3);
+        std::vector<VramSurface*> item_surfaces;
+};
+
 class Player : public Container {
     public:
-        Player(const Scene &scene);
+        Player(const Scene &scene, MineField &mine_field);
         void enter() override;
         void exit() override;
         void draw() override;
         void update() override;
     private:
+        MineField &mine_field;
         AnimSprite *player_sprite = nullptr;
         AffineSprite *hook_sprite = nullptr;
-        // AffineSprite *hook_sprite_up = nullptr;
         OBJ_AFFINE *rope_affine = nullptr;
         VramSurface *rope_surface = nullptr;
         AffineSprite *rope_head_sprite = nullptr;
+        Item *draging_item = nullptr;
         std::vector<AffineSprite*> rope_sprites;
         u16 player_sprite_timer = 0;
         u16 rope_swing_timer = 0;
-        u16 rope_length = 8;
+        u16 rope_length = ROPE_LENGTH_MIN;
 
         enum {
             SWING = 0,
@@ -95,19 +111,6 @@ class Player : public Container {
         static constexpr u8 ROPE_LENGTH_MIN = 8;
 };
 
-class MineField : public Container {
-    public:
-        MineField(const Scene &scene);
-        void enter() override;
-        void exit() override;
-        void draw() override;
-        void update() override;
-    private:
-        Item *create_item(u8 item_type);
-        VramRegularBg field_bg = VramRegularBg(3);
-        std::vector<VramSurface*> item_surfaces;
-};
-
 class GameScene : public Scene {
     public:
         GameScene();
@@ -116,10 +119,10 @@ class GameScene : public Scene {
         void draw() override;
         void update() override;
     private:
-        TopPanel top_panel = TopPanel(*this);
-        Player player = Player(*this);
-        MineField mine_field = MineField(*this);
-        FadeController fade_controller = FadeController(*this);
+        TopPanel top_panel;
+        MineField mine_field;
+        Player player;
+        FadeController fade_controller;
 };
 
 #endif

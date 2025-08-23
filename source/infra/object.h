@@ -15,6 +15,9 @@ class Object {
         virtual ~Object() = default;
         Object *parent;
         const Scene &scene;
+    private:
+        Object(const Object&) = delete;
+        Object& operator=(const Object&) = delete;
 };
 
 class Container : public Object {
