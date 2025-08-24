@@ -86,6 +86,16 @@ void VramSpriteRegular::set_visible(bool visible) {
     attr->attr0 = visible ? (attr->attr0 & ~ATTR0_HIDE) : (attr->attr0 | ATTR0_HIDE);
 }
 
+void VramSpriteRegular::set_flip(bool flip_x, bool flip_y) {
+    attr->attr1 &= ~(ATTR1_HFLIP | ATTR1_VFLIP);
+    if (flip_x) {
+        attr->attr1 |= ATTR1_HFLIP;
+    }
+    if (flip_y) {
+        attr->attr1 |= ATTR1_VFLIP;
+    }
+}
+
 VramSpriteAffine::VramSpriteAffine(OBJ_ATTR *attr, OBJ_AFFINE *affine) : VramSprite(attr), affine(affine) {
 }
 

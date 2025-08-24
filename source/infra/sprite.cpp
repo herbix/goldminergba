@@ -94,19 +94,25 @@ void Sprite::set_visible(bool visible) {
     this->visible = visible;
 }
 
+void Sprite::set_flip(bool flip_x, bool flip_y) {
+    this->flip_x = flip_x;
+    this->flip_y = flip_y;
+}
+
 void Sprite::draw() {
     VramSpriteRegular spr;
     bool has_spr = true;
     if (!Sprite::keep_vram_sprites) {
         if (visible) {
             spr = vram_sprite_manager.allocate_regular();
-            spr.set_image(*surface, sprite.size.shape, sprite.size.size, 0, palette, priority);
+            spr.set_image(*surface, sprite.size.shape, sprite.size.size, 0, palette, priority, flip_x, flip_y);
         } else {
             has_spr = false;
         }
     } else {
         spr = sprite.sprite;
         spr.set_priority(priority);
+        spr.set_flip(flip_x, flip_y);
     }
 
     if (has_spr) {
@@ -226,12 +232,7 @@ AnimSprite::~AnimSprite() {
 void AnimSprite::set_position(s16 x, s16 y) {
     this->x = x;
     this->y = y;
-    
-    for (u16 i = 0; i < anim_data.data.layer_num; i++) {
-        const AnimData::anim_layer_frame_data &layer_frame = anim_data.layer_frames[i * anim_data.data.frame_num + frame];
-        Sprite *sprite = static_cast<Sprite*>(objects[i]);
-        sprite->set_position(x + layer_frame.x, y + layer_frame.y);
-    }
+    set_sprites_position();
 }
 
 void AnimSprite::set_frame(u16 frame, bool force_redraw) {
@@ -254,9 +255,8 @@ void AnimSprite::set_frame(u16 frame, bool force_redraw) {
             const AnimData::anim_img_frame_data &img_frame = anim_data.img_frames[layer_frame.img_index];
             sprite->set_image(img, img_frame.x, img_frame.y, img_frame.width, img_frame.height);
         }
-
-        sprite->set_position(x + layer_frame.x, y + layer_frame.y);
     }
+    set_sprites_position();
 }
 
 void AnimSprite::set_priority(u8 priority) {
@@ -270,5 +270,33 @@ void AnimSprite::set_visible(bool visible) {
     for (Object *obj : objects) {
         Sprite *sprite = static_cast<Sprite*>(obj);
         sprite->set_visible(visible);
+    }
+}
+
+void AnimSprite::set_layer_visible(u16 layer, bool visible) {
+    if (layer >= anim_data.data.layer_num) {
+        return;
+    }
+    Sprite *sprite = static_cast<Sprite*>(objects[layer]);
+    sprite->set_visible(visible);
+}
+
+void AnimSprite::set_flip(bool flip_x, bool flip_y) {
+    this->flip_x = flip_x;
+    this->flip_y = flip_y;
+    for (Object *obj : objects) {
+        Sprite *sprite = static_cast<Sprite*>(obj);
+        sprite->set_flip(flip_x, flip_y);
+    }
+    set_sprites_position();
+}
+
+void AnimSprite::set_sprites_position() {
+    for (u16 i = 0; i < anim_data.data.layer_num; i++) {
+        auto &layer_frame = anim_data.layer_frames[i * anim_data.data.frame_num + frame];
+        Sprite *sprite = static_cast<Sprite*>(objects[i]);
+        sprite->set_position(
+            x + (flip_x ? anim_data.data.width - sprite->get_width() - layer_frame.x : layer_frame.x),
+            y + (flip_y ? anim_data.data.height - sprite->get_height() - layer_frame.y : layer_frame.y));
     }
 }

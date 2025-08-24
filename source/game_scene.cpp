@@ -1,9 +1,20 @@
 #include "game.h"
 #include "infra/vram_manager.h"
 
+static const u32 money_targets[] = {
+    0, 650, 1195, 2010, 3095, 4450, 6075, 7970, 10135, 12570, 15275,
+};
+
+static u32 get_money_target_for_level(u16 level) {
+    if (level <= 10) {
+        return money_targets[level];
+    }
+    return 15275 + (level - 10) * 2705;
+}
+
 struct game_state game_state = {
     .money = 0,
-    .money_target = 100,
+    .money_target = get_money_target_for_level(1),
     .level = 1,
     .time = 60 * 60,
     .num_bomb = 0,
@@ -39,9 +50,12 @@ void GameScene::update() {
     key_poll();
     Scene::update();
 
-    game_state.time--;
-    if (game_state.time == 0) {
+    if (game_state.time > 0) {
+        game_state.time--;
+    }
+    if (game_state.time == 0 && player.get_state() != Player::COLLECT) {
         game_state.level++;
+        game_state.money_target = get_money_target_for_level(game_state.level);
         game_state.time = 60 * 60; // reset time to 1 minute
         set_next_scene(*this);
     }

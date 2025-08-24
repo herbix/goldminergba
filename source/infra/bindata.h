@@ -50,6 +50,8 @@ class AnimData {
 		};
 
 		struct anim_data {
+			const u16 width;
+			const u16 height;
 			const u16 layer_num;
 			const u16 frame_num;
 			const u16 img_num;

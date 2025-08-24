@@ -20,20 +20,26 @@
 #define PALETTE_ITEM1 2
 #define PALETTE_ITEM2 3
 #define PALETTE_ITEM3 4
+#define PALETTE_TEXT  4
 
-#define ITEM_ROCK_2    0
-#define ITEM_ROCK_1    1
-#define ITEM_GOLD_25   2
-#define ITEM_GOLD_20   3
-#define ITEM_GOLD_14   4
-#define ITEM_GOLD_8    5
-#define ITEM_BAG       6
-#define ITEM_SKULL     7
-#define ITEM_BONE      8
-#define ITEM_TNT       9
-#define ITEM_DIAMOND   10
-#define ITEM_BOMB      11
-#define MAX_ITEMS      12
+#define ITEM_ROCK_2      0
+#define ITEM_ROCK_1      1
+#define ITEM_GOLD_25     2
+#define ITEM_GOLD_20     3
+#define ITEM_GOLD_14     4
+#define ITEM_GOLD_8      5
+#define ITEM_BAG         6
+#define ITEM_SKULL       7
+#define ITEM_BONE        8
+#define ITEM_TNT         9
+#define ITEM_DIAMOND     10
+#define ITEM_PIG         11
+#define ITEM_PIG_DIAMOND 12
+
+#define ITEM_IMG_DYNAMITE      11
+
+#define FONT_COLOR_GREEN  10
+#define FONT_COLOR_RED    9
 
 struct game_state {
     u32 money;
@@ -75,17 +81,25 @@ class MineField : public Container {
         Item* get_intersecting_item(CollisionZone &zone);
     private:
         Item* create_item(u8 item_type);
+        Pig* create_pig(bool has_diamond);
         VramRegularBg field_bg = VramRegularBg(3);
         std::vector<VramSurface*> item_surfaces;
 };
 
 class Player : public Container {
     public:
+        enum player_state {
+            SWING = 0,
+            THROW = 1,
+            DRAG = 2,
+            COLLECT = 3,
+        };
         Player(const Scene &scene, MineField &mine_field);
         void enter() override;
         void exit() override;
         void draw() override;
         void update() override;
+        player_state get_state() const { return state; }
     private:
         MineField &mine_field;
         AnimSprite *player_sprite = nullptr;
@@ -93,22 +107,28 @@ class Player : public Container {
         OBJ_AFFINE *rope_affine = nullptr;
         VramSurface *rope_surface = nullptr;
         AffineSprite *rope_head_sprite = nullptr;
-        Item *draging_item = nullptr;
         std::vector<AffineSprite*> rope_sprites;
+        Sprite *collect_effect_sprite = nullptr;
+
+        Item *draging_item = nullptr;
+        FIXED dragging_speed = int2fx(1);
+        FIXED rope_length = int2fx(ROPE_LENGTH_MIN);
+
         u16 player_sprite_timer = 0;
         u16 rope_swing_timer = 0;
-        u16 rope_length = ROPE_LENGTH_MIN;
+        u16 collect_effect_timer = 0;
+        u8 collect_effect_target_x, collect_effect_target_y;
 
-        enum {
-            SWING = 0,
-            THROW = 1,
-            DRAG = 2,
-        } state;
+        player_state state;
 
-        static constexpr u16 ROPE_SWING_TIMER_MAX = 180;
+        static constexpr u16 ROPE_SWING_TIMER_MAX = 300;
         static constexpr u8 ROPE_START_X = 120;
         static constexpr u8 ROPE_START_Y = 24;
         static constexpr u8 ROPE_LENGTH_MIN = 8;
+        static constexpr u8 COLLECT_EFFECT_TIMER_MAX = 60;
+
+        void update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_angle);
+        void update_player_state(FIXED sin_angle, FIXED cos_angle);
 };
 
 class GameScene : public Scene {

@@ -13,7 +13,7 @@ class VramSurface {
         virtual void clear(s16 x, s16 y, u16 w, u16 h) = 0;
         virtual void fill(s16 x, s16 y, u16 w, u16 h, u8 color_in_palette) = 0;
         virtual void draw_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h, bool transparent = false) = 0;
-        virtual void draw_font(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent = false) = 0;
+        virtual u16 draw_text(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent = false) = 0;
         virtual ~VramSurface();
         const u8 char_block_id;
         const u8 tile_width;
@@ -38,7 +38,7 @@ class VramSurface4Bpp final : public VramSurface {
         void clear(s16 x, s16 y, u16 w, u16 h) override;
         void fill(s16 x, s16 y, u16 w, u16 h, u8 color_in_palette) override;
         void draw_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h, bool transparent = false) override;
-        void draw_font(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent = false) override;
+        u16 draw_text(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent = false) override;
     private:
         void draw_image_overwrite(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);
         void draw_image_transparent(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);

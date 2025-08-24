@@ -44,3 +44,32 @@ void FadeController::update() {
         state = FADE_NONE;
     }
 }
+
+Timer::Timer(const Scene &scene)
+    : Object(scene), duration(0), on_update(nullptr), on_timeout(nullptr) {
+}
+
+void Timer::start(u16 duration, std::function<void(Timer&)> on_update, std::function<void(Timer&)> on_timeout) {
+    this->duration = duration;
+    this->on_update = on_update;
+    this->on_timeout = on_timeout;
+}
+
+void Timer::stop() {
+    duration = 0;
+}
+
+void Timer::update() {
+    if (duration == 0) {
+        return;
+    }
+
+    duration--;
+    if (on_update != nullptr) {
+        on_update(*this);
+    }
+
+    if (duration == 0 && on_timeout != nullptr) {
+        on_timeout(*this);
+    }
+}

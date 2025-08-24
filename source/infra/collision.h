@@ -13,6 +13,14 @@ class CollisionZone {
         void set_size_circle(s16 diameter);
         void set_position(s16 x, s16 y);
         bool intersects(const CollisionZone &other) const;
+        s16 get_left() const { return l; }
+        s16 get_top() const { return t; }
+        s16 get_right() const { return r; }
+        s16 get_bottom() const { return b; }
+        s16 get_width() const { return r - l; }
+        s16 get_height() const { return b - t; }
+        s16 get_center_x() const { return (l + r) / 2; }
+        s16 get_center_y() const { return (t + b) / 2; }
     private:
         static bool rect_rect_intersect(const CollisionZone &a, const CollisionZone &b);
         static bool circle_circle_intersect(const CollisionZone &a, const CollisionZone &b);

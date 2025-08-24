@@ -4,7 +4,7 @@
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 0, "y": 1, "w": 13, "h": 9 },
-    "sourceSize": { "w": 20, "h": 20 },
+    "sourceSize": { "w": 14, "h": 10 },
     "duration": 100
    },
    "Pig-1": {
@@ -12,7 +12,7 @@
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 0, "y": 1, "w": 13, "h": 9 },
-    "sourceSize": { "w": 20, "h": 20 },
+    "sourceSize": { "w": 14, "h": 10 },
     "duration": 100
    },
    "Pig-2": {
@@ -20,7 +20,7 @@
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 12, "h": 10 },
-    "sourceSize": { "w": 20, "h": 20 },
+    "sourceSize": { "w": 14, "h": 10 },
     "duration": 100
    },
    "Pig-3": {
@@ -28,7 +28,7 @@
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 0, "y": 1, "w": 13, "h": 9 },
-    "sourceSize": { "w": 20, "h": 20 },
+    "sourceSize": { "w": 14, "h": 10 },
     "duration": 100
    },
    "Diamond-0": {
@@ -36,7 +36,7 @@
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 8, "y": 6, "w": 5, "h": 4 },
-    "sourceSize": { "w": 20, "h": 20 },
+    "sourceSize": { "w": 14, "h": 10 },
     "duration": 100
    },
    "Diamond-1": {
@@ -44,7 +44,7 @@
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 8, "y": 6, "w": 5, "h": 4 },
-    "sourceSize": { "w": 20, "h": 20 },
+    "sourceSize": { "w": 14, "h": 10 },
     "duration": 100
    },
    "Diamond-2": {
@@ -52,7 +52,7 @@
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 9, "y": 6, "w": 5, "h": 4 },
-    "sourceSize": { "w": 20, "h": 20 },
+    "sourceSize": { "w": 14, "h": 10 },
     "duration": 100
    },
    "Diamond-3": {
@@ -60,7 +60,7 @@
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 9, "y": 6, "w": 5, "h": 4 },
-    "sourceSize": { "w": 20, "h": 20 },
+    "sourceSize": { "w": 14, "h": 10 },
     "duration": 100
    }
  },

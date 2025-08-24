@@ -25,11 +25,14 @@ class Sprite : public Object {
         void set_priority(u8 priority);
         void set_visible(bool visible);
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h);
+        void set_flip(bool flip_x, bool flip_y);
         void draw() override;
         void update() override {};
         VramSurface &get_surface() { return *surface; }
-        u16 get_width() { return surface->tile_width * VramSurface::TILE_SIZE; }
-        u16 get_height() { return surface->tile_height * VramSurface::TILE_SIZE; }
+        u16 get_width() const { return surface->tile_width * VramSurface::TILE_SIZE; }
+        u16 get_height() const { return surface->tile_height * VramSurface::TILE_SIZE; }
+        s16 get_x() const { return x; }
+        s16 get_y() const { return y; }
         union sprite_or_size {
             VramSpriteRegular sprite;
             struct { u16 size, shape; } size;
@@ -41,6 +44,8 @@ class Sprite : public Object {
         u8 palette;
         u8 priority;
         bool visible = false;
+        bool flip_x = false;
+        bool flip_y = false;
     public:
         const bool shared_surface;
 };
@@ -59,8 +64,10 @@ class AffineSprite : public Object {
         void draw() override;
         void update() override {};
         VramSurface &get_surface() { return *surface; }
-        u16 get_width() { return surface->tile_width * VramSurface::TILE_SIZE; }
-        u16 get_height() { return surface->tile_height * VramSurface::TILE_SIZE; }
+        u16 get_width() const { return surface->tile_width * VramSurface::TILE_SIZE; }
+        u16 get_height() const { return surface->tile_height * VramSurface::TILE_SIZE; }
+        s16 get_x() const { return x; }
+        s16 get_y() const { return y; }
         union sprite_or_size {
             VramSpriteAffine sprite;
             struct { u16 size, shape; OBJ_AFFINE *allocated_affine_matrix; } size;
@@ -85,11 +92,18 @@ class AnimSprite : public Container {
         void set_frame(u16 frame, bool force_redraw = false);
         void set_priority(u8 priority);
         void set_visible(bool visible);
+        void set_flip(bool flip_x, bool flip_y);
+        void set_layer_visible(u16 layer, bool visible);
         u16 get_frame() const { return frame; }
+        s16 get_x() const { return x; }
+        s16 get_y() const { return y; }
     private:
+        void set_sprites_position();
         const AnimData anim_data;
         s16 x, y;
         u16 frame;
+        bool flip_x = false;
+        bool flip_y = false;
 };
 
 #endif

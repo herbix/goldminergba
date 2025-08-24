@@ -26,13 +26,13 @@ void TopPanel::enter() {
     
     Container::enter();
 
-    add(money_sprite = new Sprite(scene, 64, 32, PALETTE_ITEM3));
+    add(money_sprite = new Sprite(scene, 64, 32, PALETTE_TEXT));
     money_sprite->set_position(30, 4);
     money_sprite->set_priority(3);
     money_sprite->get_surface().clear();
     money_sprite->set_visible(true);
     
-    add(level_time_sprite = new Sprite(scene, 32, 32, PALETTE_ITEM3));
+    add(level_time_sprite = new Sprite(scene, 32, 32, PALETTE_TEXT));
     level_time_sprite->set_position(219, 4);
     level_time_sprite->set_priority(3);
     money_sprite->get_surface().clear();
@@ -68,35 +68,35 @@ void TopPanel::draw() {
         current_money = game_state.money;
         sprintf(buffer, "$%u", current_money);
         money_sprite->get_surface().clear(0, 0, 64, 14);
-        money_sprite->get_surface().draw_font(font, buffer, 0, 0, 10);
+        money_sprite->get_surface().draw_text(font, buffer, 0, 0, FONT_COLOR_GREEN);
     }
 
     if (current_money_target != game_state.money_target) {
         current_money_target = game_state.money_target;
         sprintf(buffer, "$%u", current_money_target);
         money_sprite->get_surface().clear(0, 14, 64, 14);
-        money_sprite->get_surface().draw_font(font, buffer, 0, 14, 9);
+        money_sprite->get_surface().draw_text(font, buffer, 0, 14, FONT_COLOR_RED);
     }
 
     if (current_time != (game_state.time / 60)) {
         current_time = game_state.time / 60;
         sprintf(buffer, "%u", current_time);
         level_time_sprite->get_surface().clear(0, 0, 32, 14);
-        level_time_sprite->get_surface().draw_font(font, buffer, 0, 0, 9);
+        level_time_sprite->get_surface().draw_text(font, buffer, 0, 0, FONT_COLOR_RED);
     }
 
     if (current_level != game_state.level) {
         current_level = game_state.level;
         sprintf(buffer, "%u", current_level);
         level_time_sprite->get_surface().clear(0, 14, 32, 14);
-        level_time_sprite->get_surface().draw_font(font, buffer, 0, 14, 9);
+        level_time_sprite->get_surface().draw_text(font, buffer, 0, 14, FONT_COLOR_RED);
     }
 
     if (current_num_bomb != game_state.num_bomb) {
         current_num_bomb = game_state.num_bomb;
         bomb_sprite->get_surface().clear();
         AnimData item(item_anim_bin);
-        const AnimData::anim_img_frame_data &img = item.get_img_frame(ITEM_BOMB, 0);
+        const AnimData::anim_img_frame_data &img = item.get_img_frame(ITEM_IMG_DYNAMITE, 0);
         if (current_num_bomb <= 5) {
             for (u16 i = 0; i < current_num_bomb; i++) {
                 bomb_sprite->get_surface().draw_image(item.img_data, img.x, img.y, i * img.width, 0, img.width, img.height);
@@ -104,7 +104,7 @@ void TopPanel::draw() {
         } else {
             bomb_sprite->get_surface().draw_image(item.img_data, img.x, img.y, 0, 0, img.width, img.height);
             sprintf(buffer, "*%u", current_num_bomb);
-            bomb_sprite->get_surface().draw_font(font, buffer, img.width + 1, 1, 5);
+            bomb_sprite->get_surface().draw_text(font, buffer, img.width + 1, 1, 5);
         }
     }
 

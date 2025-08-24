@@ -47,13 +47,38 @@ class Item : public Object {
         void set_center_position(s16 x, s16 y);
         void update() override;
         void draw() override;
-        virtual void collect();
+        virtual void start_drag(FIXED &weight);
+        virtual void start_collect(Sprite &collect_effect_sprite, u8 &target_x, u8 &target_y);
+        virtual void complete_collect();
         const CollisionZone& get_collision_zone() const { return collision_zone; }
         const item_info &info;
     protected:
         virtual void set_sprite_position(s16 x, s16 y);
         CollisionZone collision_zone;
         Sprite *sprite;
+};
+
+class Pig : public Item {
+    public:
+        Pig(const Scene &scene, item_info &info, bool has_diamond);
+        ~Pig() override { delete sprite; }
+        void set_move(bool face_left, u16 move_timer);
+        void update() override;
+        void draw() override;
+        void start_drag(FIXED &weight) override;
+    protected:
+        void set_sprite_position(s16 x, s16 y) override;
+    private:
+        AnimSprite *sprite;
+        FIXED move_speed;
+        FIXED move_accumulated = 0;
+        u16 move_timer;
+        u16 move_timer_max;
+        bool has_diamond = false;
+        bool face_left = false;
+        bool dragged = false;
+
+        static constexpr FIXED max_move_speed = 0.6 * FIX_SCALEF;
 };
 
 #endif

@@ -3,6 +3,7 @@
 
 #include "object.h"
 #include <tonc.h>
+#include <functional>
 
 class FadeController : public Object {
     public:
@@ -20,6 +21,20 @@ class FadeController : public Object {
             FADE_IN,
             FADE_OUT,
         } state;
+};
+
+class Timer : public Object {
+    public:
+        Timer(const Scene &scene);
+        void update() override;
+        void draw() override {};
+        void start(u16 duration, std::function<void(Timer&)> on_update = nullptr, std::function<void(Timer&)> on_timeout = nullptr);
+        void stop();
+        u16 get_duration() const { return duration; }
+    private:
+        u16 duration;
+        std::function<void(Timer&)> on_update;
+        std::function<void(Timer&)> on_timeout;
 };
 
 #endif

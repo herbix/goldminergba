@@ -265,11 +265,12 @@ void VramSurface4Bpp::draw_image_transparent(const ImageData &img, s16 sx, s16 s
     }
 }
 
-void VramSurface4Bpp::draw_font(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent) {
+u16 VramSurface4Bpp::draw_text(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent) {
     if (base_ptr == nullptr || font.image_data.data.bpp8 != bpp8) {
-        return;
+        return 0;
     }
 
+    u16 text_width = 0;
     u8 char_height = font.data.char_height;
     s8 c;
     u16 char_each_row = font.image_data.data.width / font.data.char_width;
@@ -290,7 +291,10 @@ void VramSurface4Bpp::draw_font(const FontData &font, const char *str, s16 x, s1
 
         draw_char_image(font.image_data, img_x, img_y, x, y, char_width, char_height, color_in_palette, transparent);
         x += char_width + 1;
+        text_width += char_width + 1;
     }
+
+    return text_width == 0 ? 0 : text_width - 1;
 }
 
 void VramSurface4Bpp::draw_char_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 width, u16 height, u8 color, bool transparent) {

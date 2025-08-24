@@ -47,6 +47,8 @@ public class AnimConverter {
         }
 
         // load image frames
+        int width = 0;
+        int height = 0;
         int layerNum = animData.meta.layers.length;
         int frameNum = animData.frames.size() / layerNum;
         HashSet<AnimImageFrameData> imageFrameDataSet = new HashSet<>();
@@ -62,6 +64,12 @@ public class AnimConverter {
                 layerData.offsetY = animFrame.spriteSourceSize.y;
                 layerFrameData[layer][frame] = layerData;
                 imageFrameDataSet.add(frameData);
+                if (animFrame.sourceSize.w > width) {
+                    width = animFrame.sourceSize.w;
+                }
+                if (animFrame.sourceSize.h > height) {
+                    height = animFrame.sourceSize.h;
+                }
             }
         }
 
@@ -94,6 +102,8 @@ public class AnimConverter {
         DataOutputStream out = FileIO.dataOutputStream(outputFile);
         int bytesWritten = 0;
 
+        out.writeShort(reverseShort(width));
+        out.writeShort(reverseShort(height));
         out.writeShort(reverseShort(layerNum));
         out.writeShort(reverseShort(frameNum));
         out.writeShort(reverseShort(imageFrames.length));
@@ -205,6 +215,7 @@ public class AnimConverter {
     private static class AnimFrame {
         AnimRect frame;
         AnimRect spriteSourceSize;
+        AnimRect sourceSize;
     }
 
     private static class AnimMeta {

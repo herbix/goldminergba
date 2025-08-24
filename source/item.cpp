@@ -1,5 +1,7 @@
 #include "item.h"
 #include "game.h"
+#include "font_png_bin.h"
+#include "pig_anim_bin.h"
 
 Item::Item(const Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info) {
@@ -21,9 +23,7 @@ void Item::set_center_position(s16 x, s16 y) {
     x -= info.width / 2;
     y -= info.height / 2;
     collision_zone.set_position(x, y);
-    if (sprite != nullptr) {
-        set_sprite_position(x, y);
-    }
+    set_sprite_position(x, y);
 }
 
 void Item::set_sprite_position(s16 x, s16 y) {
@@ -44,6 +44,89 @@ void Item::update() {
     }
 }
 
-void Item::collect() {
+void Item::start_drag(FIXED &weight) {
+    weight = info.weight;
+}
+
+void Item::start_collect(Sprite &collect_effect_sprite, u8 &target_x, u8 &target_y) {
+    FontData font(font_png_bin);
+    char buffer[32];
+    sprintf(buffer, "+$%u", info.price);
+    u16 text_width = collect_effect_sprite.get_surface().draw_text(font, buffer, 0, 0, FONT_COLOR_GREEN);
+    collect_effect_sprite.set_position(collision_zone.get_center_x() - text_width / 2, collision_zone.get_center_y() - 5);
+    target_x = 30;
+    target_y = 4;
+}
+
+void Item::complete_collect() {
     game_state.money += info.price;
+}
+
+Pig::Pig(const Scene &scene, item_info &info, bool has_diamond)
+    : Item(scene, info), has_diamond(has_diamond) {
+    sprite = new AnimSprite(scene, AnimData(pig_anim_bin), {0, 0, PALETTE_ITEM3});
+    sprite->set_visible(true);
+    sprite->set_priority(3);
+    if (has_diamond) {
+        sprite->set_layer_visible(1, true);
+    } else {
+        sprite->set_layer_visible(1, false);
+    }
+}
+
+void Pig::set_move(bool face_left, u16 move_timer) {
+    this->face_left = face_left;
+    this->move_timer = move_timer;
+    this->move_timer_max = move_timer;
+    sprite->set_flip(face_left, false);
+}
+
+void Pig::update() {
+    sprite->update();
+    if (dragged) {
+        return;
+    }
+
+    if (move_timer == 0) {
+        move_timer = move_timer_max;
+        face_left = !face_left;
+        sprite->set_flip(face_left, false);
+        move_speed = 0;
+    } else if (move_timer < 30) {
+        move_timer--;
+        move_speed -= float2fx(0.2);
+        if (move_speed < 0) {
+            move_speed = 0;
+        }
+    } else {
+        move_timer--;
+        move_speed += float2fx(0.2);
+        if (move_speed > max_move_speed) {
+            move_speed = max_move_speed;
+        }
+    }
+
+    move_accumulated += face_left ? -move_speed : move_speed;
+    s16 move_accumulated_int = fx2int(move_accumulated);
+    if (move_accumulated_int > 1 || move_accumulated_int < -1) {
+        s16 new_center_x = collision_zone.get_center_x() + move_accumulated_int;
+        set_center_position(new_center_x, collision_zone.get_center_y());
+        move_accumulated -= int2fx(move_accumulated_int);
+    }
+}
+
+void Pig::draw() {
+    sprite->set_frame(3 - (move_timer / 10) % 4);
+    sprite->draw();
+}
+
+void Pig::start_drag(FIXED &weight) {
+    dragged = true;
+    Item::start_drag(weight);
+}
+
+void Pig::set_sprite_position(s16 x, s16 y) {
+    if (sprite != nullptr) {
+        sprite->set_position(x + info.sprite_x_offset, y + info.sprite_y_offset);
+    }
 }

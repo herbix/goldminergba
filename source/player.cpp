@@ -22,23 +22,28 @@ void Player::enter() {
     hook_sprite->set_image(hook_image, 0, 8, 0, 0, 16, 16);
     hook_sprite->set_visible(true);
 
-    rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 4, 4);
+    rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 2, 2);
     rope_surface->clear();
-    rope_surface->fill(15, 0, 1, 32, 14);
+    rope_surface->fill(7, 0, 1, 16, 14);
     add(rope_head_sprite = new AffineSprite(scene, *rope_surface, PALETTE_WHEEL));
     rope_head_sprite->set_priority(2);
 
     rope_affine = vram_sprite_manager.allocate_affine_matrix();
+
+    add(collect_effect_sprite = new Sprite(scene, 32, 16, PALETTE_TEXT));
+    collect_effect_sprite->set_visible(false);
     
     player_sprite_timer = 0;
     state = SWING;
-    rope_length = ROPE_LENGTH_MIN;
+    rope_length = int2fx(ROPE_LENGTH_MIN);
+    draging_item = nullptr;
 }
 
 void Player::exit() {
     remove_delete(player_sprite);
     remove_delete(hook_sprite);
     remove_delete(rope_head_sprite);
+    remove_delete(collect_effect_sprite);
     for (AffineSprite *rope_sprite : rope_sprites) {
         remove_delete(rope_sprite);
     }
@@ -50,8 +55,13 @@ void Player::exit() {
 }
 
 void Player::draw() {
+    player_sprite->set_frame(player_sprite_timer / 10);
     Container::draw();
 }
+
+#define ROPE_POS_X(length) (ROPE_START_X + 1 + (sin_angle * (length) >> FIX_SHIFT))
+#define ROPE_POS_Y(length) (ROPE_START_Y + (cos_angle * (length) >> FIX_SHIFT))
+#define ROPE_POS(length) ROPE_POS_X(length), ROPE_POS_Y(length)
 
 void Player::update() {
     u32 sin_base = rope_swing_timer * 0x10000 / ROPE_SWING_TIMER_MAX;
@@ -60,22 +70,27 @@ void Player::update() {
     FIXED sin_angle = lu_sin(fxmul(swing_angle, 182)) >> 4;
     FIXED cos_angle = lu_cos(fxmul(swing_angle, 182)) >> 4;
 
+    update_rope_and_hook(swing_angle, sin_angle, cos_angle);
+    update_player_state(sin_angle, cos_angle);
+
+    Container::update();
+}
+
+void Player::update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_angle) {
     AffineMatrix matrix;
     matrix.rotate(swing_angle);
     hook_sprite->set_affine_matrix(matrix);
-    hook_sprite->set_center_position(
-        ROPE_START_X + 1 + (sin_angle * (rope_length + 8) >> FIX_SHIFT),
-        ROPE_START_Y + (cos_angle * (rope_length + 8) >> FIX_SHIFT));
+    hook_sprite->set_center_position(ROPE_POS(fx2int(rope_length) + 8));
 
     for (AffineSprite *rope_sprite : rope_sprites) {
         rope_sprite->set_visible(false);
     }
 
     matrix.reset();
-    matrix.scale(int2fx(1), int2fx(1));
+    matrix.scale(int2fx(1), int2fx(2));
     matrix.rotate(swing_angle);
     u16 rope_length_remaining, rope_index;
-    for (rope_length_remaining = rope_length, rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
+    for (rope_length_remaining = fx2int(rope_length), rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
         if (rope_index >= rope_sprites.size()) {
             AffineSprite *rope_sprite = new AffineSprite(scene, *rope_surface, PALETTE_WHEEL, rope_affine);
             add(rope_sprite);
@@ -84,26 +99,24 @@ void Player::update() {
         }
 
         AffineSprite *rope_sprite = rope_sprites[rope_index];
-        rope_sprite->set_center_position(
-            ROPE_START_X + 1 + (sin_angle * (rope_length_remaining - 16) >> FIX_SHIFT),
-            ROPE_START_Y + (cos_angle * (rope_length_remaining - 16) >> FIX_SHIFT));
+        rope_sprite->set_center_position(ROPE_POS(rope_length_remaining - 16));
         rope_sprite->set_visible(true);
         rope_sprite->set_affine_matrix(matrix);
     }
     
     matrix.reset();
-    matrix.scale(int2fx(1), int2fx(1) * rope_length_remaining / 32);
+    matrix.scale(int2fx(1), int2fx(2) * rope_length_remaining / 32);
     matrix.rotate(swing_angle);
     rope_head_sprite->set_center_position(
         ROPE_START_X + 1 + (sin_angle * rope_length_remaining / 2 >> FIX_SHIFT),
         ROPE_START_Y + (cos_angle * rope_length_remaining / 2 >> FIX_SHIFT));
     rope_head_sprite->set_affine_matrix(matrix);
     rope_head_sprite->set_visible(true);
+}
 
-    switch (state)
-    {
-        case SWING:
-        {
+void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
+    switch (state) {
+        case SWING: {
             if (key_hit(KEY_DOWN)) {
                 player_sprite_timer = 30;
                 state = THROW;
@@ -115,29 +128,33 @@ void Player::update() {
             }
             break;
         }
-        case THROW:
-        {
+        case THROW: {
             CollisionZone hook_zone;
             hook_zone.set_size_circle(9);
-            hook_zone.set_position(
-                ROPE_START_X + 1 + (sin_angle * (rope_length + 1) >> FIX_SHIFT) - 4,
-                ROPE_START_Y + (cos_angle * (rope_length + 1) >> FIX_SHIFT) - 4);
+            hook_zone.set_position(ROPE_POS_X(fx2int(rope_length) + 1) - 4, ROPE_POS_Y(fx2int(rope_length) + 1) - 4);
 
             Item *item = mine_field.get_intersecting_item(hook_zone);
             if (item != nullptr) {
                 state = DRAG;
                 draging_item = item;
+                FIXED weight;
+                item->start_drag(weight);
+                dragging_speed = fxdiv(int2fx(1), weight);
                 break;
             }
 
-            rope_length += 1;
-            if (rope_length > 140) {
+            CollisionZone screen_zone;
+            screen_zone.set_size_rectangle(SCREEN_WIDTH - 10, SCREEN_HEIGHT - 10);
+            screen_zone.set_position(5, 5);
+
+            rope_length += float2fx(1.2);
+            if (!hook_zone.intersects(screen_zone)) {
                 state = DRAG;
+                dragging_speed = int2fx(2);
             }
             break;
         }
-        case DRAG:
-        {
+        case DRAG: {
             player_sprite_timer++;
             if (player_sprite_timer >= 50) {
                 player_sprite_timer = 0;
@@ -145,30 +162,54 @@ void Player::update() {
 
             if (draging_item != nullptr) {
                 u16 size = max(draging_item->info.width, draging_item->info.height);
-                draging_item->set_center_position(
-                    ROPE_START_X + 1 + (sin_angle * (rope_length + 6 + size / 2) >> FIX_SHIFT),
-                    ROPE_START_Y + (cos_angle * (rope_length + 6 + size / 2) >> FIX_SHIFT));
+                draging_item->set_center_position(ROPE_POS(fx2int(rope_length) + 6 + size / 2));
             }
 
-            rope_length -= 1;
-            if (rope_length <= ROPE_LENGTH_MIN) {
-                rope_length = ROPE_LENGTH_MIN;
+            rope_length -= dragging_speed;
+            if (rope_length <= int2fx(ROPE_LENGTH_MIN)) {
+                rope_length = int2fx(ROPE_LENGTH_MIN);
                 player_sprite_timer = 0;
                 if (draging_item != nullptr) {
-                    draging_item->collect();
-                    mine_field.remove_delete(draging_item);
-                    draging_item = nullptr;
+                    state = COLLECT;
+                    draging_item->start_collect(*collect_effect_sprite, collect_effect_target_x, collect_effect_target_y);
+                    collect_effect_sprite->set_visible(true);
+                    collect_effect_timer = COLLECT_EFFECT_TIMER_MAX;
+                } else {
+                    state = SWING;
                 }
-                state = SWING;
             }
             break;
         }
-    
-    default:
-        break;
+        case COLLECT: {
+            if (collect_effect_timer == 0) {
+                draging_item->complete_collect();
+                mine_field.remove_delete(draging_item);
+                draging_item = nullptr;
+                collect_effect_sprite->set_visible(false);
+                collect_effect_sprite->get_surface().clear();
+                state = SWING;
+                break;
+            }
+            
+            s16 r = 0;
+            if (collect_effect_timer >= COLLECT_EFFECT_TIMER_MAX * 3 / 4) {
+                r = collect_effect_timer - COLLECT_EFFECT_TIMER_MAX / 2;
+            } else if (collect_effect_timer <= COLLECT_EFFECT_TIMER_MAX / 4) {
+                r = collect_effect_timer;
+            }
+            if (r != 0) {
+                s16 cx = collect_effect_sprite->get_x();
+                s16 cy = collect_effect_sprite->get_y();
+                collect_effect_sprite->set_position(((s16)collect_effect_target_x + (r - 1) * cx) / r, ((s16)collect_effect_target_y + (r - 1) * cy) / r);
+            }
+            collect_effect_timer--;
+            break;
+        }
+        default:
+            break;
     }
-    
-    player_sprite->set_frame(player_sprite_timer / 10);
-
-    Container::update();
 }
+
+#undef ROPE_POS
+#undef ROPE_POS_X
+#undef ROPE_POS_Y
