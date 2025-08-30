@@ -40,7 +40,7 @@
     "duration": 100
    },
    "Gold8-0": {
-    "frame": { "x": 13, "y": 33, "w": 8, "h": 7 },
+    "frame": { "x": 30, "y": 33, "w": 8, "h": 7 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 40, "y": 0, "w": 8, "h": 7 },
@@ -64,7 +64,7 @@
     "duration": 100
    },
    "Bone-0": {
-    "frame": { "x": 13, "y": 24, "w": 11, "h": 9 },
+    "frame": { "x": 62, "y": 31, "w": 11, "h": 9 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 15, "y": 0, "w": 11, "h": 9 },
@@ -80,7 +80,7 @@
     "duration": 100
    },
    "Diamond-0": {
-    "frame": { "x": 62, "y": 31, "w": 9, "h": 8 },
+    "frame": { "x": 21, "y": 33, "w": 9, "h": 8 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 38, "y": 46, "w": 9, "h": 8 },
@@ -94,6 +94,14 @@
     "spriteSourceSize": { "x": 50, "y": 21, "w": 6, "h": 11 },
     "sourceSize": { "w": 64, "h": 64 },
     "duration": 100
+   },
+   "TNTRemain-0": {
+    "frame": { "x": 13, "y": 24, "w": 8, "h": 14 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 49, "y": 32, "w": 8, "h": 14 },
+    "sourceSize": { "w": 64, "h": 64 },
+    "duration": 100
    }
  },
  "meta": {
@@ -101,7 +109,7 @@
   "version": "1.x-dev",
   "image": "item.png",
   "format": "RGBA8888",
-  "size": { "w": 78, "h": 40 },
+  "size": { "w": 78, "h": 41 },
   "scale": "1",
   "frameTags": [
   ],
@@ -117,7 +125,8 @@
    { "name": "Bone", "opacity": 255, "blendMode": "normal" },
    { "name": "TNT", "opacity": 255, "blendMode": "normal" },
    { "name": "Diamond", "opacity": 255, "blendMode": "normal" },
-   { "name": "Bomb", "opacity": 255, "blendMode": "normal" }
+   { "name": "Bomb", "opacity": 255, "blendMode": "normal" },
+   { "name": "TNTRemain", "opacity": 255, "blendMode": "normal" }
   ],
   "slices": [
   ]

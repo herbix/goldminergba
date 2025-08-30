@@ -1,0 +1,4 @@
+img=explosion.png
+anim=explosion.json
+palette=itempalette.png
+paletteIndex=0

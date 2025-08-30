@@ -37,6 +37,7 @@
 #define ITEM_PIG_DIAMOND 12
 
 #define ITEM_IMG_DYNAMITE      11
+#define ITEM_IMG_TNT_REMAINING 12
 
 #define FONT_COLOR_GREEN  10
 #define FONT_COLOR_RED    9
