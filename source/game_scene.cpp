@@ -32,7 +32,6 @@ void GameScene::enter() {
     vram_manager.allocate_surface(0, 1, 1).clear();
 
     VramControl::set_mode(DCNT_MODE0);
-    Sprite::keep_vram_sprites = true;
 
     fade_controller.fade_in(10);
 

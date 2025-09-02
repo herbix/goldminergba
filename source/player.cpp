@@ -17,7 +17,7 @@ void Player::enter() {
     player_sprite->set_visible(true);
 
     ImageData hook_image(hook_png_bin);
-    add(hook_sprite = new AffineSprite(scene, 16, 16, PALETTE_WHEEL));
+    add(hook_sprite = new SpriteAffine(scene, 16, 16, PALETTE_WHEEL));
     hook_sprite->set_priority(2);
     hook_sprite->set_image(hook_image, 0, 8, 0, 0, 16, 16);
     hook_sprite->set_visible(true);
@@ -25,12 +25,12 @@ void Player::enter() {
     rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 2, 2);
     rope_surface->clear();
     rope_surface->fill(7, 0, 1, 16, 14);
-    add(rope_head_sprite = new AffineSprite(scene, *rope_surface, PALETTE_WHEEL));
+    add(rope_head_sprite = new SpriteAffine(scene, *rope_surface, PALETTE_WHEEL));
     rope_head_sprite->set_priority(2);
 
     rope_affine = vram_sprite_manager.allocate_affine_matrix();
 
-    add(collect_effect_sprite = new Sprite(scene, 32, 16, PALETTE_TEXT));
+    add(collect_effect_sprite = new SpriteRegular(scene, 32, 16, PALETTE_TEXT));
     collect_effect_sprite->set_visible(false);
     
     player_sprite_timer = 0;
@@ -44,7 +44,7 @@ void Player::exit() {
     remove_delete(hook_sprite);
     remove_delete(rope_head_sprite);
     remove_delete(collect_effect_sprite);
-    for (AffineSprite *rope_sprite : rope_sprites) {
+    for (SpriteAffine *rope_sprite : rope_sprites) {
         remove_delete(rope_sprite);
     }
     rope_sprites.clear();
@@ -82,7 +82,7 @@ void Player::update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_
     hook_sprite->set_affine_matrix(matrix);
     hook_sprite->set_center_position(ROPE_POS(fx2int(rope_length) + 8));
 
-    for (AffineSprite *rope_sprite : rope_sprites) {
+    for (SpriteAffine *rope_sprite : rope_sprites) {
         rope_sprite->set_visible(false);
     }
 
@@ -92,13 +92,13 @@ void Player::update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_
     u16 rope_length_remaining, rope_index;
     for (rope_length_remaining = fx2int(rope_length), rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
         if (rope_index >= rope_sprites.size()) {
-            AffineSprite *rope_sprite = new AffineSprite(scene, *rope_surface, PALETTE_WHEEL, rope_affine);
+            SpriteAffine *rope_sprite = new SpriteAffine(scene, *rope_surface, PALETTE_WHEEL, rope_affine);
             add(rope_sprite);
             rope_sprite->set_priority(2);
             rope_sprites.push_back(rope_sprite);
         }
 
-        AffineSprite *rope_sprite = rope_sprites[rope_index];
+        SpriteAffine *rope_sprite = rope_sprites[rope_index];
         rope_sprite->set_center_position(ROPE_POS(rope_length_remaining - 16));
         rope_sprite->set_visible(true);
         rope_sprite->set_affine_matrix(matrix);

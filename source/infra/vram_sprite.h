@@ -3,6 +3,7 @@
 
 #include <tonc.h>
 #include <vector>
+#include <memory>
 #include "vram_surface.h"
 
 #ifndef CHAR_BLOCK_OBJ
@@ -27,6 +28,17 @@ class VramSpriteRegular : public VramSprite {
         void set_flip(bool flip_x, bool flip_y);
 };
 
+class ObjAffineHolder {
+    public:
+        ObjAffineHolder(u8 id) : id(id) {}
+        ~ObjAffineHolder();
+        OBJ_AFFINE& affine() const;
+        const u8 id;
+        static const std::shared_ptr<ObjAffineHolder> empty;
+};
+
+typedef std::shared_ptr<ObjAffineHolder> ObjAffine;
+
 class AffineMatrix {
     public:
         AffineMatrix();
@@ -41,14 +53,14 @@ class AffineMatrix {
 class VramSpriteAffine : public VramSprite {
     public:
         VramSpriteAffine();
-        VramSpriteAffine(OBJ_ATTR *attr, OBJ_AFFINE *affine);
+        VramSpriteAffine(OBJ_ATTR *attr, ObjAffine &affine);
         void set_position(s16 x, s16 y);
         void set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority);
         void set_priority(u8 priority);
         void set_visible(bool visible);
         void set_affine_matrix(const AffineMatrix &matrix);
     private:
-        OBJ_AFFINE *affine;
+        ObjAffine affine;
         friend class VramSpriteManager;
 };
 
@@ -57,17 +69,28 @@ class VramSpriteManager {
         static VramSpriteManager& get_instance();
         VramSpriteManager();
         void reset();
+        void reset_sprites();
         VramSpriteRegular allocate_regular();
-        VramSpriteAffine allocate_affine(OBJ_AFFINE *affine_matrix = nullptr);
-        OBJ_AFFINE* allocate_affine_matrix();
+        VramSpriteAffine allocate_affine(ObjAffine affine_matrix = nullptr);
+        ObjAffine allocate_affine_matrix();
+        void deallocate_affine_matrix(u8 id);
     private:
         s16 sprite_id;
-        s8 affine_id;
         OBJ_AFFINE dummy_affine;
+        u32 affine_bitmap;
         friend class VramSpriteRegular;
         friend class VramSpriteAffine;
+        friend class ObjAffineHolder;
 };
 
 extern VramSpriteManager& vram_sprite_manager;
+
+inline ObjAffineHolder::~ObjAffineHolder() {
+    vram_sprite_manager.deallocate_affine_matrix(id);
+}
+
+inline OBJ_AFFINE& ObjAffineHolder::affine() const {
+    return id < 32 ? obj_aff_mem[id] : vram_sprite_manager.dummy_affine;
+}
 
 #endif

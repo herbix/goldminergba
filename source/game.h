@@ -61,9 +61,9 @@ class TopPanel : public Container {
         void update() override;
     private:
         VramRegularBg panel = VramRegularBg(2);
-        Sprite *money_sprite = nullptr;
-        Sprite *level_time_sprite = nullptr;
-        Sprite *bomb_sprite = nullptr;
+        SpriteRegular *money_sprite = nullptr;
+        SpriteRegular *level_time_sprite = nullptr;
+        SpriteRegular *bomb_sprite = nullptr;
         FontData font;
         u32 current_money;
         u32 current_money_target;
@@ -104,12 +104,12 @@ class Player : public Container {
     private:
         MineField &mine_field;
         AnimSprite *player_sprite = nullptr;
-        AffineSprite *hook_sprite = nullptr;
-        OBJ_AFFINE *rope_affine = nullptr;
+        SpriteAffine *hook_sprite = nullptr;
+        ObjAffine rope_affine = nullptr;
         VramSurface *rope_surface = nullptr;
-        AffineSprite *rope_head_sprite = nullptr;
-        std::vector<AffineSprite*> rope_sprites;
-        Sprite *collect_effect_sprite = nullptr;
+        SpriteAffine *rope_head_sprite = nullptr;
+        std::vector<SpriteAffine*> rope_sprites;
+        SpriteRegular *collect_effect_sprite = nullptr;
 
         Item *draging_item = nullptr;
         FIXED dragging_speed = int2fx(1);

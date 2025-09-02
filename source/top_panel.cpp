@@ -26,19 +26,19 @@ void TopPanel::enter() {
     
     Container::enter();
 
-    add(money_sprite = new Sprite(scene, 64, 32, PALETTE_TEXT));
+    add(money_sprite = new SpriteRegular(scene, 64, 32, PALETTE_TEXT));
     money_sprite->set_position(30, 4);
     money_sprite->set_priority(3);
     money_sprite->get_surface().clear();
     money_sprite->set_visible(true);
     
-    add(level_time_sprite = new Sprite(scene, 32, 32, PALETTE_TEXT));
+    add(level_time_sprite = new SpriteRegular(scene, 32, 32, PALETTE_TEXT));
     level_time_sprite->set_position(219, 4);
     level_time_sprite->set_priority(3);
     money_sprite->get_surface().clear();
     level_time_sprite->set_visible(true);
 
-    add(bomb_sprite = new Sprite(scene, 32, 16, PALETTE_ITEM2));
+    add(bomb_sprite = new SpriteRegular(scene, 32, 16, PALETTE_ITEM2));
     bomb_sprite->set_position(155, 19);
     bomb_sprite->set_priority(3);
     bomb_sprite->get_surface().clear();

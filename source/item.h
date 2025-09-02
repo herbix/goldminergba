@@ -48,14 +48,14 @@ class Item : public Object {
         void update() override;
         void draw() override;
         virtual void start_drag(FIXED &weight);
-        virtual void start_collect(Sprite &collect_effect_sprite, u8 &target_x, u8 &target_y);
+        virtual void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y);
         virtual void complete_collect();
         const CollisionZone& get_collision_zone() const { return collision_zone; }
         const item_info &info;
     protected:
         virtual void set_sprite_position(s16 x, s16 y);
         CollisionZone collision_zone;
-        Sprite *sprite;
+        SpriteRegular *sprite;
 };
 
 class Pig : public Item {

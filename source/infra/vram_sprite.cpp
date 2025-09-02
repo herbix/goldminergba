@@ -2,19 +2,25 @@
  
 VramSpriteManager &vram_sprite_manager = VramSpriteManager::get_instance();
 
+const ObjAffine ObjAffineHolder::empty(std::make_shared<ObjAffineHolder>(-1));
+
 VramSpriteManager& VramSpriteManager::get_instance() {
     static VramSpriteManager instance;
     return instance;
 }
 
-VramSpriteManager::VramSpriteManager() : sprite_id(128), affine_id(32) {
+VramSpriteManager::VramSpriteManager() : sprite_id(128), affine_bitmap(0xFFFFFFFF) {
     reset();
 }
 
 void VramSpriteManager::reset() {
-    sprite_id = 128;
-    affine_id = 32;
+    affine_bitmap = 0xFFFFFFFF;
+    reset_sprites();
+}
+
+void VramSpriteManager::reset_sprites() {
     obj_hide_multi(obj_mem, 128);
+    sprite_id = 128;
 }
 
 VramSpriteRegular VramSpriteManager::allocate_regular() {
@@ -29,29 +35,39 @@ VramSpriteRegular VramSpriteManager::allocate_regular() {
     }
 }
 
-VramSpriteAffine VramSpriteManager::allocate_affine(OBJ_AFFINE *affine_matrix) {
-    if (sprite_id == 0 || (affine_id == 0 && affine_matrix == nullptr)) {
+VramSpriteAffine VramSpriteManager::allocate_affine(ObjAffine affine) {
+    if (sprite_id == 0 || (affine == nullptr && affine_bitmap == 0)) {
         return VramSpriteAffine();
     } else {
+        if (affine == nullptr) {
+            affine = allocate_affine_matrix();
+        }
         OBJ_ATTR &attr = obj_mem[--sprite_id];
-        OBJ_AFFINE *affine = affine_matrix == nullptr ? allocate_affine_matrix() : affine_matrix;
         attr.attr0 = ATTR0_HIDE;
-        attr.attr1 = ATTR1_AFF_ID(affine_id);
+        attr.attr1 = ATTR1_AFF_ID(affine->id);
         attr.attr2 = 0;
         return VramSpriteAffine(&attr, affine);
     }
 }
 
-OBJ_AFFINE* VramSpriteManager::allocate_affine_matrix() {
-    if (affine_id == 0) {
-        return &dummy_affine;
+ObjAffine VramSpriteManager::allocate_affine_matrix() {
+    if (affine_bitmap == 0) {
+        return ObjAffineHolder::empty;
     }
-    OBJ_AFFINE &affine = obj_aff_mem[--affine_id];
+    int affine_id = __builtin_ffsl(affine_bitmap) - 1;
+    affine_bitmap &= ~(1 << affine_id);
+    OBJ_AFFINE &affine = obj_aff_mem[affine_id];
     affine.pa = 1 << 8;
     affine.pb = 0;
     affine.pc = 0;
     affine.pd = 1 << 8;
-    return &affine;
+    return std::make_shared<ObjAffineHolder>(affine_id);
+}
+
+void VramSpriteManager::deallocate_affine_matrix(u8 id) {
+    if (id < 32) {
+        affine_bitmap |= (1 << id);
+    }
 }
 
 VramSprite::VramSprite(OBJ_ATTR *attr) : attr(attr) {
@@ -96,10 +112,10 @@ void VramSpriteRegular::set_flip(bool flip_x, bool flip_y) {
     }
 }
 
-VramSpriteAffine::VramSpriteAffine(OBJ_ATTR *attr, OBJ_AFFINE *affine) : VramSprite(attr), affine(affine) {
+VramSpriteAffine::VramSpriteAffine(OBJ_ATTR *attr, ObjAffine &affine) : VramSprite(attr), affine(affine) {
 }
 
-VramSpriteAffine::VramSpriteAffine() : VramSprite((OBJ_ATTR*)&vram_sprite_manager.dummy_affine), affine(&vram_sprite_manager.dummy_affine) {
+VramSpriteAffine::VramSpriteAffine() : VramSprite((OBJ_ATTR*)&vram_sprite_manager.dummy_affine), affine(ObjAffineHolder::empty) {
 }
 
 void VramSpriteAffine::set_position(s16 x, s16 y) {
@@ -129,7 +145,7 @@ void VramSpriteAffine::set_visible(bool visible) {
 }
 
 void VramSpriteAffine::set_affine_matrix(const AffineMatrix &matrix) {
-    matrix.apply(*affine);
+    matrix.apply(affine->affine());
 }
 
 AffineMatrix::AffineMatrix() : pa(1 << 8), pb(0), pc(0), pd(1 << 8) {
@@ -169,3 +185,4 @@ void AffineMatrix::rotate(FIXED angle) {
     pc = new_pc;
     pd = new_pd;
 }
+

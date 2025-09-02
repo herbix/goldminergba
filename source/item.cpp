@@ -5,7 +5,7 @@
 
 Item::Item(const Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info) {
-    sprite = new Sprite(scene, image, info.palette);
+    sprite = new SpriteRegular(scene, image, info.palette);
     sprite->set_visible(true);
     sprite->set_priority(3);
 }
@@ -48,7 +48,7 @@ void Item::start_drag(FIXED &weight) {
     weight = info.weight;
 }
 
-void Item::start_collect(Sprite &collect_effect_sprite, u8 &target_x, u8 &target_y) {
+void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y) {
     FontData font(font_png_bin);
     char buffer[32];
     sprintf(buffer, "+$%u", info.price);
