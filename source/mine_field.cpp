@@ -55,31 +55,31 @@ void MineField::enter() {
     Container::enter();
 
     Item *item;
-    add(item = create_item(ITEM_ROCK_2));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(100, 100);
-    add(item = create_item(ITEM_ROCK_2));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(60, 100);
-    add(item = create_item(ITEM_ROCK_1));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(120, 100);
-    add(item = create_item(ITEM_GOLD_25));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(140, 60);
-    add(item = create_item(ITEM_GOLD_25));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(20, 100);
-    add(item = create_item(ITEM_GOLD_20));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(160, 100);
-    add(item = create_item(ITEM_GOLD_14));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(180, 60);
-    add(item = create_item(ITEM_GOLD_8));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(200, 100);
-    add(item = create_item(ITEM_BAG));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(100, 140);
-    add(item = create_item(ITEM_SKULL));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(120, 140);
-    add(item = create_item(ITEM_BONE));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(140, 140);
     add(item = create_item(ITEM_TNT));
     item->set_center_position(160, 140);
-    add(item = create_item(ITEM_DIAMOND));
+    add(item = create_item(ITEM_TNT));
     item->set_center_position(180, 140);
 
     Pig *pig;
@@ -137,6 +137,10 @@ static struct Item::item_info item_infos[] = {
 };
 
 Item* MineField::create_item(u8 item_type) {
+    if (item_type == ITEM_TNT) {
+        return new TNT(scene, item_infos[item_type], *item_surfaces[item_type], *item_surfaces[ITEM_IMG_TNT_REMAINING]);
+    }
+
     if (item_type >= item_surfaces.size()) {
         return nullptr;
     }

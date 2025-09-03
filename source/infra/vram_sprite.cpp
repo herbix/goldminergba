@@ -1,15 +1,9 @@
 #include "vram_sprite.h"
  
-VramSpriteManager &vram_sprite_manager = VramSpriteManager::get_instance();
-
+VramSpriteManager vram_sprite_manager;
 const ObjAffine ObjAffineHolder::empty(std::make_shared<ObjAffineHolder>(-1));
 
-VramSpriteManager& VramSpriteManager::get_instance() {
-    static VramSpriteManager instance;
-    return instance;
-}
-
-VramSpriteManager::VramSpriteManager() : sprite_id(128), affine_bitmap(0xFFFFFFFF) {
+VramSpriteManager::VramSpriteManager() : sprite_id(128), affine_bitmap(0xFFFFFFFF), sprite_bitmap{0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF} {
     reset();
 }
 
@@ -21,6 +15,10 @@ void VramSpriteManager::reset() {
 void VramSpriteManager::reset_sprites() {
     obj_hide_multi(obj_mem, 128);
     sprite_id = 128;
+    sprite_bitmap[0] = 0xFFFFFFFF;
+    sprite_bitmap[1] = 0xFFFFFFFF;
+    sprite_bitmap[2] = 0xFFFFFFFF;
+    sprite_bitmap[3] = 0xFFFFFFFF;
 }
 
 VramSpriteRegular VramSpriteManager::allocate_regular() {
@@ -31,6 +29,7 @@ VramSpriteRegular VramSpriteManager::allocate_regular() {
         attr.attr0 = ATTR0_HIDE;
         attr.attr1 = 0;
         attr.attr2 = 0;
+        sprite_bitmap[sprite_id / 32] &= ~(1 << (sprite_id % 32));
         return VramSpriteRegular(&attr);
     }
 }
@@ -46,6 +45,7 @@ VramSpriteAffine VramSpriteManager::allocate_affine(ObjAffine affine) {
         attr.attr0 = ATTR0_HIDE;
         attr.attr1 = ATTR1_AFF_ID(affine->id);
         attr.attr2 = 0;
+        sprite_bitmap[sprite_id / 32] &= ~(1 << (sprite_id % 32));
         return VramSpriteAffine(&attr, affine);
     }
 }
@@ -67,6 +67,18 @@ ObjAffine VramSpriteManager::allocate_affine_matrix() {
 void VramSpriteManager::deallocate_affine_matrix(u8 id) {
     if (id < 32) {
         affine_bitmap |= (1 << id);
+    }
+}
+
+void VramSpriteManager::deallocate_sprite(u8 id) {
+    if (id >= 128) {
+        return;
+    }
+
+    obj_mem[id].attr0 = ATTR0_HIDE;
+    sprite_bitmap[id / 32] |= (1 << (id % 32));
+    while (sprite_id == id && sprite_id < 128 && (sprite_bitmap[sprite_id / 32] & (1 << (sprite_id % 32))) != 0) {
+        sprite_id++;
     }
 }
 

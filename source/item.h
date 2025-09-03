@@ -81,4 +81,20 @@ class Pig : public Item {
         static constexpr FIXED max_move_speed = 0.6 * FIX_SCALEF;
 };
 
+class TNT : public Item {
+    public:
+        TNT(const Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image);
+        ~TNT() override { delete explosion_sprite; }
+        void update() override;
+        void draw() override;
+        void start_drag(FIXED &weight) override;
+    private:
+        AnimData explosion_anim_data;
+        AnimSprite *explosion_sprite;
+        VramSurface &exploded_image;
+        u8 explode_timer = 0;
+
+        static constexpr u16 explode_timer_max = 30;
+};
+
 #endif

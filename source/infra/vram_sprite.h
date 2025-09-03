@@ -13,6 +13,7 @@
 class VramSprite {
     public:
         VramSprite(OBJ_ATTR *attr);
+        u8 get_id();
     protected:
         OBJ_ATTR *attr;
 };
@@ -66,7 +67,6 @@ class VramSpriteAffine : public VramSprite {
 
 class VramSpriteManager {
     public:
-        static VramSpriteManager& get_instance();
         VramSpriteManager();
         void reset();
         void reset_sprites();
@@ -74,16 +74,23 @@ class VramSpriteManager {
         VramSpriteAffine allocate_affine(ObjAffine affine_matrix = nullptr);
         ObjAffine allocate_affine_matrix();
         void deallocate_affine_matrix(u8 id);
+        void deallocate_sprite(u8 id);
     private:
         s16 sprite_id;
         OBJ_AFFINE dummy_affine;
         u32 affine_bitmap;
+        u32 sprite_bitmap[4];
+        friend class VramSprite;
         friend class VramSpriteRegular;
         friend class VramSpriteAffine;
         friend class ObjAffineHolder;
 };
 
-extern VramSpriteManager& vram_sprite_manager;
+extern VramSpriteManager vram_sprite_manager;
+
+inline u8 VramSprite::get_id() {
+    return attr == (OBJ_ATTR*)&vram_sprite_manager.dummy_affine ? -1 : (attr - obj_mem);
+}
 
 inline ObjAffineHolder::~ObjAffineHolder() {
     vram_sprite_manager.deallocate_affine_matrix(id);

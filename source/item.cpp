@@ -2,6 +2,7 @@
 #include "game.h"
 #include "font_png_bin.h"
 #include "pig_anim_bin.h"
+#include "explosion_anim_bin.h"
 
 Item::Item(const Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info) {
@@ -129,4 +130,43 @@ void Pig::set_sprite_position(s16 x, s16 y) {
     if (sprite != nullptr) {
         sprite->set_position(x + info.sprite_x_offset, y + info.sprite_y_offset);
     }
+}
+
+TNT::TNT(const Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image)
+    : Item(scene, info), explosion_anim_data(explosion_anim_bin), explosion_sprite(nullptr), exploded_image(explode_image), explode_timer(0) {
+    sprite = new SpriteRegular(scene, image, info.palette);
+    sprite->set_visible(true);
+    sprite->set_priority(3);
+}
+
+void TNT::update() {
+    Item::update();
+    if (explode_timer > 0) {
+        explosion_sprite->update();
+        explosion_sprite->set_visible(true);
+        explode_timer--;
+    } else if (explosion_sprite != nullptr) {
+        delete explosion_sprite;
+        explosion_sprite = nullptr;
+    }
+}
+
+void TNT::draw() {
+    Item::draw();
+    if (explosion_sprite != nullptr) {
+        explosion_sprite->set_frame((explode_timer_max - explode_timer) * explosion_anim_data.data.frame_num / explode_timer_max);
+        explosion_sprite->draw();
+    }
+}
+
+void TNT::start_drag(FIXED &weight) {
+    Item::start_drag(weight);
+    explode_timer = explode_timer_max;
+    
+    explosion_sprite = new AnimSprite(scene, explosion_anim_data, {PALETTE_ITEM1});
+    explosion_sprite->set_visible(false);
+    explosion_sprite->set_priority(2);
+    explosion_sprite->set_position(collision_zone.get_center_x() - explosion_anim_data.data.width / 2,
+                                   collision_zone.get_center_y() - explosion_anim_data.data.height / 2);
+    sprite->set_surface(exploded_image);
 }

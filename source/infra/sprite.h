@@ -25,6 +25,7 @@ class SpriteBase : public Object {
         void set_visible(bool visible);
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h);
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h);
+        virtual void set_surface(VramSurface &surface) = 0;
         void update() override {};
         VramSurface &get_surface() { return *surface; }
         u16 get_width() const { return surface->tile_width * VramSurface::TILE_SIZE; }
@@ -37,7 +38,6 @@ class SpriteBase : public Object {
         u8 palette;
         u8 priority;
         bool visible;
-    public:
         const bool shared_surface;
 };
 
@@ -55,6 +55,7 @@ class SpriteRegular : public SpriteRegularBase {
         SpriteRegular(const Scene &scene, u16 width, u16 height, u8 palette);
         SpriteRegular(const Scene &scene, VramSurface &surface, u8 palette);
         ~SpriteRegular() override;
+        void set_surface(VramSurface &surface) override;
         void draw() override;
     private:
         VramSpriteRegular sprite;
@@ -64,6 +65,7 @@ class SpriteRegularDynamic : public SpriteRegularBase {
     public:
         SpriteRegularDynamic(const Scene &scene, u16 width, u16 height, u8 palette);
         SpriteRegularDynamic(const Scene &scene, VramSurface &surface, u8 palette);
+        void set_surface(VramSurface &surface) override;
         void draw() override;
     private:
         u16 size;
@@ -84,6 +86,7 @@ class SpriteAffine : public SpriteAffineBase {
     public:
         SpriteAffine(const Scene &scene, u16 width, u16 height, u8 palette, ObjAffine affine = nullptr);
         SpriteAffine(const Scene &scene, VramSurface &surface, u8 palette, ObjAffine affine = nullptr);
+        void set_surface(VramSurface &surface) override;
         ~SpriteAffine() override;
         void draw() override;
     private:
@@ -94,6 +97,7 @@ class SpriteAffineDynamic : public SpriteAffineBase {
     public:
         SpriteAffineDynamic(const Scene &scene, u16 width, u16 height, u8 palette, ObjAffine affine = nullptr);
         SpriteAffineDynamic(const Scene &scene, VramSurface &surface, u8 palette, ObjAffine affine = nullptr);
+        void set_surface(VramSurface &surface) override;
         void draw() override;
     private:
         u16 size;
