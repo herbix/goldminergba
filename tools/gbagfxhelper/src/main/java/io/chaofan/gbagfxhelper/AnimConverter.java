@@ -107,7 +107,7 @@ public class AnimConverter {
         out.writeShort(reverseShort(layerNum));
         out.writeShort(reverseShort(frameNum));
         out.writeShort(reverseShort(imageFrames.length));
-        bytesWritten += 6;
+        bytesWritten += 10;
 
         // layers
         for (int layer = 0; layer < layerNum; layer++) {

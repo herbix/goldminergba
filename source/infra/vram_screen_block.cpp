@@ -16,7 +16,7 @@ VramScreenBlock::~VramScreenBlock() {
 }
 
 void VramScreenBlock::clear() {
-    CpuFastSet(0, base_ptr, (size / 4) | CS_CPY32);
+    dma3_fill(base_ptr, 0, size);
 }
 
 //==================================================

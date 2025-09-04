@@ -25,6 +25,7 @@ class SpriteBase : public Object {
         void set_visible(bool visible);
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h);
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h);
+        void set_image_tile_set(const TileSetData &tile_set, u16 src_tile_index, u16 tile_width, u16 tile_height);
         virtual void set_surface(VramSurface &surface) = 0;
         void update() override {};
         VramSurface &get_surface() { return *surface; }
@@ -105,26 +106,45 @@ class SpriteAffineDynamic : public SpriteAffineBase {
         ObjAffine allocated_affine;
 };
 
-class AnimSprite : public Container {
+class AnimSpriteBase : public Container {
     public:
-        AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic = false);
-        ~AnimSprite() override;
+        AnimSpriteBase(const Scene &scene);
+        ~AnimSpriteBase() override;
         void set_position(s16 x, s16 y);
-        void set_frame(u16 frame, bool force_redraw = false);
+        virtual void set_frame(u16 frame, bool force_redraw = false) = 0;
         void set_priority(u8 priority);
         void set_visible(bool visible);
         void set_flip(bool flip_x, bool flip_y);
-        void set_layer_visible(u16 layer, bool visible);
+        virtual void set_layer_visible(u16 layer, bool visible) = 0;
         u16 get_frame() const { return frame; }
         s16 get_x() const { return x; }
         s16 get_y() const { return y; }
-    private:
-        void set_sprites_position();
-        const AnimData anim_data;
+    protected:
+        virtual void set_sprites_position() = 0;
         s16 x, y;
         u16 frame;
         bool flip_x = false;
         bool flip_y = false;
+};
+
+class AnimSprite : public AnimSpriteBase {
+    public:
+        AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic = false);
+        void set_frame(u16 frame, bool force_redraw = false) override;
+        void set_layer_visible(u16 layer, bool visible) override;
+    private:
+        void set_sprites_position() override;
+        const AnimData anim_data;
+};
+
+class AnimSpriteV2 : public AnimSpriteBase {
+    public:
+        AnimSpriteV2(const Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, const bool dynamic = false);
+        void set_frame(u16 frame, bool force_redraw = false) override;
+        void set_layer_visible(u16 layer, bool visible) override;
+    private:
+        void set_sprites_position() override;
+        const AnimDataV2 anim_data;
 };
 
 #endif

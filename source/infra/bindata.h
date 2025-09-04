@@ -17,6 +17,18 @@ class ImageData {
         const struct image_data &data;
 };
 
+class TileSetData {
+	public:
+		struct tile_set_data {
+			const u16 tile_num;
+			const u16 bpp8 : 1;
+			const u16 padding : 15;
+			const u8 data[];
+		};
+		TileSetData(const uint8_t *data);
+		const struct tile_set_data &data;
+};
+
 class TileMapData {
     public:
 		struct tile_map_data {
@@ -68,10 +80,57 @@ class AnimData {
         const struct anim_layer_frame_data* const layer_frames;
         const struct anim_img_frame_data* const img_frames;
         const ImageData img_data;
-		const AnimData::anim_img_frame_data &get_img_frame(u16 layer, u16 frame) const {
+		const anim_img_frame_data &get_img_frame(u16 layer, u16 frame) const {
 			return img_frames[get_layer_frame(layer, frame).img_index];
 		}
-		const AnimData::anim_layer_frame_data &get_layer_frame(u16 layer, u16 frame) const {
+		const anim_layer_frame_data &get_layer_frame(u16 layer, u16 frame) const {
+			return layer_frames[layer * data.frame_num + frame];
+		}
+};
+
+class AnimDataV2 {
+    public:
+		struct anim_layer_data {
+			const u16 width;
+			const u16 height;
+			const u16 palette;
+		};
+
+		struct anim_layer_frame_data {
+			const u16 img_index;
+			const s16 x;
+			const s16 y;
+		};
+
+		struct anim_img_frame_data {
+			const u16 tile_index;
+			const u8 tile_width;
+			const u8 tile_height;
+		};
+
+		struct anim_data {
+			const u16 width;
+			const u16 height;
+			const u16 layer_num;
+			const u16 frame_num;
+			const u16 img_num;
+			// const struct anim_layer_data layers[layer_num];
+			// const struct anim_layer_frame_data frames[layer_num][frame_num];
+			// const struct anim_img_frame_data img_frames[img_num];
+			// _align to 4 bytes
+			// const struct tile_set_data tile_set;
+		};
+
+        AnimDataV2(const uint8_t *data);
+        const struct anim_data &data;
+		const struct anim_layer_data* const layers;
+        const struct anim_layer_frame_data* const layer_frames;
+        const struct anim_img_frame_data* const img_frames;
+        const TileSetData tile_set_data;
+		const anim_img_frame_data &get_img_frame(u16 layer, u16 frame) const {
+			return img_frames[get_layer_frame(layer, frame).img_index];
+		}
+		const anim_layer_frame_data &get_layer_frame(u16 layer, u16 frame) const {
 			return layer_frames[layer * data.frame_num + frame];
 		}
 };

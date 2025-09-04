@@ -3,3 +3,4 @@ anim=miner.json
 palette=minerpalette.png
 paletteIndex=1
 paletteIndex.Wheel=0
+type=animv2

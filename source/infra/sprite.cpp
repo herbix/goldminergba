@@ -76,6 +76,11 @@ void SpriteBase::set_image(const ImageData &img, u16 sx, u16 sy, u16 dx, u16 dy,
     surface->draw_image(img, sx, sy, dx, dy, w, h);
 }
 
+void SpriteBase::set_image_tile_set(const TileSetData &tile_set, u16 src_tile_index, u16 tile_width, u16 tile_height) {
+    surface->clear();
+    surface->draw_tile_set(tile_set, src_tile_index, 0, 0, tile_width, tile_height);
+}
+
 void SpriteBase::set_visible(bool visible) {
     this->visible = visible;
 }
@@ -248,8 +253,49 @@ void SpriteAffineDynamic::draw() {
     }
 }
 
+AnimSpriteBase::AnimSpriteBase(const Scene &scene)
+    : Container(scene), x(0), y(0), frame(0), flip_x(false), flip_y(false) {
+}
+
+AnimSpriteBase::~AnimSpriteBase() {
+    for (Object *obj : objects) {
+        delete obj;
+    }
+    objects.clear();
+}
+
+void AnimSpriteBase::set_position(s16 x, s16 y) {
+    this->x = x;
+    this->y = y;
+    set_sprites_position();
+}
+
+void AnimSpriteBase::set_priority(u8 priority) {
+    for (Object *obj : objects) {
+        SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(obj);
+        sprite->set_priority(priority);
+    }
+}
+
+void AnimSpriteBase::set_visible(bool visible) {
+    for (Object *obj : objects) {
+        SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(obj);
+        sprite->set_visible(visible);
+    }
+}
+
+void AnimSpriteBase::set_flip(bool flip_x, bool flip_y) {
+    this->flip_x = flip_x;
+    this->flip_y = flip_y;
+    for (Object *obj : objects) {
+        SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(obj);
+        sprite->set_flip(flip_x, flip_y);
+    }
+    set_sprites_position();
+}
+
 AnimSprite::AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic)
-    : Container(scene), anim_data(anim_data), x(0), y(0), frame(0) {
+    : AnimSpriteBase(scene), anim_data(anim_data) {
 
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
         const AnimData::anim_layer_data &layer = anim_data.layers[i];
@@ -261,19 +307,6 @@ AnimSprite::AnimSprite(const Scene &scene, const AnimData &anim_data, std::vecto
     }
 
     set_frame(0, true);
-}
-
-AnimSprite::~AnimSprite() {
-    for (Object *obj : objects) {
-        delete obj;
-    }
-    objects.clear();
-}
-
-void AnimSprite::set_position(s16 x, s16 y) {
-    this->x = x;
-    this->y = y;
-    set_sprites_position();
 }
 
 void AnimSprite::set_frame(u16 frame, bool force_redraw) {
@@ -300,20 +333,6 @@ void AnimSprite::set_frame(u16 frame, bool force_redraw) {
     set_sprites_position();
 }
 
-void AnimSprite::set_priority(u8 priority) {
-    for (Object *obj : objects) {
-        SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(obj);
-        sprite->set_priority(priority);
-    }
-}
-
-void AnimSprite::set_visible(bool visible) {
-    for (Object *obj : objects) {
-        SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(obj);
-        sprite->set_visible(visible);
-    }
-}
-
 void AnimSprite::set_layer_visible(u16 layer, bool visible) {
     if (layer >= anim_data.data.layer_num) {
         return;
@@ -322,17 +341,64 @@ void AnimSprite::set_layer_visible(u16 layer, bool visible) {
     sprite->set_visible(visible);
 }
 
-void AnimSprite::set_flip(bool flip_x, bool flip_y) {
-    this->flip_x = flip_x;
-    this->flip_y = flip_y;
-    for (Object *obj : objects) {
-        SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(obj);
-        sprite->set_flip(flip_x, flip_y);
+void AnimSprite::set_sprites_position() {
+    for (u16 i = 0; i < anim_data.data.layer_num; i++) {
+        auto &layer_frame = anim_data.layer_frames[i * anim_data.data.frame_num + frame];
+        SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(objects[i]);
+        sprite->set_position(
+            x + (flip_x ? anim_data.data.width - sprite->get_width() - layer_frame.x : layer_frame.x),
+            y + (flip_y ? anim_data.data.height - sprite->get_height() - layer_frame.y : layer_frame.y));
+    }
+}
+
+AnimSpriteV2::AnimSpriteV2(const Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, const bool dynamic)
+    : AnimSpriteBase(scene), anim_data(anim_data) {
+
+    for (u16 i = 0; i < anim_data.data.layer_num; i++) {
+        const AnimDataV2::anim_layer_data &layer = anim_data.layers[i];
+        if (dynamic) {
+            add(new SpriteRegularDynamic(scene, layer.width, layer.height, palettes[layer.palette]));
+        } else {
+            add(new SpriteRegular(scene, layer.width, layer.height, palettes[layer.palette]));
+        }
+    }
+
+    set_frame(0, true);
+}
+
+void AnimSpriteV2::set_frame(u16 frame, bool force_redraw) {
+    if (frame >= anim_data.data.frame_num) {
+        return;
+    }
+    if (!force_redraw && this->frame == frame) {
+        return;
+    }
+
+    u16 old_frame = this->frame;
+    this->frame = frame;
+
+    const TileSetData &tile_set = anim_data.tile_set_data;
+    for (u16 i = 0; i < anim_data.data.layer_num; i++) {
+        const AnimDataV2::anim_layer_frame_data &old_layer_frame = anim_data.get_layer_frame(i, old_frame);
+        const AnimDataV2::anim_layer_frame_data &layer_frame = anim_data.get_layer_frame(i, frame);
+        SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(objects[i]);
+        if (force_redraw || old_layer_frame.img_index != layer_frame.img_index) {
+            const AnimDataV2::anim_img_frame_data &img_frame = anim_data.img_frames[layer_frame.img_index];
+            sprite->set_image_tile_set(tile_set, img_frame.tile_index, img_frame.tile_width, img_frame.tile_height);
+        }
     }
     set_sprites_position();
 }
 
-void AnimSprite::set_sprites_position() {
+void AnimSpriteV2::set_layer_visible(u16 layer, bool visible) {
+    if (layer >= anim_data.data.layer_num) {
+        return;
+    }
+    SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(objects[layer]);
+    sprite->set_visible(visible);
+}
+
+void AnimSpriteV2::set_sprites_position() {
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
         auto &layer_frame = anim_data.layer_frames[i * anim_data.data.frame_num + frame];
         SpriteRegularBase *sprite = static_cast<SpriteRegularBase*>(objects[i]);

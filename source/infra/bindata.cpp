@@ -4,6 +4,10 @@ ImageData::ImageData(const uint8_t *data)
     : data(*(struct image_data*)data) {
 }
 
+TileSetData::TileSetData(const uint8_t *data)
+    : data(*(struct tile_set_data*)data) {
+}
+
 TileMapData::TileMapData(const uint8_t *data)
     : data(*(struct tile_map_data*)data) {
 }
@@ -14,6 +18,14 @@ AnimData::AnimData(const uint8_t *data)
       layer_frames((const struct anim_layer_frame_data*)(data = data + sizeof(struct anim_layer_data) * this->data.layer_num)),
       img_frames((const struct anim_img_frame_data*)(data = data + sizeof(struct anim_layer_frame_data) * this->data.layer_num * this->data.frame_num)),
       img_data((uint8_t*)(((u32)data + sizeof(struct anim_img_frame_data) * this->data.img_num + 3) / 4 * 4)) {
+}
+
+AnimDataV2::AnimDataV2(const uint8_t *data)
+    : data(*(struct anim_data*)data),
+      layers((struct anim_layer_data*)(data = data + sizeof(struct anim_data))),
+      layer_frames((const struct anim_layer_frame_data*)(data = data + sizeof(struct anim_layer_data) * this->data.layer_num)),
+      img_frames((const struct anim_img_frame_data*)(data = data + sizeof(struct anim_layer_frame_data) * this->data.layer_num * this->data.frame_num)),
+      tile_set_data((uint8_t*)(((u32)data + sizeof(struct anim_img_frame_data) * this->data.img_num + 3) / 4 * 4)) {
 }
 
 PaletteData::PaletteData(const uint8_t *data, const u32 size)

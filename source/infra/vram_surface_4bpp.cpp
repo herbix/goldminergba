@@ -265,6 +265,48 @@ void VramSurface4Bpp::draw_image_transparent(const ImageData &img, s16 sx, s16 s
     }
 }
 
+void VramSurface4Bpp::draw_tile_set(const TileSetData &tile_set, u16 src_tile_index, s16 dst_tile_x, s16 dst_tile_y, u16 tile_width, u16 tile_height) {
+    if (base_ptr == nullptr || tile_set.data.bpp8 != bpp8) {
+        return;
+    }
+
+    s16 dst_tile_index = dst_tile_x + dst_tile_y * tile_width;
+    if (tile_width == this->tile_width || tile_height == 1) {
+        draw_tile_set_row(tile_set, src_tile_index, dst_tile_index, tile_height * tile_width);
+        return;
+    }
+    
+    for (u16 y = 0; y < tile_height; y++) {
+        draw_tile_set_row(tile_set, src_tile_index, dst_tile_index, tile_width);
+        src_tile_index += tile_width;
+        dst_tile_index += this->tile_width;
+    }
+}
+
+void VramSurface4Bpp::draw_tile_set_row(const TileSetData &tile_set, u16 src_tile_index, s16 dst_tile_index, u16 num_tiles) {
+    if (dst_tile_index < 0) {
+        src_tile_index -= dst_tile_index;
+        if (num_tiles <= (u16)-dst_tile_index) {
+            return;
+        }
+        num_tiles += dst_tile_index;
+        dst_tile_index = 0;
+    }
+
+    if (src_tile_index >= tile_set.data.tile_num) {
+        return;
+    }
+
+    if (src_tile_index + num_tiles > tile_set.data.tile_num) {
+        num_tiles = tile_set.data.tile_num - src_tile_index;
+    }
+
+    dma3_cpy(
+        &(((u8*)base_ptr)[dst_tile_index * BYTES_PER_TILE]),
+        &tile_set.data.data[src_tile_index * BYTES_PER_TILE],
+        num_tiles * BYTES_PER_TILE);
+}
+
 u16 VramSurface4Bpp::draw_text(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent) {
     if (base_ptr == nullptr || font.image_data.data.bpp8 != bpp8) {
         return 0;

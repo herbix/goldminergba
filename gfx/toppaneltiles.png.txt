@@ -1,3 +1,4 @@
 input=toppaneltiles.png
 palette=toppanelpalette.png
 paletteIndex=0
+type=tileset

@@ -1,8 +1,8 @@
 #include "item.h"
 #include "game.h"
 #include "font_png_bin.h"
-#include "pig_anim_bin.h"
-#include "explosion_anim_bin.h"
+#include "pig_png_bin.h"
+#include "explosion_png_bin.h"
 
 Item::Item(const Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info) {
@@ -65,7 +65,7 @@ void Item::complete_collect() {
 
 Pig::Pig(const Scene &scene, item_info &info, bool has_diamond)
     : Item(scene, info), has_diamond(has_diamond) {
-    sprite = new AnimSprite(scene, AnimData(pig_anim_bin), {0, 0, PALETTE_ITEM3});
+    sprite = new AnimSpriteV2(scene, AnimDataV2(pig_png_bin), {0, 0, PALETTE_ITEM3});
     sprite->set_visible(true);
     sprite->set_priority(3);
     if (has_diamond) {
@@ -133,7 +133,7 @@ void Pig::set_sprite_position(s16 x, s16 y) {
 }
 
 TNT::TNT(const Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image)
-    : Item(scene, info), explosion_anim_data(explosion_anim_bin), explosion_sprite(nullptr), exploded_image(explode_image), explode_timer(0) {
+    : Item(scene, info), explosion_anim_data(explosion_png_bin), explosion_sprite(nullptr), exploded_image(explode_image), explode_timer(0) {
     sprite = new SpriteRegular(scene, image, info.palette);
     sprite->set_visible(true);
     sprite->set_priority(3);
@@ -163,7 +163,7 @@ void TNT::start_drag(FIXED &weight) {
     Item::start_drag(weight);
     explode_timer = explode_timer_max;
     
-    explosion_sprite = new AnimSprite(scene, explosion_anim_data, {PALETTE_ITEM1});
+    explosion_sprite = new AnimSpriteV2(scene, explosion_anim_data, {PALETTE_ITEM1});
     explosion_sprite->set_visible(false);
     explosion_sprite->set_priority(2);
     explosion_sprite->set_position(collision_zone.get_center_x() - explosion_anim_data.data.width / 2,

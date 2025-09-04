@@ -1,3 +1,4 @@
 input=bg3.png
 palette=bgpalette.png
 paletteIndex=2
+type=tileset

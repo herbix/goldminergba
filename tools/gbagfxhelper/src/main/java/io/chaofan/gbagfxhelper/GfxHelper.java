@@ -26,6 +26,12 @@ public class GfxHelper {
             case "font":
                 outputAsFont(properties, txtFile, outDir);
                 break;
+            case "tileset":
+                outputAsTileSet(properties, txtFile, outDir);
+                break;
+            case "animv2":
+                AnimConverterV2.outputAsAnimV2(properties, txtFile, outDir);
+                break;
             default:
                 System.out.println("Unsupported type: " + type);
                 break;
@@ -139,6 +145,44 @@ public class GfxHelper {
                     dataCache = 0;
                 } else {
                     imageOut.writeByte(dataCache);
+                }
+            }
+        }
+
+        imageOut.close();
+    }
+
+    private static void outputAsTileSet(Properties properties, File txtFile, File outDir) throws IOException {
+        File baseDirectory = txtFile.getParentFile();
+        File imageFile = new File(baseDirectory, properties.getProperty("input"));
+        File paletteFile = new File(baseDirectory, properties.getProperty("palette"));
+        int paletteIndex = Integer.parseInt(properties.getProperty("paletteIndex", "-1"));
+
+        BufferedImage image = ImageIO.read(imageFile);
+        if (image.getWidth() % 8 != 0 || image.getHeight() % 8 != 0) {
+            throw new IOException("Tile set image width and height must be multiple of 8.");
+        }
+
+        DataOutputStream imageOut = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(new File(outDir, imageFile.getName() + ".bin"))));
+        PaletteData paletteData = new PaletteData(paletteFile);
+
+        imageOut.writeShort(Short.reverseBytes((short)(image.getWidth() / 8 * (image.getHeight() / 8))));
+        imageOut.writeShort(0); // padding
+
+        for (int y = 0; y < image.getHeight(); y += 8) {
+            for (int x = 0; x < image.getWidth(); x += 8) {
+                for (int i = 0; i < 8; i++) {
+                    int dataCache = 0;
+                    for (int j = 0; j < 8; j++) {
+                        int color = image.getRGB(x + j, y + i);
+                        int minIndex = paletteData.findNearestColorIndex(color, paletteIndex);
+                        if (j % 2 == 0) {
+                            dataCache = minIndex;
+                        } else {
+                            dataCache = (minIndex << 4) | dataCache;
+                            imageOut.writeByte(dataCache);
+                        }
+                    }
                 }
             }
         }

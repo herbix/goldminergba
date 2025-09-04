@@ -69,7 +69,7 @@ class Pig : public Item {
     protected:
         void set_sprite_position(s16 x, s16 y) override;
     private:
-        AnimSprite *sprite;
+        AnimSpriteV2 *sprite;
         FIXED move_speed;
         FIXED move_accumulated = 0;
         u16 move_timer;
@@ -89,8 +89,8 @@ class TNT : public Item {
         void draw() override;
         void start_drag(FIXED &weight) override;
     private:
-        AnimData explosion_anim_data;
-        AnimSprite *explosion_sprite;
+        AnimDataV2 explosion_anim_data;
+        AnimSpriteV2 *explosion_sprite;
         VramSurface &exploded_image;
         u8 explode_timer = 0;
 

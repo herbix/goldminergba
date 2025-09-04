@@ -1,6 +1,6 @@
 #include "infra/vram_manager.h"
 #include "game.h"
-#include "miner_anim_bin.h"
+#include "miner_png_bin.h"
 #include "hook_png_bin.h"
 
 Player::Player(const Scene &scene, MineField &mine_field)
@@ -10,8 +10,8 @@ Player::Player(const Scene &scene, MineField &mine_field)
 void Player::enter() {
     Container::enter();
 
-    AnimData miner(miner_anim_bin);
-    add(player_sprite = new AnimSprite(scene, miner, {0, 1}));
+    AnimDataV2 miner(miner_png_bin);
+    add(player_sprite = new AnimSpriteV2(scene, miner, {0, 1}));
     player_sprite->set_position(114, 6);
     player_sprite->set_priority(3);
     player_sprite->set_visible(true);

@@ -103,7 +103,7 @@ class Player : public Container {
         player_state get_state() const { return state; }
     private:
         MineField &mine_field;
-        AnimSprite *player_sprite = nullptr;
+        AnimSpriteV2 *player_sprite = nullptr;
         SpriteAffine *hook_sprite = nullptr;
         ObjAffine rope_affine = nullptr;
         VramSurface *rope_surface = nullptr;

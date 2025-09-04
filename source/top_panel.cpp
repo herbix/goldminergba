@@ -10,10 +10,10 @@ TopPanel::TopPanel(const Scene &scene)
 }
 
 void TopPanel::enter() {
-    ImageData toppaneltiles(toppaneltiles_png_bin);
+    TileSetData toppaneltiles(toppaneltiles_png_bin);
 
-    VramSurface &toppaneltiles_surface = vram_manager.allocate_surface(0, toppaneltiles.data.width / 8, toppaneltiles.data.height / 8);
-    toppaneltiles_surface.draw_image(toppaneltiles, 0, 0, 0, 0, toppaneltiles.data.width, toppaneltiles.data.height);
+    VramSurface &toppaneltiles_surface = vram_manager.allocate_surface(0, toppaneltiles.data.tile_num, 1);
+    toppaneltiles_surface.draw_tile_set(toppaneltiles);
 
     TileMapData toppanel_tiles(toppanel_bin);
     VramScreenBlockRegular &toppanel_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_32x32);
