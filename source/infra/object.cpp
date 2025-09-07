@@ -2,32 +2,55 @@
 #include <algorithm>
 #include <tonc.h>
 
-void Container::add(Object *object) {
-    if (object != nullptr && &object->scene == &scene) {
+bool Container::add(Object *object) {
+    if (object != nullptr && &object->scene == &scene && !iterating) {
         object->parent = this;
-        if (iterating) {
-            to_add.push_back(object);
-        } else {
-            objects.push_back(object);
-            if (Scene::current_scene == &scene) {
-                object->enter();
-            }
+        objects.push_back(object);
+        if (Scene::current_scene == &scene) {
+            object->enter();
         }
+        return true;
+    }
+    return false;
+}
+
+bool Container::remove(Object *object) {
+    if (object != nullptr && &object->scene == &scene && !iterating) {
+        object->parent = nullptr;
+        if (Scene::current_scene == &scene) {
+            object->exit();
+        }
+        objects.erase(std::remove(objects.begin(), objects.end(), object), objects.end());
+        return true;
+    }
+    return false;
+}
+
+bool Container::remove_delete(Object *object) {
+    if (remove(object)) {
+        delete object;
+        return true;
+    }
+    return false;
+}
+
+void Container::add_defered(Object *object) {
+    if (object != nullptr && &object->scene == &scene) {
+        to_add.push_back(object);
     }
 }
 
-void Container::remove(Object *object) {
+void Container::remove_defered(Object *object) {
     if (object != nullptr && &object->scene == &scene) {
-        object->parent = nullptr;
-        if (iterating) {
-            to_remove.push_back(object);
-        } else {
-            if (Scene::current_scene == &scene) {
-                object->exit();
-            }
-            objects.erase(std::remove(objects.begin(), objects.end(), object), objects.end());
-        }
+        object->mark_remove = true;
     }
+}
+
+void Container::remove_delete_defered(Object *object) {
+    if (object != nullptr && &object->scene == &scene) {
+        object->mark_remove = true;
+        object->mark_delete = true;
+    }    
 }
 
 void Container::draw() {
@@ -45,13 +68,24 @@ void Container::update() {
     }
     iterating = false;
 
-    for (Object* object : to_remove) {
+    for (auto it = objects.begin(); it != objects.end(); ) {
+        Object *object = *it;
+        if (!object->mark_remove) {
+            ++it;
+            continue;
+        }
+
         if (Scene::current_scene == &scene) {
             object->exit();
         }
-        objects.erase(std::remove(objects.begin(), objects.end(), object), objects.end());
+        it = objects.erase(it);
+        if (object->mark_delete) {
+            delete object;
+        } else {
+            object->mark_remove = false;
+        }
     }
-    to_remove.clear();
+
     for (Object* object : to_add) {
         objects.push_back(object);
         if (Scene::current_scene == &scene) {
@@ -75,6 +109,21 @@ void Container::exit() {
         object->exit();
     }
     iterating = false;
+
+    for (auto it = objects.begin(); it != objects.end(); ) {
+        Object *object = *it;
+        if (!object->mark_remove) {
+            ++it;
+            continue;
+        }
+
+        it = objects.erase(it);
+        if (object->mark_delete) {
+            delete object;
+        } else {
+            object->mark_remove = false;
+        }
+    }
 }
 
 Container::~Container() {

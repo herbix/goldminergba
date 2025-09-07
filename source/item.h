@@ -50,6 +50,7 @@ class Item : public Object {
         virtual void start_drag(FIXED &weight);
         virtual void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y);
         virtual void complete_collect();
+        virtual void on_exploded();
         const CollisionZone& get_collision_zone() const { return collision_zone; }
         const item_info &info;
     protected:
@@ -88,11 +89,16 @@ class TNT : public Item {
         void update() override;
         void draw() override;
         void start_drag(FIXED &weight) override;
+        void on_exploded() override;
     private:
+        void trigger_explosion(bool keep_remaining);
         AnimDataV2 explosion_anim_data;
         AnimSpriteV2 *explosion_sprite;
         VramSurface &exploded_image;
+        s16 explosion_center_x, explosion_center_y;
         u8 explode_timer = 0;
+        bool exploded;
+        bool keep_remaining;
 
         static constexpr u16 explode_timer_max = 30;
 };

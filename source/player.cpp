@@ -40,10 +40,10 @@ void Player::enter() {
 }
 
 void Player::exit() {
-    remove_delete(player_sprite);
-    remove_delete(hook_sprite);
-    remove_delete(rope_head_sprite);
-    remove_delete(collect_effect_sprite);
+    remove_delete_setnull(player_sprite);
+    remove_delete_setnull(hook_sprite);
+    remove_delete_setnull(rope_head_sprite);
+    remove_delete_setnull(collect_effect_sprite);
     for (SpriteAffine *rope_sprite : rope_sprites) {
         remove_delete(rope_sprite);
     }

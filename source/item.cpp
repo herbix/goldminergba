@@ -63,6 +63,10 @@ void Item::complete_collect() {
     game_state.money += info.price;
 }
 
+void Item::on_exploded() {
+    parent->remove_delete_defered(this);
+}
+
 Pig::Pig(const Scene &scene, item_info &info, bool has_diamond)
     : Item(scene, info), has_diamond(has_diamond) {
     sprite = new AnimSpriteV2(scene, AnimDataV2(pig_png_bin), {0, 0, PALETTE_ITEM3});
@@ -133,7 +137,8 @@ void Pig::set_sprite_position(s16 x, s16 y) {
 }
 
 TNT::TNT(const Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image)
-    : Item(scene, info), explosion_anim_data(explosion_png_bin), explosion_sprite(nullptr), exploded_image(explode_image), explode_timer(0) {
+    : Item(scene, info), explosion_anim_data(explosion_png_bin), explosion_sprite(nullptr),
+    exploded_image(explode_image), explode_timer(0), exploded(false), keep_remaining(true) {
     sprite = new SpriteRegular(scene, image, info.palette);
     sprite->set_visible(true);
     sprite->set_priority(3);
@@ -144,10 +149,25 @@ void TNT::update() {
     if (explode_timer > 0) {
         explosion_sprite->update();
         explosion_sprite->set_visible(true);
+        if (explode_timer == explode_timer_max / 2) {
+            MineField &mine_field = static_cast<MineField&>(*parent);
+            CollisionZone explosion_zone;
+            explosion_zone.set_size_circle(60);
+            explosion_zone.set_center_position(explosion_center_x, explosion_center_y);
+            std::vector<Item*> items = mine_field.get_intersecting_items(explosion_zone);
+            for (Item *item : items) {
+                if (item != this) {
+                    item->on_exploded();
+                }
+            }
+        }
         explode_timer--;
     } else if (explosion_sprite != nullptr) {
         delete explosion_sprite;
         explosion_sprite = nullptr;
+        if (!keep_remaining) {
+            parent->remove_delete_defered(this);
+        }
     }
 }
 
@@ -161,12 +181,33 @@ void TNT::draw() {
 
 void TNT::start_drag(FIXED &weight) {
     Item::start_drag(weight);
+    trigger_explosion(true);
+}
+
+void TNT::on_exploded() {
+    trigger_explosion(false);
+}
+
+void TNT::trigger_explosion(bool keep_remaining) {
+    if (exploded) {
+        return;
+    }
+
+    this->keep_remaining = keep_remaining;
     explode_timer = explode_timer_max;
-    
+    exploded = true;
+
     explosion_sprite = new AnimSpriteV2(scene, explosion_anim_data, {PALETTE_ITEM1});
     explosion_sprite->set_visible(false);
     explosion_sprite->set_priority(2);
     explosion_sprite->set_position(collision_zone.get_center_x() - explosion_anim_data.data.width / 2,
                                    collision_zone.get_center_y() - explosion_anim_data.data.height / 2);
-    sprite->set_surface(exploded_image);
+    explosion_center_x = collision_zone.get_center_x();
+    explosion_center_y = collision_zone.get_center_y();
+
+    if (keep_remaining) {
+        sprite->set_surface(exploded_image);
+    } else {
+        sprite->set_visible(false);
+    }
 }

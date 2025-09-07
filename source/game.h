@@ -80,6 +80,7 @@ class MineField : public Container {
         void draw() override;
         void update() override;
         Item* get_intersecting_item(CollisionZone &zone);
+        std::vector<Item*> get_intersecting_items(CollisionZone &zone);
     private:
         Item* create_item(u8 item_type);
         Pig* create_pig(bool has_diamond);

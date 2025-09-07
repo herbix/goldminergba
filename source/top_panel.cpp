@@ -54,9 +54,9 @@ void TopPanel::enter() {
 void TopPanel::exit() {
     panel.set_visible(false);
 
-    remove_delete(money_sprite);
-    remove_delete(level_time_sprite);
-    remove_delete(bomb_sprite);
+    remove_delete_setnull(money_sprite);
+    remove_delete_setnull(level_time_sprite);
+    remove_delete_setnull(bomb_sprite);
 
     Container::exit();
 }

@@ -111,6 +111,17 @@ Item *MineField::get_intersecting_item(CollisionZone &zone) {
     return nullptr;
 }
 
+std::vector<Item*> MineField::get_intersecting_items(CollisionZone &zone) {
+    std::vector<Item*> items;
+    for (Object *obj : objects) {
+        Item *item = static_cast<Item*>(obj);
+        if (item->get_collision_zone().intersects(zone)) {
+            items.push_back(item);
+        }
+    }
+    return items;
+}
+
 void MineField::draw() {
     Container::draw();
 }

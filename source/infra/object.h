@@ -4,6 +4,7 @@
 #include <vector>
 
 class Scene;
+class Container;
 
 class Object {
     public:
@@ -13,22 +14,36 @@ class Object {
         virtual void enter() {};
         virtual void exit() {};
         virtual ~Object() = default;
-        Object *parent;
+        Container *parent;
         const Scene &scene;
     private:
         Object(const Object&) = delete;
         Object& operator=(const Object&) = delete;
+        bool mark_remove = false;
+        bool mark_delete = false;
+
+        friend class Container;
 };
 
 class Container : public Object {
     public:
         Container(const Scene &scene) : Object(scene) {}
-        void add(Object *object);
-        void remove(Object *object);
-        template<typename T> void remove_delete(T *&object) {
+        bool add(Object *object);
+        bool remove(Object *object);
+        bool remove_delete(Object *object);
+        void add_defered(Object *object);
+        void remove_defered(Object *object);
+        void remove_delete_defered(Object *object);
+        template<typename T> bool remove_delete_setnull(T *&object) {
+            if (object != nullptr && remove_delete(object)) {
+                object = nullptr;
+                return true;
+            }
+            return false;
+        }
+        template<typename T> void remove_delete_defered_setnull(T *&object) {
             if (object != nullptr) {
-                remove(object);
-                delete object;
+                remove_delete_defered(object);
                 object = nullptr;
             }
         }
@@ -40,7 +55,6 @@ class Container : public Object {
     protected:
         std::vector<Object*> objects;
     private:
-        std::vector<Object*> to_remove;
         std::vector<Object*> to_add;
         bool iterating = false;
 };
