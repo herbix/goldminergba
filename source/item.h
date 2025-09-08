@@ -103,4 +103,35 @@ class TNT : public Item {
         static constexpr u16 explode_timer_max = 30;
 };
 
+/*
+Bag bonus on:
+1/3 strength
+1/3 bomb <= 3 ? bomb : [300, 600) gold
+1/3 700 gold
+off:
+1/2 [1, 600] gold
+1/6 strength
+1/6 bomb <= 3 ? bomb : [100, 200) gold
+1/6 800 gold
+
+Bag weight:
+1/4 random (1, 9)
+1/4 random (-5, -1)
+1/4 light
+1/4 heavy
+*/
+
+class Bag : public Item {
+    public:
+        Bag(const Scene &scene, item_info &info, VramSurface &image);
+        void start_drag(FIXED &weight) override;
+        void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y) override;
+        void complete_collect() override;
+    private:
+        u16 price;
+        enum {
+            GOLD, DYNAMITE, STRENGTH
+        } type = GOLD;
+};
+
 #endif

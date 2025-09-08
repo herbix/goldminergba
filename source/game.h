@@ -38,9 +38,12 @@
 
 #define ITEM_IMG_DYNAMITE      11
 #define ITEM_IMG_TNT_REMAINING 12
+#define ITEM_IMG_STRENGTH      13
 
 #define FONT_COLOR_GREEN  10
 #define FONT_COLOR_RED    9
+
+#define ITEM_WEIGHT(w) float2fx((w) * 0.5)
 
 struct game_state {
     u32 money;
@@ -48,6 +51,7 @@ struct game_state {
     u16 level;
     u16 time; // in frames, 60 frames = 1 second
     u16 num_bomb;
+    bool strength;
 };
 
 extern struct game_state game_state;

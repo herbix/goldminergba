@@ -9,3 +9,4 @@ paletteIndex.TNT=1
 paletteIndex.Bomb=1
 paletteIndex.Diamond=2
 paletteIndex.TNTRemain=1
+paletteIndex.Strength=2

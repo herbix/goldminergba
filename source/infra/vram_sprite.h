@@ -26,6 +26,7 @@ class VramSpriteRegular : public VramSprite {
         void set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority, bool flip_x = false, bool flip_y = false);
         void set_priority(u8 priority);
         void set_visible(bool visible);
+        void set_palette(u8 palette);
         void set_flip(bool flip_x, bool flip_y);
 };
 
@@ -59,6 +60,7 @@ class VramSpriteAffine : public VramSprite {
         void set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority);
         void set_priority(u8 priority);
         void set_visible(bool visible);
+        void set_palette(u8 palette);
         void set_affine_matrix(const AffineMatrix &matrix);
     private:
         ObjAffine affine;

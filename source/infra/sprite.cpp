@@ -85,6 +85,10 @@ void SpriteBase::set_visible(bool visible) {
     this->visible = visible;
 }
 
+void SpriteBase::set_palette(u8 palette) {
+    this->palette = palette;
+}
+
 SpriteRegularBase::SpriteRegularBase(const Scene &scene, u16 width, u16 height, u8 palette)
     : SpriteBase(scene, width, height, palette), flip_x(false), flip_y(false) {
 }
@@ -126,6 +130,7 @@ void SpriteRegular::set_surface(VramSurface &surface) {
 }
 
 void SpriteRegular::draw() {
+    sprite.set_palette(palette);
     sprite.set_priority(priority);
     sprite.set_flip(flip_x, flip_y);
     sprite.set_position(x, y);
@@ -211,6 +216,7 @@ void SpriteAffine::set_surface(VramSurface &surface) {
 
 void SpriteAffine::draw() {
     if (visible) {
+        sprite.set_palette(palette);
         sprite.set_priority(priority);
         sprite.set_affine_matrix(affine_matrix);
         sprite.set_position(x, y);

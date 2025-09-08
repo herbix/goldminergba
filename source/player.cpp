@@ -82,10 +82,6 @@ void Player::update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_
     hook_sprite->set_affine_matrix(matrix);
     hook_sprite->set_center_position(ROPE_POS(fx2int(rope_length) + 8));
 
-    for (SpriteAffine *rope_sprite : rope_sprites) {
-        rope_sprite->set_visible(false);
-    }
-
     matrix.reset();
     matrix.scale(int2fx(1), int2fx(2));
     matrix.rotate(swing_angle);
@@ -93,7 +89,7 @@ void Player::update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_
     for (rope_length_remaining = fx2int(rope_length), rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
         if (rope_index >= rope_sprites.size()) {
             SpriteAffine *rope_sprite = new SpriteAffine(scene, *rope_surface, PALETTE_WHEEL, rope_affine);
-            add(rope_sprite);
+            add_defered(rope_sprite);
             rope_sprite->set_priority(2);
             rope_sprites.push_back(rope_sprite);
         }
@@ -103,6 +99,12 @@ void Player::update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_
         rope_sprite->set_visible(true);
         rope_sprite->set_affine_matrix(matrix);
     }
+
+    u16 used_rope_sprite_index = rope_index;
+    for (; rope_index < rope_sprites.size(); rope_index++) {
+        remove_delete_defered(rope_sprites[rope_index]);
+    }
+    rope_sprites.resize(used_rope_sprite_index);
     
     matrix.reset();
     matrix.scale(int2fx(1), int2fx(2) * rope_length_remaining / 32);
@@ -139,7 +141,11 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
                 draging_item = item;
                 FIXED weight;
                 item->start_drag(weight);
-                dragging_speed = fxdiv(int2fx(1), weight);
+                if (game_state.strength) {
+                    dragging_speed = fxdiv(int2fx(1), ITEM_WEIGHT(0.66));
+                } else {
+                    dragging_speed = fxdiv(int2fx(1), weight);
+                }
                 break;
             }
 

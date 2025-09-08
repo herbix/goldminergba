@@ -1,5 +1,6 @@
 #include "game.h"
 #include "infra/vram_manager.h"
+#include <cstdlib>
 
 static const u32 money_targets[] = {
     0, 650, 1195, 2010, 3095, 4450, 6075, 7970, 10135, 12570, 15275,
@@ -18,6 +19,7 @@ struct game_state game_state = {
     .level = 1,
     .time = 60 * 60,
     .num_bomb = 0,
+    .strength = false,
 };
 
 GameScene::GameScene() : Scene(), top_panel(*this), mine_field(*this), player(*this, mine_field), fade_controller(*this) {
@@ -39,6 +41,8 @@ void GameScene::enter() {
 
     VramControl::set_obj_mapping_mode(DCNT_OBJ_1D);
     VramControl::set_obj_visible(true);
+
+	std::srand(REG_VCOUNT + random_counter);
 }
 
 void GameScene::draw() {
@@ -56,6 +60,7 @@ void GameScene::update() {
         game_state.level++;
         game_state.money_target = get_money_target_for_level(game_state.level);
         game_state.time = 60 * 60; // reset time to 1 minute
+        game_state.strength = false;
         set_next_scene(*this);
     }
 }

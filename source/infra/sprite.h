@@ -26,6 +26,7 @@ class SpriteBase : public Object {
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h);
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h);
         void set_image_tile_set(const TileSetData &tile_set, u16 src_tile_index, u16 tile_width, u16 tile_height);
+        void set_palette(u8 palette);
         virtual void set_surface(VramSurface &surface) = 0;
         void update() override {};
         VramSurface &get_surface() { return *surface; }

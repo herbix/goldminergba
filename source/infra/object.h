@@ -2,6 +2,7 @@
 #define _INFRA_OBJECT_H_
 
 #include <vector>
+#include <tonc_types.h>
 
 class Scene;
 class Container;
@@ -62,6 +63,7 @@ class Container : public Object {
 class Scene : public Container {
     public:
         Scene() : Container(*this) {}
+        static u32 random_counter;
         static void main_loop(Scene &first_scene);
         static void set_next_scene(Scene &next_scene);
         static void exit_main_loop();

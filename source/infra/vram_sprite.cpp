@@ -114,6 +114,10 @@ void VramSpriteRegular::set_visible(bool visible) {
     attr->attr0 = visible ? (attr->attr0 & ~ATTR0_HIDE) : (attr->attr0 | ATTR0_HIDE);
 }
 
+void VramSpriteRegular::set_palette(u8 palette) {
+    attr->attr2 = (attr->attr2 & ~ATTR2_PALBANK_MASK) | ATTR2_PALBANK(palette);
+}
+
 void VramSpriteRegular::set_flip(bool flip_x, bool flip_y) {
     attr->attr1 &= ~(ATTR1_HFLIP | ATTR1_VFLIP);
     if (flip_x) {
@@ -154,6 +158,10 @@ void VramSpriteAffine::set_priority(u8 priority) {
 
 void VramSpriteAffine::set_visible(bool visible) {
     attr->attr0 = visible ? ((attr->attr0 & ~ATTR0_AFF_DBL) | ATTR0_AFF_DBL) : ((attr->attr0 & ~ATTR0_AFF_DBL) | ATTR0_HIDE);
+}
+
+void VramSpriteAffine::set_palette(u8 palette) {
+    attr->attr2 = (attr->attr2 & ~ATTR2_PALBANK_MASK) | ATTR2_PALBANK(palette);
 }
 
 void VramSpriteAffine::set_affine_matrix(const AffineMatrix &matrix) {

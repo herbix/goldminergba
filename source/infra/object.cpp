@@ -132,6 +132,7 @@ Container::~Container() {
 Scene* Scene::current_scene = nullptr;
 Scene* Scene::next_scene = nullptr;
 bool Scene::run_loop = true;
+u32 Scene::random_counter = 0;
 
 void Scene::main_loop(Scene &first_scene) {
     current_scene = &first_scene;
@@ -139,6 +140,7 @@ void Scene::main_loop(Scene &first_scene) {
     current_scene->enter();
 
     while (run_loop) {
+        random_counter++;
         VBlankIntrWait();
 
         current_scene->draw();

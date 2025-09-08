@@ -1,8 +1,10 @@
+#include <cstdlib>
 #include "item.h"
 #include "game.h"
 #include "font_png_bin.h"
 #include "pig_png_bin.h"
 #include "explosion_png_bin.h"
+#include "item_anim_bin.h"
 
 Item::Item(const Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info) {
@@ -54,6 +56,7 @@ void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 
     char buffer[32];
     sprintf(buffer, "+$%u", info.price);
     u16 text_width = collect_effect_sprite.get_surface().draw_text(font, buffer, 0, 0, FONT_COLOR_GREEN);
+    collect_effect_sprite.set_palette(PALETTE_TEXT);
     collect_effect_sprite.set_position(collision_zone.get_center_x() - text_width / 2, collision_zone.get_center_y() - 5);
     target_x = 30;
     target_y = 4;
@@ -211,3 +214,82 @@ void TNT::trigger_explosion(bool keep_remaining) {
         sprite->set_visible(false);
     }
 }
+
+Bag::Bag(const Scene &scene, item_info &info, VramSurface &image)
+    : Item(scene, info, image) {
+}
+
+void Bag::start_drag(FIXED &weight) {
+    switch (rand() % 4) {
+        default:
+        case 0: weight = ITEM_WEIGHT(0.9); break;
+        case 1: weight = ITEM_WEIGHT(10.0); break;
+        case 2: weight = ITEM_WEIGHT(10.0 / (10 - (1 + rand() % 9))); break;
+        case 3: weight = ITEM_WEIGHT(10.0 / (10 + (1 + rand() % 5))); break;
+    }
+}
+
+void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y) {
+    switch (rand() % 6) {
+        default:
+        case 0:
+        case 1:
+        case 2:
+            price = 1 + rand() % 600;
+            type = GOLD;
+            break;
+        case 3:
+            price = 800;
+            type = GOLD;
+            break;
+        case 4:
+            type = DYNAMITE;
+            break;
+        case 5:
+            type = STRENGTH;
+            break;
+    }
+
+    if (type == GOLD) {
+        FontData font(font_png_bin);
+        char buffer[32];
+        sprintf(buffer, "+$%u", price);
+        u16 text_width = collect_effect_sprite.get_surface().draw_text(font, buffer, 0, 0, FONT_COLOR_GREEN);
+        collect_effect_sprite.set_palette(PALETTE_TEXT);
+        collect_effect_sprite.set_position(collision_zone.get_center_x() - text_width / 2, collision_zone.get_center_y() - 5);
+        target_x = 30;
+        target_y = 4;
+    } else if (type == DYNAMITE) {
+        AnimData item(item_anim_bin);
+        const AnimData::anim_img_frame_data &img = item.get_img_frame(ITEM_IMG_DYNAMITE, 0);
+        collect_effect_sprite.set_palette(PALETTE_ITEM2);
+        collect_effect_sprite.get_surface().draw_image(item.img_data, img.x, img.y, 0, 0, img.width, img.height);
+        collect_effect_sprite.set_position(collision_zone.get_center_x() - img.width / 2, collision_zone.get_center_y() - img.height / 2);
+        target_x = 155;
+        target_y = 19;
+    } else if (type == STRENGTH) {
+        AnimData item(item_anim_bin);
+        const AnimData::anim_img_frame_data &img = item.get_img_frame(ITEM_IMG_STRENGTH, 0);
+        collect_effect_sprite.set_palette(PALETTE_ITEM3);
+        collect_effect_sprite.get_surface().draw_image(item.img_data, img.x, img.y, 0, 0, img.width, img.height);
+        collect_effect_sprite.set_position(collision_zone.get_center_x() - img.width / 2, collision_zone.get_center_y() - img.height / 2);
+        target_x = 104;
+        target_y = 14;
+    }
+}
+
+void Bag::complete_collect() {
+    switch (type) {
+        case GOLD:
+        default:
+            game_state.money += price;
+            break;
+        case DYNAMITE:
+            game_state.num_bomb++;
+            break;
+        case STRENGTH:
+            game_state.strength = true;
+            break;
+    }
+}
+
