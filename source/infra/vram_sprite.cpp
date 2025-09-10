@@ -77,7 +77,7 @@ void VramSpriteManager::deallocate_sprite(u8 id) {
 
     obj_mem[id].attr0 = ATTR0_HIDE;
     sprite_bitmap[id / 32] |= (1 << (id % 32));
-    while (sprite_id == id && sprite_id < 128 && (sprite_bitmap[sprite_id / 32] & (1 << (sprite_id % 32))) != 0) {
+    while (sprite_id < 128 && (sprite_bitmap[sprite_id / 32] & (1 << (sprite_id % 32))) != 0) {
         sprite_id++;
     }
 }

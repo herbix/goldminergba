@@ -82,11 +82,13 @@ void Container::update() {
         if (object->mark_delete) {
             delete object;
         } else {
+            object->parent = nullptr;
             object->mark_remove = false;
         }
     }
 
     for (Object* object : to_add) {
+        object->parent = this;
         objects.push_back(object);
         if (Scene::current_scene == &scene) {
             object->enter();
@@ -121,6 +123,7 @@ void Container::exit() {
         if (object->mark_delete) {
             delete object;
         } else {
+            object->parent = nullptr;
             object->mark_remove = false;
         }
     }

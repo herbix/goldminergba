@@ -273,7 +273,7 @@ void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &
         collect_effect_sprite.set_palette(PALETTE_ITEM3);
         collect_effect_sprite.get_surface().draw_image(item.img_data, img.x, img.y, 0, 0, img.width, img.height);
         collect_effect_sprite.set_position(collision_zone.get_center_x() - img.width / 2, collision_zone.get_center_y() - img.height / 2);
-        target_x = 104;
+        target_x = 108;
         target_y = 14;
     }
 }
@@ -285,7 +285,7 @@ void Bag::complete_collect() {
             game_state.money += price;
             break;
         case DYNAMITE:
-            game_state.num_bomb++;
+            game_state.num_dynamite++;
             break;
         case STRENGTH:
             game_state.strength = true;

@@ -1,0 +1,58 @@
+{ "frames": {
+   "-0": {
+    "frame": { "x": 0, "y": 20, "w": 12, "h": 12 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 6, "y": 6, "w": 12, "h": 12 },
+    "sourceSize": { "w": 24, "h": 24 },
+    "duration": 100
+   },
+   "-1": {
+    "frame": { "x": 40, "y": 18, "w": 16, "h": 16 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 4, "y": 4, "w": 16, "h": 16 },
+    "sourceSize": { "w": 24, "h": 24 },
+    "duration": 100
+   },
+   "-2": {
+    "frame": { "x": 0, "y": 0, "w": 20, "h": 20 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 2, "y": 2, "w": 20, "h": 20 },
+    "sourceSize": { "w": 24, "h": 24 },
+    "duration": 100
+   },
+   "-3": {
+    "frame": { "x": 40, "y": 0, "w": 17, "h": 18 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 3, "y": 3, "w": 17, "h": 18 },
+    "sourceSize": { "w": 24, "h": 24 },
+    "duration": 100
+   },
+   "-4": {
+    "frame": { "x": 20, "y": 0, "w": 20, "h": 20 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 2, "y": 2, "w": 20, "h": 20 },
+    "sourceSize": { "w": 24, "h": 24 },
+    "duration": 100
+   }
+ },
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.x-dev",
+  "image": "explosion_small.png",
+  "format": "RGBA8888",
+  "size": { "w": 57, "h": 34 },
+  "scale": "1",
+  "frameTags": [
+  ],
+  "layers": [
+   { "name": "", "opacity": 255, "blendMode": "normal" }
+  ],
+  "slices": [
+  ]
+ }
+}

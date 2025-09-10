@@ -4,6 +4,7 @@
 #include "object.h"
 #include <tonc.h>
 #include <functional>
+#include <list>
 
 class FadeController : public Object {
     public:
@@ -23,18 +24,30 @@ class FadeController : public Object {
         } state;
 };
 
-class Timer : public Object {
+class TimerSet : public Object {
     public:
-        Timer(const Scene &scene);
+        struct Timer {
+            u16 duration;
+            u16 max_duration;
+            std::function<void(u16 duration, u16 max_duration)> on_update;
+            std::function<void()> on_timeout;
+            std::function<void()> on_end;
+            Timer& then(u16 duration,
+                std::function<void(u16 duration, u16 max_duration)> on_update = nullptr,
+                std::function<void()> on_timeout = nullptr,
+                std::function<void()> on_end = nullptr);
+        };
+        TimerSet(const Scene &scene) : Object(scene) {}
         void update() override;
-        void draw() override {};
-        void start(u16 duration, std::function<void(Timer&)> on_update = nullptr, std::function<void(Timer&)> on_timeout = nullptr);
-        void stop();
-        u16 get_duration() const { return duration; }
+        void draw() override {}
+        void exit() override;
+        Timer& add_timer(u16 duration,
+            std::function<void(u16 duration, u16 max_duration)> on_update = nullptr,
+            std::function<void()> on_timeout = nullptr,
+            std::function<void()> on_end = nullptr);
+        bool remove_timer(Timer &timer);
     private:
-        u16 duration;
-        std::function<void(Timer&)> on_update;
-        std::function<void(Timer&)> on_timeout;
+        std::list<Timer> timers;
 };
 
 #endif

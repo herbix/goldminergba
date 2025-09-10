@@ -2,9 +2,12 @@
 #include "game.h"
 #include "miner_png_bin.h"
 #include "hook_png_bin.h"
+#include "item_anim_bin.h"
+#include "explosion_small_png_bin.h"
 
 Player::Player(const Scene &scene, MineField &mine_field)
-    : Container(scene), mine_field(mine_field), state(SWING) {
+    : Container(scene), mine_field(mine_field), timer_set(scene), state(SWING) {
+    add(&timer_set);
 }
 
 void Player::enter() {
@@ -29,9 +32,6 @@ void Player::enter() {
     rope_head_sprite->set_priority(2);
 
     rope_affine = vram_sprite_manager.allocate_affine_matrix();
-
-    add(collect_effect_sprite = new SpriteRegular(scene, 32, 16, PALETTE_TEXT));
-    collect_effect_sprite->set_visible(false);
     
     player_sprite_timer = 0;
     state = SWING;
@@ -43,7 +43,6 @@ void Player::exit() {
     remove_delete_setnull(player_sprite);
     remove_delete_setnull(hook_sprite);
     remove_delete_setnull(rope_head_sprite);
-    remove_delete_setnull(collect_effect_sprite);
     for (SpriteAffine *rope_sprite : rope_sprites) {
         remove_delete(rope_sprite);
     }
@@ -177,38 +176,17 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
                 player_sprite_timer = 0;
                 if (draging_item != nullptr) {
                     state = COLLECT;
-                    draging_item->start_collect(*collect_effect_sprite, collect_effect_target_x, collect_effect_target_y);
-                    collect_effect_sprite->set_visible(true);
-                    collect_effect_timer = COLLECT_EFFECT_TIMER_MAX;
+                    do_collect_effect();
                 } else {
                     state = SWING;
                 }
             }
-            break;
-        }
-        case COLLECT: {
-            if (collect_effect_timer == 0) {
-                draging_item->complete_collect();
-                mine_field.remove_delete(draging_item);
-                draging_item = nullptr;
-                collect_effect_sprite->set_visible(false);
-                collect_effect_sprite->get_surface().clear();
-                state = SWING;
-                break;
+
+            if (key_hit(KEY_UP) && draging_item != nullptr && game_state.num_dynamite > 0) {
+                state = THROW_DYNAMITE;
+                throw_dynamite();
             }
-            
-            s16 r = 0;
-            if (collect_effect_timer >= COLLECT_EFFECT_TIMER_MAX * 3 / 4) {
-                r = collect_effect_timer - COLLECT_EFFECT_TIMER_MAX / 2;
-            } else if (collect_effect_timer <= COLLECT_EFFECT_TIMER_MAX / 4) {
-                r = collect_effect_timer;
-            }
-            if (r != 0) {
-                s16 cx = collect_effect_sprite->get_x();
-                s16 cy = collect_effect_sprite->get_y();
-                collect_effect_sprite->set_position(((s16)collect_effect_target_x + (r - 1) * cx) / r, ((s16)collect_effect_target_y + (r - 1) * cy) / r);
-            }
-            collect_effect_timer--;
+
             break;
         }
         default:
@@ -219,3 +197,80 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
 #undef ROPE_POS
 #undef ROPE_POS_X
 #undef ROPE_POS_Y
+
+void Player::do_collect_effect() {
+    SpriteRegular *sprite = new SpriteRegular(scene, 32, 16, PALETTE_TEXT);
+    u8 target_x, target_y;
+    add(sprite);
+
+    sprite->set_priority(2);
+    sprite->get_surface().clear();
+    draging_item->start_collect(*sprite, target_x, target_y);
+    sprite->set_visible(true);
+    u8 start_x = sprite->get_x();
+    u8 start_y = sprite->get_y();
+    u8 mid_x = (start_x + target_x) / 2;
+    u8 mid_y = (start_y + target_y) / 2;
+    
+    timer_set
+        .add_timer(15, [sprite, start_x, start_y, mid_x, mid_y](u16 d, u16 md) {
+            sprite->set_position((start_x * d + mid_x * (md - d)) / md, (start_y * d + mid_y * (md - d)) / md);
+        })
+        .then(30)
+        .then(15, [sprite, mid_x, mid_y, target_x, target_y](u16 d, u16 md) {
+            sprite->set_position((mid_x * d + target_x * (md - d)) / md, (mid_y * d + target_y * (md - d)) / md);
+        }, [this, sprite]() {
+            draging_item->complete_collect();
+            mine_field.remove_delete(draging_item);
+            draging_item = nullptr;
+            state = SWING;
+        }, [this, sprite]() {
+            remove_delete_defered(sprite);
+        });
+}
+
+void Player::throw_dynamite() {
+    game_state.num_dynamite--;
+
+    SpriteRegular *dynamite_sprite = new SpriteRegular(scene, 16, 16, PALETTE_ITEM2);
+    add_defered(dynamite_sprite);
+    AnimData item_image(item_anim_bin);
+    auto &img = item_image.get_img_frame(ITEM_IMG_DYNAMITE, 0);
+    dynamite_sprite->set_image(item_image.img_data, img.x, img.y, img.width, img.height);
+    dynamite_sprite->set_position(113, 5);
+    dynamite_sprite->set_priority(2);
+    dynamite_sprite->set_visible(true);
+
+    AnimDataV2 explosion_data(explosion_small_png_bin);
+    AnimSpriteV2 *explosion_sprite = new AnimSpriteV2(scene, explosion_data, {PALETTE_ITEM1});
+    add_defered(explosion_sprite);
+    explosion_sprite->set_visible(false);
+    explosion_sprite->set_priority(2);
+    explosion_sprite->set_position(draging_item->get_collision_zone().get_center_x() - explosion_data.data.width / 2,
+                                   draging_item->get_collision_zone().get_center_y() - explosion_data.data.height / 2);
+
+    u8 target_x = draging_item->get_collision_zone().get_center_x() - img.width / 2;
+    u8 target_y = draging_item->get_collision_zone().get_center_y() - img.height / 2;
+    timer_set
+        .add_timer(15, [dynamite_sprite, target_x, target_y](u16 d, u16 md) {
+            dynamite_sprite->set_position((113 * d + target_x * (md - d)) / md, (5 * d + target_y * (md - d)) / md);
+        }, [this, dynamite_sprite, explosion_sprite]() {
+            dynamite_sprite->set_visible(false);
+            explosion_sprite->set_visible(true);
+        }, [this, dynamite_sprite]() {
+            remove_delete_defered(dynamite_sprite);
+        })
+        .then(15, [this, explosion_sprite, explosion_data](u16 d, u16 md) {
+            explosion_sprite->set_frame((md - d) * explosion_data.data.frame_num / md);
+            if (d == 7 && draging_item != nullptr) {
+                draging_item->on_exploded();
+                mine_field.remove_delete(draging_item);
+                draging_item = nullptr;
+                dragging_speed = int2fx(2);
+            }
+        }, [this, explosion_sprite]() {
+            state = DRAG;
+        }, [this, explosion_sprite]() {
+            remove_delete_defered(explosion_sprite);
+        });
+}

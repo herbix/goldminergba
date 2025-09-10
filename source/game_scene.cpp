@@ -18,7 +18,7 @@ struct game_state game_state = {
     .money_target = get_money_target_for_level(1),
     .level = 1,
     .time = 60 * 60,
-    .num_bomb = 0,
+    .num_dynamite = 0,
     .strength = false,
 };
 

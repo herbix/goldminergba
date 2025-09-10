@@ -45,31 +45,114 @@ void FadeController::update() {
     }
 }
 
-Timer::Timer(const Scene &scene)
-    : Object(scene), duration(0), on_update(nullptr), on_timeout(nullptr) {
+void TimerSet::update() {
+    for (auto it = timers.begin(); it != timers.end(); ) {
+        it->duration--;
+        if (it->on_update) {
+            it->on_update(it->duration, it->max_duration);
+        }
+        if (it->duration == 0) {
+            if (it->on_timeout) {
+                it->on_timeout();
+            }
+            if (it->on_end) {
+                it->on_end();
+            }
+            it = timers.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
-void Timer::start(u16 duration, std::function<void(Timer&)> on_update, std::function<void(Timer&)> on_timeout) {
-    this->duration = duration;
-    this->on_update = on_update;
-    this->on_timeout = on_timeout;
+TimerSet::Timer& TimerSet::add_timer(
+    u16 duration,
+    std::function<void(u16 duration, u16 max_duration)> on_update,
+    std::function<void()> on_timeout,
+    std::function<void()> on_end) {
+    timers.push_back({
+        .duration = duration,
+        .max_duration = duration,
+        .on_update = on_update,
+        .on_timeout = on_timeout,
+        .on_end = on_end,
+    });
+    return timers.back();
 }
 
-void Timer::stop() {
-    duration = 0;
+bool TimerSet::remove_timer(Timer &timer) {
+    for (auto it = timers.begin(); it != timers.end(); ++it) {
+        if (&(*it) == &timer) {
+            timers.erase(it);
+            return true;
+        }
+    }
+    return false;
 }
 
-void Timer::update() {
+void TimerSet::exit() {
+    for (auto &timer : timers) {
+        if (timer.on_end) {
+            timer.on_end();
+        }
+    }
+    timers.clear();
+}
+
+TimerSet::Timer& TimerSet::Timer::then(
+    u16 duration,
+    std::function<void(u16 duration, u16 max_duration)> on_update,
+    std::function<void()> on_timeout,
+    std::function<void()> on_end) {
+    auto old_on_timeout = this->on_timeout;
+    auto old_on_end = this->on_end;
+
+    if (on_end != nullptr && old_on_end != nullptr) {
+        this->on_end = [old_on_end, on_end]() {
+            if (old_on_end) {
+                old_on_end();
+            }
+            if (on_end) {
+                on_end();
+            }
+        };
+    } else {
+        this->on_end = on_end != nullptr ? on_end : old_on_end;
+    }
+
     if (duration == 0) {
-        return;
+        if (on_timeout != nullptr && old_on_timeout != nullptr) {
+            this->on_timeout = [old_on_timeout, on_timeout]() {
+                if (old_on_timeout) {
+                    old_on_timeout();
+                }
+                if (on_timeout) {
+                    on_timeout();
+                }
+            };
+        } else {
+            this->on_timeout = on_timeout != nullptr ? on_timeout : old_on_timeout;
+        }
+        return *this;
     }
 
-    duration--;
-    if (on_update != nullptr) {
-        on_update(*this);
-    }
-
-    if (duration == 0 && on_timeout != nullptr) {
-        on_timeout(*this);
-    }
+    this->duration += duration;
+    this->max_duration += duration;
+    auto old_on_update = this->on_update;
+    this->on_update = [old_on_update, old_on_timeout, on_update, duration](u16 d, u16 md) {
+        if (d >= duration) {
+            if (old_on_update) {
+                old_on_update(d - duration, md - duration);
+            }
+            if (d == duration && old_on_timeout) {
+                old_on_timeout();
+            }
+        } else {
+            if (on_update) {
+                on_update(d, duration);
+            }
+        }
+    };
+    this->on_timeout = on_timeout;
+    return *this;
 }

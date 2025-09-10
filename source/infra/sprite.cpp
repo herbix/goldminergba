@@ -260,7 +260,7 @@ void SpriteAffineDynamic::draw() {
 }
 
 AnimSpriteBase::AnimSpriteBase(const Scene &scene)
-    : Container(scene), x(0), y(0), frame(0), flip_x(false), flip_y(false) {
+    : Container(scene), x(0), y(0), frame(0), frame_image(0), flip_x(false), flip_y(false) {
 }
 
 AnimSpriteBase::~AnimSpriteBase() {
@@ -268,6 +268,10 @@ AnimSpriteBase::~AnimSpriteBase() {
         delete obj;
     }
     objects.clear();
+}
+
+void AnimSpriteBase::set_frame(u16 frame) {
+    this->frame = frame;
 }
 
 void AnimSpriteBase::set_position(s16 x, s16 y) {
@@ -300,6 +304,11 @@ void AnimSpriteBase::set_flip(bool flip_x, bool flip_y) {
     set_sprites_position();
 }
 
+void AnimSpriteBase::draw() {
+    set_frame_image(frame);
+    Container::draw();
+}
+
 AnimSprite::AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic)
     : AnimSpriteBase(scene), anim_data(anim_data) {
 
@@ -312,19 +321,19 @@ AnimSprite::AnimSprite(const Scene &scene, const AnimData &anim_data, std::vecto
         }
     }
 
-    set_frame(0, true);
+    set_frame_image(0, true);
 }
 
-void AnimSprite::set_frame(u16 frame, bool force_redraw) {
+void AnimSprite::set_frame_image(u16 frame, bool force_redraw) {
     if (frame >= anim_data.data.frame_num) {
         return;
     }
-    if (!force_redraw && this->frame == frame) {
+    if (!force_redraw && this->frame_image == frame) {
         return;
     }
 
-    u16 old_frame = this->frame;
-    this->frame = frame;
+    u16 old_frame = this->frame_image;
+    this->frame_image = frame;
 
     const ImageData &img = anim_data.img_data;
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
@@ -369,19 +378,19 @@ AnimSpriteV2::AnimSpriteV2(const Scene &scene, const AnimDataV2 &anim_data, std:
         }
     }
 
-    set_frame(0, true);
+    set_frame_image(0, true);
 }
 
-void AnimSpriteV2::set_frame(u16 frame, bool force_redraw) {
+void AnimSpriteV2::set_frame_image(u16 frame, bool force_redraw) {
     if (frame >= anim_data.data.frame_num) {
         return;
     }
-    if (!force_redraw && this->frame == frame) {
+    if (!force_redraw && this->frame_image == frame) {
         return;
     }
 
-    u16 old_frame = this->frame;
-    this->frame = frame;
+    u16 old_frame = this->frame_image;
+    this->frame_image = frame;
 
     const TileSetData &tile_set = anim_data.tile_set_data;
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {

@@ -50,7 +50,7 @@ struct game_state {
     u32 money_target;
     u16 level;
     u16 time; // in frames, 60 frames = 1 second
-    u16 num_bomb;
+    u16 num_dynamite;
     bool strength;
 };
 
@@ -99,6 +99,7 @@ class Player : public Container {
             THROW = 1,
             DRAG = 2,
             COLLECT = 3,
+            THROW_DYNAMITE = 4,
         };
         Player(const Scene &scene, MineField &mine_field);
         void enter() override;
@@ -108,13 +109,13 @@ class Player : public Container {
         player_state get_state() const { return state; }
     private:
         MineField &mine_field;
+        TimerSet timer_set;
         AnimSpriteV2 *player_sprite = nullptr;
         SpriteAffine *hook_sprite = nullptr;
         ObjAffine rope_affine = nullptr;
         VramSurface *rope_surface = nullptr;
         SpriteAffine *rope_head_sprite = nullptr;
         std::vector<SpriteAffine*> rope_sprites;
-        SpriteRegular *collect_effect_sprite = nullptr;
 
         Item *draging_item = nullptr;
         FIXED dragging_speed = int2fx(1);
@@ -122,8 +123,6 @@ class Player : public Container {
 
         u16 player_sprite_timer = 0;
         u16 rope_swing_timer = 0;
-        u16 collect_effect_timer = 0;
-        u8 collect_effect_target_x, collect_effect_target_y;
 
         player_state state;
 
@@ -131,10 +130,11 @@ class Player : public Container {
         static constexpr u8 ROPE_START_X = 120;
         static constexpr u8 ROPE_START_Y = 24;
         static constexpr u8 ROPE_LENGTH_MIN = 8;
-        static constexpr u8 COLLECT_EFFECT_TIMER_MAX = 60;
 
         void update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_angle);
         void update_player_state(FIXED sin_angle, FIXED cos_angle);
+        void do_collect_effect();
+        void throw_dynamite();
 };
 
 class GameScene : public Scene {

@@ -92,8 +92,8 @@ void TopPanel::draw() {
         level_time_sprite->get_surface().draw_text(font, buffer, 0, 14, FONT_COLOR_RED);
     }
 
-    if (current_num_bomb != game_state.num_bomb) {
-        current_num_bomb = game_state.num_bomb;
+    if (current_num_bomb != game_state.num_dynamite) {
+        current_num_bomb = game_state.num_dynamite;
         bomb_sprite->get_surface().clear();
         AnimData item(item_anim_bin);
         const AnimData::anim_img_frame_data &img = item.get_img_frame(ITEM_IMG_DYNAMITE, 0);
