@@ -53,42 +53,7 @@ void MineField::enter() {
     }
 
     Container::enter();
-
-    Item *item;
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(100, 100);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(60, 100);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(120, 100);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(140, 60);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(20, 100);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(160, 100);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(180, 60);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(200, 100);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(100, 140);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(120, 140);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(140, 140);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(160, 140);
-    add(item = create_item(ITEM_BAG));
-    item->set_center_position(180, 140);
-
-    Pig *pig;
-    add(pig = create_pig(false));
-    pig->set_center_position(200, 120);
-    pig->set_move(true, 80);
-    add(pig = create_pig(true));
-    pig->set_center_position(60, 80);
-    pig->set_move(false, 120);
+    generate_level(game_state.level);
 }
 
 void MineField::exit() {
@@ -101,7 +66,7 @@ void MineField::exit() {
     Container::exit();
 }
 
-Item *MineField::get_intersecting_item(CollisionZone &zone) {
+Item *MineField::get_intersecting_item(const CollisionZone &zone) {
     for (Object *obj : objects) {
         Item *item = static_cast<Item*>(obj);
         if (item->get_collision_zone().intersects(zone)) {
@@ -111,7 +76,7 @@ Item *MineField::get_intersecting_item(CollisionZone &zone) {
     return nullptr;
 }
 
-std::vector<Item*> MineField::get_intersecting_items(CollisionZone &zone) {
+std::vector<Item*> MineField::get_intersecting_items(const CollisionZone &zone) {
     std::vector<Item*> items;
     for (Object *obj : objects) {
         Item *item = static_cast<Item*>(obj);
@@ -120,6 +85,16 @@ std::vector<Item*> MineField::get_intersecting_items(CollisionZone &zone) {
         }
     }
     return items;
+}
+
+bool MineField::intersects_any_item(const CollisionZone &zone) {
+    for (Object *obj : objects) {
+        Item *item = static_cast<Item*>(obj);
+        if (item->get_collision_zone().intersects(zone)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void MineField::draw() {

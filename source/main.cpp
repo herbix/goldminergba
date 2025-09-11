@@ -2,6 +2,8 @@
 #include "palette_bin.h"
 #include "game.h"
 
+GameScene game_scene;
+
 static void load_palette() {
     PaletteData palette(palette_bin, palette_bin_size);
     for (u8 i = 0; i < palette.num_palettes; i++) {
@@ -20,6 +22,5 @@ int main(void) {
 
     load_palette();
 
-    GameScene game_scene;
     Scene::main_loop(game_scene);
 }

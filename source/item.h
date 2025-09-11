@@ -63,7 +63,7 @@ class Pig : public Item {
     public:
         Pig(const Scene &scene, item_info &info, bool has_diamond);
         ~Pig() override { delete sprite; }
-        void set_move(bool face_left, u16 move_timer);
+        void set_move(bool face_left, u16 move_timer, u16 move_timer_max = 0);
         void update() override;
         void draw() override;
         void start_drag(FIXED &weight) override;

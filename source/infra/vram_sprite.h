@@ -12,8 +12,10 @@
 
 class VramSprite {
     public:
-        VramSprite(OBJ_ATTR *attr);
+        VramSprite(OBJ_ATTR *attr): attr(attr) {}
         u8 get_id();
+        void set_priority(u8 priority) { attr->attr2 = (attr->attr2 & ~ATTR2_PRIO_MASK) | ATTR2_PRIO(priority); }
+        void set_palette(u8 palette) { attr->attr2 = (attr->attr2 & ~ATTR2_PALBANK_MASK) | ATTR2_PALBANK(palette); }
     protected:
         OBJ_ATTR *attr;
 };
@@ -21,12 +23,10 @@ class VramSprite {
 class VramSpriteRegular : public VramSprite {
     public:
         VramSpriteRegular();
-        VramSpriteRegular(OBJ_ATTR *attr);
+        VramSpriteRegular(OBJ_ATTR *attr): VramSprite(attr) {}
         void set_position(s16 x, s16 y);
         void set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority, bool flip_x = false, bool flip_y = false);
-        void set_priority(u8 priority);
         void set_visible(bool visible);
-        void set_palette(u8 palette);
         void set_flip(bool flip_x, bool flip_y);
 };
 
@@ -43,7 +43,7 @@ typedef std::shared_ptr<ObjAffineHolder> ObjAffine;
 
 class AffineMatrix {
     public:
-        AffineMatrix();
+        AffineMatrix(): pa(1 << 8), pb(0), pc(0), pd(1 << 8) {}
         void apply(OBJ_AFFINE &affine) const;
         void reset();
         void scale(FIXED x, FIXED y);
@@ -55,13 +55,11 @@ class AffineMatrix {
 class VramSpriteAffine : public VramSprite {
     public:
         VramSpriteAffine();
-        VramSpriteAffine(OBJ_ATTR *attr, ObjAffine &affine);
+        VramSpriteAffine(OBJ_ATTR *attr, ObjAffine &affine): VramSprite(attr), affine(affine) {}
         void set_position(s16 x, s16 y);
         void set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority);
-        void set_priority(u8 priority);
         void set_visible(bool visible);
-        void set_palette(u8 palette);
-        void set_affine_matrix(const AffineMatrix &matrix);
+        void set_affine_matrix(const AffineMatrix &matrix) { matrix.apply(affine->affine()); };
     private:
         ObjAffine affine;
         friend class VramSpriteManager;
@@ -100,6 +98,63 @@ inline ObjAffineHolder::~ObjAffineHolder() {
 
 inline OBJ_AFFINE& ObjAffineHolder::affine() const {
     return id < 32 ? obj_aff_mem[id] : vram_sprite_manager.dummy_affine;
+}
+
+inline VramSpriteRegular::VramSpriteRegular() : VramSprite((OBJ_ATTR*)&vram_sprite_manager.dummy_affine) {
+}
+
+inline void VramSpriteRegular::set_position(s16 x, s16 y) {
+    attr->attr0 = ATTR0_Y(y & ATTR0_Y_MASK) | (attr->attr0 & ~ATTR0_Y_MASK);
+    attr->attr1 = ATTR1_X(x & ATTR1_X_MASK) | (attr->attr1 & ~ATTR1_X_MASK);
+}
+
+inline void VramSpriteRegular::set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority, bool flip_x, bool flip_y) {
+    if (surface.char_block_id != CHAR_BLOCK_OBJ) {
+        return;
+    }
+
+    attr->attr0 = (attr->attr0 & ~(ATTR0_SHAPE_MASK | ATTR0_8BPP)) | shape | (surface.bpp8 ? ATTR0_8BPP : ATTR0_4BPP);
+    attr->attr1 = (attr->attr1 & ATTR1_X_MASK) | size | (flip_x ? ATTR1_HFLIP : 0) | (flip_y ? ATTR1_VFLIP : 0);
+    attr->attr2 = ATTR2_ID((surface.base_index + surface_offset) & ATTR2_ID_MASK) | ATTR2_PALBANK(palette) | ATTR2_PRIO(priority);
+}
+
+inline void VramSpriteRegular::set_visible(bool visible) {
+    attr->attr0 = visible ? (attr->attr0 & ~ATTR0_HIDE) : (attr->attr0 | ATTR0_HIDE);
+}
+
+inline void VramSpriteRegular::set_flip(bool flip_x, bool flip_y) {
+    attr->attr1 &= ~(ATTR1_HFLIP | ATTR1_VFLIP);
+    if (flip_x) {
+        attr->attr1 |= ATTR1_HFLIP;
+    }
+    if (flip_y) {
+        attr->attr1 |= ATTR1_VFLIP;
+    }
+}
+
+inline VramSpriteAffine::VramSpriteAffine() : VramSprite((OBJ_ATTR*)&vram_sprite_manager.dummy_affine), affine(ObjAffineHolder::empty) {
+}
+
+inline void VramSpriteAffine::set_position(s16 x, s16 y) {
+    const u8 *oam_size = oam_sizes[(attr->attr0 & ATTR0_SHAPE_MASK) >> ATTR0_SHAPE_SHIFT][(attr->attr1 & ATTR1_SIZE_MASK) >> ATTR1_SIZE_SHIFT];
+    x -= oam_size[0] / 2;
+    y -= oam_size[1] / 2;
+    attr->attr0 = ATTR0_Y(y & ATTR0_Y_MASK) | (attr->attr0 & ~ATTR0_Y_MASK);
+    attr->attr1 = ATTR1_X(x & ATTR1_X_MASK) | (attr->attr1 & ~ATTR1_X_MASK);
+}
+
+inline void VramSpriteAffine::set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority) {
+    if (surface.char_block_id != CHAR_BLOCK_OBJ) {
+        return;
+    }
+
+    attr->attr0 = (attr->attr0 & ~(ATTR0_SHAPE_MASK | ATTR0_8BPP)) | shape | (surface.bpp8 ? ATTR0_8BPP : ATTR0_4BPP);
+    attr->attr1 = (attr->attr1 & (ATTR1_X_MASK | ATTR1_AFF_ID_MASK)) | size;
+    attr->attr2 = ATTR2_ID((surface.base_index + surface_offset) & ATTR2_ID_MASK) | ATTR2_PALBANK(palette) | ATTR2_PRIO(priority);
+}
+
+inline void VramSpriteAffine::set_visible(bool visible) {
+    attr->attr0 = visible ? ((attr->attr0 & ~ATTR0_AFF_DBL) | ATTR0_AFF_DBL) : ((attr->attr0 & ~ATTR0_AFF_DBL) | ATTR0_HIDE);
 }
 
 #endif

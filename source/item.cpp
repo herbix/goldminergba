@@ -82,10 +82,10 @@ Pig::Pig(const Scene &scene, item_info &info, bool has_diamond)
     }
 }
 
-void Pig::set_move(bool face_left, u16 move_timer) {
+void Pig::set_move(bool face_left, u16 move_timer, u16 move_timer_max) {
     this->face_left = face_left;
     this->move_timer = move_timer;
-    this->move_timer_max = move_timer;
+    this->move_timer_max = move_timer_max > move_timer ? move_timer_max : move_timer;
     sprite->set_flip(face_left, false);
 }
 

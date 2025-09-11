@@ -56,7 +56,7 @@ void GameScene::update() {
     if (game_state.time > 0) {
         game_state.time--;
     }
-    if (game_state.time == 0 && player.get_state() != Player::COLLECT) {
+    if ((game_state.time == 0 || key_hit(KEY_A)) && player.get_state() != Player::COLLECT) {
         game_state.level++;
         game_state.money_target = get_money_target_for_level(game_state.level);
         game_state.time = 60 * 60; // reset time to 1 minute

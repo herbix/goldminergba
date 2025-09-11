@@ -8,6 +8,7 @@
 #include "infra/collision.h"
 #include "item.h"
 #include <vector>
+#include <tonc_types.h>
 
 #define PALETTE_BG_1      0
 #define PALETTE_BG_2      1
@@ -83,13 +84,16 @@ class MineField : public Container {
         void exit() override;
         void draw() override;
         void update() override;
-        Item* get_intersecting_item(CollisionZone &zone);
-        std::vector<Item*> get_intersecting_items(CollisionZone &zone);
-    private:
+        Item* get_intersecting_item(const CollisionZone &zone);
+        std::vector<Item*> get_intersecting_items(const CollisionZone &zone);
+        bool intersects_any_item(const CollisionZone &zone);
         Item* create_item(u8 item_type);
         Pig* create_pig(bool has_diamond);
+    private:
+        void generate_level(u16 level);
         VramRegularBg field_bg = VramRegularBg(3);
         std::vector<VramSurface*> item_surfaces;
+        friend class LevelGenerator;
 };
 
 class Player : public Container {
