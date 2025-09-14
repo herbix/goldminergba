@@ -67,19 +67,19 @@ class Pig : public Item {
         void update() override;
         void draw() override;
         void start_drag(FIXED &weight) override;
+
+        static constexpr FIXED max_move_speed = 0.6 * FIX_SCALEF;
     protected:
         void set_sprite_position(s16 x, s16 y) override;
     private:
         AnimSpriteV2 *sprite;
-        FIXED move_speed;
+        FIXED move_speed = 0;
         FIXED move_accumulated = 0;
         u16 move_timer;
         u16 move_timer_max;
         bool has_diamond = false;
         bool face_left = false;
         bool dragged = false;
-
-        static constexpr FIXED max_move_speed = 0.6 * FIX_SCALEF;
 };
 
 class TNT : public Item {
