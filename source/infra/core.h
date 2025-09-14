@@ -8,5 +8,6 @@
 #include "vram_bg.h"
 #include "vram_sprite.h"
 #include "collision.h"
+#include "audio.h"
 
 #endif

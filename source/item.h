@@ -31,6 +31,9 @@ class Item : public Object {
             RECTANGLE = 0,
             CIRCLE = 1,
         };
+        enum CollectSound {
+            NORMAL, GOOD, BAD, NONE
+        };
         struct item_info {
             FIXED weight;
             u16 price;
@@ -40,6 +43,7 @@ class Item : public Object {
             s8 sprite_y_offset;
             u8 palette;
             u8 shape;
+            CollectSound collect_sound;
         };
         Item(const Scene &scene, item_info &info, VramSurface &image);
         Item(const Scene &scene, item_info &info);

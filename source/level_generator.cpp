@@ -38,20 +38,20 @@ static LevelGenFunc level_gen_funcs[] = {
 };
 
 static struct Item::item_info item_infos[] = {
-    // weight,        price,  w,  h,  x,  y, palette,       shape
-    { ITEM_WEIGHT(5.00),  20, 13, 10,  0,  0, PALETTE_ITEM1, Item::RECTANGLE }, // Rock small
-    { ITEM_WEIGHT(10.0),  11, 17, 14, -1, -1, PALETTE_ITEM1, Item::RECTANGLE }, // Rock big
-    { ITEM_WEIGHT(10.0), 500, 25, 25, -1,  1, PALETTE_ITEM1, Item::CIRCLE }, // Gold25
-    { ITEM_WEIGHT(5.00), 250, 21, 21,  0,  1, PALETTE_ITEM1, Item::CIRCLE }, // Gold20
-    { ITEM_WEIGHT(3.30), 100, 14, 14,  0,  1, PALETTE_ITEM1, Item::CIRCLE }, // Gold14
-    { ITEM_WEIGHT(1.43),  50,  8,  7,  0,  0, PALETTE_ITEM1, Item::RECTANGLE }, // Gold8
-    { ITEM_WEIGHT(1.00),   1, 13, 13,  0, -2, PALETTE_ITEM2, Item::CIRCLE }, // Bag
-    { ITEM_WEIGHT(1.25),  20, 12, 12,  0,  0, PALETTE_ITEM2, Item::CIRCLE }, // Skull
-    { ITEM_WEIGHT(1.43),   7, 11,  7,  0, -1, PALETTE_ITEM2, Item::RECTANGLE }, // Bone
-    { ITEM_WEIGHT(0.90),   1, 15, 16,  0, -1, PALETTE_ITEM2, Item::RECTANGLE }, // TNT
-    { ITEM_WEIGHT(1.25), 600,  9,  8,  0,  0, PALETTE_ITEM3, Item::CIRCLE }, // Diamond
-    { ITEM_WEIGHT(0.90),   2, 12,  9, -1, -1, PALETTE_ITEM3, Item::RECTANGLE }, // Pig
-    { ITEM_WEIGHT(0.90), 602, 12,  9, -1, -1, PALETTE_ITEM3, Item::RECTANGLE }, // Pig with diamond
+    // weight,        price,  w,  h,   x,  y, palette,       shape,           collect_sound
+    { ITEM_WEIGHT(5.00),  20, 13, 10,  0,  0, PALETTE_ITEM1, Item::RECTANGLE, Item::BAD }, // Rock small
+    { ITEM_WEIGHT(10.0),  11, 17, 14, -1, -1, PALETTE_ITEM1, Item::RECTANGLE, Item::BAD }, // Rock big
+    { ITEM_WEIGHT(10.0), 500, 25, 25, -1,  1, PALETTE_ITEM1, Item::CIRCLE,    Item::GOOD }, // Gold25
+    { ITEM_WEIGHT(5.00), 250, 21, 21,  0,  1, PALETTE_ITEM1, Item::CIRCLE,    Item::GOOD }, // Gold20
+    { ITEM_WEIGHT(3.30), 100, 14, 14,  0,  1, PALETTE_ITEM1, Item::CIRCLE,    Item::NORMAL }, // Gold14
+    { ITEM_WEIGHT(1.43),  50,  8,  7,  0,  0, PALETTE_ITEM1, Item::RECTANGLE, Item::NORMAL }, // Gold8
+    { ITEM_WEIGHT(1.00),   1, 13, 13,  0, -2, PALETTE_ITEM2, Item::CIRCLE,    Item::NORMAL }, // Bag
+    { ITEM_WEIGHT(1.25),  20, 12, 12,  0,  0, PALETTE_ITEM2, Item::CIRCLE,    Item::BAD }, // Skull
+    { ITEM_WEIGHT(1.43),   7, 11,  7,  0, -1, PALETTE_ITEM2, Item::RECTANGLE, Item::BAD }, // Bone
+    { ITEM_WEIGHT(0.90),   1, 15, 16,  0, -1, PALETTE_ITEM2, Item::RECTANGLE, Item::NONE }, // TNT
+    { ITEM_WEIGHT(1.25), 600,  9,  8,  0,  0, PALETTE_ITEM3, Item::CIRCLE,    Item::GOOD }, // Diamond
+    { ITEM_WEIGHT(0.90),   2, 12,  9, -1, -1, PALETTE_ITEM3, Item::RECTANGLE, Item::BAD }, // Pig
+    { ITEM_WEIGHT(0.90), 602, 12,  9, -1, -1, PALETTE_ITEM3, Item::RECTANGLE, Item::GOOD }, // Pig with diamond
 };
 
 void MineField::generate_level(u16 level) {
@@ -76,16 +76,22 @@ static bool put_item_in_rect(std::vector<generator_item_info> &gen_items, u8 ite
         return false;
     }
 
+    CollisionZone player_zone;
+    player_zone.set_position(75, 0);
+    player_zone.set_size_rectangle(90, 70);
+
     for (u8 i = 0; i < 10; i++) {
         s16 x = x1 + rand() % (x2 - x1);
         s16 y = y1 + rand() % (y2 - y1);
         zone.set_center_position(x, y);
 
-        bool intersects = false;
-        for (const generator_item_info &e : gen_items) {
-            if (zone.intersects(e.zone)) {
-                intersects = true;
-                break;
+        bool intersects = item_type != ITEM_PIG && item_type != ITEM_PIG_DIAMOND && player_zone.intersects(zone);
+        if (!intersects) {       
+            for (const generator_item_info &e : gen_items) {
+                if (zone.intersects(e.zone)) {
+                    intersects = true;
+                    break;
+                }
             }
         }
         if (!intersects) {

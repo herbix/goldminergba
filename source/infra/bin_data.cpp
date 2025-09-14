@@ -46,3 +46,7 @@ void PaletteData::set_obj_palette(const u8 data_index, const u8 palette_index) {
 FontData::FontData(const uint8_t *data)
     : data(*(struct font_data*)data), image_data(data + sizeof(struct font_data)) {
 }
+
+SoundData::SoundData(const uint8_t *data, const u32 size)
+    : data((void*)data), size(size) {
+}

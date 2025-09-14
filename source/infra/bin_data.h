@@ -159,4 +159,11 @@ class FontData {
 		const ImageData image_data;
 };
 
+class SoundData {
+	public:
+		SoundData(const uint8_t *data, const u32 size);
+		const void *const data;
+		const u32 size;
+};
+
 #endif

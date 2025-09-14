@@ -1,9 +1,15 @@
 #include "infra/vram_manager.h"
+#include "infra/audio.h"
 #include "game.h"
 #include "miner_png_bin.h"
 #include "hook_png_bin.h"
 #include "item_anim_bin.h"
 #include "explosion_small_png_bin.h"
+#include "sound_throw_bin.h"
+#include "sound_drag_bin.h"
+#include "sound_collect_bin.h"
+#include "sound_ding_bin.h"
+#include "sound_explode_bin.h"
 
 Player::Player(const Scene &scene, MineField &mine_field)
     : Container(scene), mine_field(mine_field), timer_set(scene), state(SWING) {
@@ -121,6 +127,7 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
             if (key_hit(KEY_DOWN)) {
                 player_sprite_timer = 30;
                 state = THROW;
+                direct_sound_player.play(SoundData(sound_throw_bin, sound_throw_bin_size));
             } else {
                 rope_swing_timer++;
                 if (rope_swing_timer >= ROPE_SWING_TIMER_MAX) {
@@ -163,6 +170,10 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
             player_sprite_timer++;
             if (player_sprite_timer >= 50) {
                 player_sprite_timer = 0;
+            }
+
+            if (player_sprite_timer == 30 || player_sprite_timer == 0) {
+                direct_sound_player.play(SoundData(sound_drag_bin, sound_drag_bin_size));
             }
 
             if (draging_item != nullptr) {
@@ -224,6 +235,7 @@ void Player::do_collect_effect() {
             mine_field.remove_delete(draging_item);
             draging_item = nullptr;
             state = SWING;
+            direct_sound_player.play(SoundData(sound_ding_bin, sound_ding_bin_size));
         }, [this, sprite]() {
             remove_delete_defered(sprite);
         });
@@ -257,6 +269,7 @@ void Player::throw_dynamite() {
         }, [this, dynamite_sprite, explosion_sprite]() {
             dynamite_sprite->set_visible(false);
             explosion_sprite->set_visible(true);
+            direct_sound_player.play(SoundData(sound_explode_bin, sound_explode_bin_size));
         }, [this, dynamite_sprite]() {
             remove_delete_defered(dynamite_sprite);
         })

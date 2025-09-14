@@ -5,6 +5,12 @@
 #include "pig_png_bin.h"
 #include "explosion_png_bin.h"
 #include "item_anim_bin.h"
+#include "infra/audio.h"
+#include "sound_collect_bin.h"
+#include "sound_hit_bad_bin.h"
+#include "sound_hit_good_bin.h"
+#include "sound_hit_normal_bin.h"
+#include "sound_explode_bin.h"
 
 Item::Item(const Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info) {
@@ -49,6 +55,20 @@ void Item::update() {
 
 void Item::start_drag(FIXED &weight) {
     weight = info.weight;
+    switch (info.collect_sound) {
+        case NORMAL:
+            direct_sound_player.play(SoundData(sound_hit_normal_bin, sound_hit_normal_bin_size));
+            break;
+        case GOOD:
+            direct_sound_player.play(SoundData(sound_hit_good_bin, sound_hit_good_bin_size));
+            break;
+        case BAD:
+            direct_sound_player.play(SoundData(sound_hit_bad_bin, sound_hit_bad_bin_size));
+            break;
+        default:
+        case NONE:
+            break;
+    }
 }
 
 void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y) {
@@ -60,6 +80,7 @@ void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 
     collect_effect_sprite.set_position(collision_zone.get_center_x() - text_width / 2, collision_zone.get_center_y() - 5);
     target_x = 30;
     target_y = 4;
+    direct_sound_player.play(SoundData(sound_collect_bin, sound_collect_bin_size));
 }
 
 void Item::complete_collect() {
@@ -213,6 +234,15 @@ void TNT::trigger_explosion(bool keep_remaining) {
     } else {
         sprite->set_visible(false);
     }
+
+    if (!direct_sound_player.is_playing_a()) {
+        direct_sound_player.play_a(SoundData(sound_explode_bin, sound_explode_bin_size));
+    } else {
+        if (direct_sound_player.is_playing_b()) {
+            direct_sound_player.stop_b();
+        }
+        direct_sound_player.play_b(SoundData(sound_explode_bin, sound_explode_bin_size));
+    }
 }
 
 Bag::Bag(const Scene &scene, item_info &info, VramSurface &image)
@@ -220,6 +250,7 @@ Bag::Bag(const Scene &scene, item_info &info, VramSurface &image)
 }
 
 void Bag::start_drag(FIXED &weight) {
+    Item::start_drag(weight);
     switch (rand() % 4) {
         default:
         case 0: weight = ITEM_WEIGHT(0.9); break;
@@ -259,6 +290,7 @@ void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &
         collect_effect_sprite.set_position(collision_zone.get_center_x() - text_width / 2, collision_zone.get_center_y() - 5);
         target_x = 30;
         target_y = 4;
+        direct_sound_player.play(SoundData(sound_collect_bin, sound_collect_bin_size));
     } else if (type == DYNAMITE) {
         AnimData item(item_anim_bin);
         const AnimData::anim_img_frame_data &img = item.get_img_frame(ITEM_IMG_DYNAMITE, 0);
@@ -267,6 +299,7 @@ void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &
         collect_effect_sprite.set_position(collision_zone.get_center_x() - img.width / 2, collision_zone.get_center_y() - img.height / 2);
         target_x = 155;
         target_y = 19;
+        direct_sound_player.play(SoundData(sound_hit_good_bin, sound_hit_good_bin_size));
     } else if (type == STRENGTH) {
         AnimData item(item_anim_bin);
         const AnimData::anim_img_frame_data &img = item.get_img_frame(ITEM_IMG_STRENGTH, 0);
@@ -275,6 +308,7 @@ void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &
         collect_effect_sprite.set_position(collision_zone.get_center_x() - img.width / 2, collision_zone.get_center_y() - img.height / 2);
         target_x = 108;
         target_y = 14;
+        direct_sound_player.play(SoundData(sound_hit_good_bin, sound_hit_good_bin_size));
     }
 }
 

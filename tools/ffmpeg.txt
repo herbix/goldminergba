@@ -1,0 +1,1 @@
+.\ffmpeg.exe -i bgm.mp3 -f s8 -c:a pcm_s8 -ar 16384 -ac 1 bgm.bin -y
