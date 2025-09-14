@@ -123,7 +123,7 @@ $(BUILD):
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 
 #---------------------------------------------------------------------------------
-debug: export DEBUG_CFLAGS := -DDEBUG -O0
+debug: export DEBUG_CFLAGS := -DDEBUG -O1
 debug: $(BUILD)
 
 #---------------------------------------------------------------------------------

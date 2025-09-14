@@ -93,6 +93,7 @@ class MineField : public Container {
         void generate_level(u16 level);
         VramRegularBg field_bg = VramRegularBg(3);
         std::vector<VramSurface*> item_surfaces;
+        std::vector<VramSurface*> pig_anim_surfaces;
         friend class LevelGenerator;
 };
 

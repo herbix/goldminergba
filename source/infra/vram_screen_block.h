@@ -2,7 +2,7 @@
 #define _INFRA_VRAM_SCREEN_BLOCK_H_
 
 #include <tonc.h>
-#include "bindata.h"
+#include "bin_data.h"
 #include "vram_surface.h"
 
 class VramManager;

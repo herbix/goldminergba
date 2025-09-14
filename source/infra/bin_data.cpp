@@ -1,4 +1,4 @@
-#include "bindata.h"
+#include "bin_data.h"
 
 ImageData::ImageData(const uint8_t *data)
     : data(*(struct image_data*)data) {

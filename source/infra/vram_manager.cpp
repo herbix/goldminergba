@@ -85,7 +85,7 @@ VramSurface& VramManager::allocate_surface(const u8 char_block_id, const u8 widt
     u32 size = tile_size * width * height;
 
     std::list<node>::iterator it = unused_vram.begin();
-    u32 aligned_base_ptr;
+    u32 aligned_base_ptr = 0;
     while (it != unused_vram.end()) {
         struct node &current = *it;
         aligned_base_ptr = align_pointer(MAX(current.base_ptr, from), tile_size);

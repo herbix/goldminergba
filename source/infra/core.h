@@ -1,7 +1,7 @@
 #ifndef _INFRA_CORE_H_
 #define _INFRA_CORE_H_
 
-#include "bindata.h"
+#include "bin_data.h"
 #include "object.h"
 #include "util_object.h"
 #include "vram_manager.h"

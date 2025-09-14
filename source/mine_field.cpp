@@ -5,6 +5,7 @@
 #include "bg3_png_bin.h"
 #include "bg4_png_bin.h"
 #include "item_anim_bin.h"
+#include "pig_png_bin.h"
 
 struct bg_tileset_data {
     TileSetData tile_set;
@@ -52,6 +53,15 @@ void MineField::enter() {
         item_surfaces.push_back(&item_surface);
     }
 
+    AnimDataV2 pig_anim_data(pig_png_bin);
+    for (u16 i = 0; i < pig_anim_data.data.img_num; i++) {
+        auto img_frame = pig_anim_data.img_frames[i];
+        VramSurface &pig_surface = vram_manager.allocate_surface(CHAR_BLOCK_OBJ, img_frame.tile_width, img_frame.tile_height);
+        pig_surface.clear();
+        pig_surface.draw_tile_set(pig_anim_data.tile_set_data, img_frame.tile_index);
+        pig_anim_surfaces.push_back(&pig_surface);
+    }
+
     Container::enter();
     generate_level(game_state.level);
 }
@@ -62,7 +72,14 @@ void MineField::exit() {
         delete obj;
     }
     objects.clear();
+    for (VramSurface *surface : item_surfaces) {
+        delete surface;
+    }
     item_surfaces.clear();
+    for (VramSurface *surface : pig_anim_surfaces) {
+        delete surface;
+    }
+    pig_anim_surfaces.clear();
     Container::exit();
 }
 

@@ -70,9 +70,9 @@ void Item::on_exploded() {
     parent->remove_delete_defered(this);
 }
 
-Pig::Pig(const Scene &scene, item_info &info, bool has_diamond)
+Pig::Pig(const Scene &scene, item_info &info, bool has_diamond,  std::vector<VramSurface*> &anim_surfaces)
     : Item(scene, info), has_diamond(has_diamond) {
-    sprite = new AnimSpriteV2(scene, AnimDataV2(pig_png_bin), {0, 0, PALETTE_ITEM3});
+    sprite = new AnimSpriteV2SurfaceShared(scene, AnimDataV2(pig_png_bin), {0, 0, PALETTE_ITEM3}, anim_surfaces);
     sprite->set_visible(true);
     sprite->set_priority(3);
     if (has_diamond) {

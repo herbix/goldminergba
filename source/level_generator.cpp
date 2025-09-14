@@ -446,7 +446,7 @@ static void generate_level_9(std::vector<generator_item_info> &gen_items) {
     if (rand() % 3 == 0) {
         put_item_in_rect(gen_items, ITEM_TNT, 100, 80, 140, 100);
         
-        put_item_in_rect(gen_items, ITEM_BAG, 100, 100, 144, 144);
+        put_item_in_rect(gen_items, ITEM_BAG, 100, 120, 144, 144);
 
         put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
         put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
@@ -580,5 +580,5 @@ Item* MineField::create_item(u8 item_type) {
 
 Pig* MineField::create_pig(bool has_diamond) {
     Item::item_info &info = item_infos[has_diamond ? ITEM_PIG_DIAMOND : ITEM_PIG];
-    return new Pig(scene, info, has_diamond);
+    return new Pig(scene, info, has_diamond, pig_anim_surfaces);
 }

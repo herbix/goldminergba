@@ -1,5 +1,5 @@
-#ifndef _INFRA_IMAGE_H_
-#define _INFRA_IMAGE_H_
+#ifndef _INFRA_BIN_DATA_H_
+#define _INFRA_BIN_DATA_H_
 
 #include <tonc.h>
 
