@@ -1,6 +1,7 @@
 img=miner.png
 anim=miner.json
-palette=minerpalette.png
+palette=source/minerpalette.png
 paletteIndex=1
 paletteIndex.Wheel=0
+paletteIndex.Dynamite=2
 type=animv2

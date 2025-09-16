@@ -1,6 +1,6 @@
 img=item.png
 anim=item.json
-palette=itempalette.png
+palette=source/itempalette.png
 paletteIndex=0
 paletteIndex.Bag=1
 paletteIndex.Skull=1

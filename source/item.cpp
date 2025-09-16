@@ -71,7 +71,7 @@ void Item::start_drag(FIXED &weight) {
     }
 }
 
-void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y) {
+void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength) {
     FontData font(font_png_bin);
     char buffer[32];
     sprintf(buffer, "+$%u", info.price);
@@ -80,6 +80,7 @@ void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 
     collect_effect_sprite.set_position(collision_zone.get_center_x() - text_width / 2, collision_zone.get_center_y() - 5);
     target_x = 30;
     target_y = 4;
+    is_strength = false;
     direct_sound_player.play(SoundData(sound_collect_bin, sound_collect_bin_size));
 }
 
@@ -260,7 +261,7 @@ void Bag::start_drag(FIXED &weight) {
     }
 }
 
-void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y) {
+void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength) {
     switch (rand() % 6) {
         default:
         case 0:
@@ -281,6 +282,7 @@ void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &
             break;
     }
 
+    is_strength = (type == STRENGTH);
     if (type == GOLD) {
         FontData font(font_png_bin);
         char buffer[32];

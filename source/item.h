@@ -52,7 +52,7 @@ class Item : public Object {
         void update() override;
         void draw() override;
         virtual void start_drag(FIXED &weight);
-        virtual void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y);
+        virtual void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength);
         virtual void complete_collect();
         virtual void on_exploded();
         const CollisionZone& get_collision_zone() const { return collision_zone; }
@@ -129,7 +129,7 @@ class Bag : public Item {
     public:
         Bag(const Scene &scene, item_info &info, VramSurface &image);
         void start_drag(FIXED &weight) override;
-        void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y) override;
+        void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength) override;
         void complete_collect() override;
     private:
         u16 price;

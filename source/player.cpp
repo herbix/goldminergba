@@ -10,6 +10,7 @@
 #include "sound_collect_bin.h"
 #include "sound_ding_bin.h"
 #include "sound_explode_bin.h"
+#include <cstdlib>
 
 Player::Player(const Scene &scene, MineField &mine_field)
     : Container(scene), mine_field(mine_field), timer_set(scene), state(SWING) {
@@ -20,7 +21,7 @@ void Player::enter() {
     Container::enter();
 
     AnimDataV2 miner(miner_png_bin);
-    add(player_sprite = new AnimSpriteV2(scene, miner, {0, 1}));
+    add(player_sprite = new AnimSpriteV2(scene, miner, {PALETTE_WHEEL, PALETTE_MINER, PALETTE_ITEM2}));
     player_sprite->set_position(114, 6);
     player_sprite->set_priority(3);
     player_sprite->set_visible(true);
@@ -41,6 +42,7 @@ void Player::enter() {
     
     player_sprite_timer = 0;
     state = SWING;
+    rope_swing_timer = rand() % ROPE_SWING_TIMER_MAX;
     rope_length = int2fx(ROPE_LENGTH_MIN);
     draging_item = nullptr;
 }
@@ -190,6 +192,7 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
                     do_collect_effect();
                 } else {
                     state = SWING;
+                    rope_swing_timer = rand() % ROPE_SWING_TIMER_MAX;
                 }
             }
 
@@ -212,11 +215,12 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
 void Player::do_collect_effect() {
     SpriteRegular *sprite = new SpriteRegular(scene, 32, 16, PALETTE_TEXT);
     u8 target_x, target_y;
+    bool is_strength;
     add(sprite);
 
     sprite->set_priority(2);
     sprite->get_surface().clear();
-    draging_item->start_collect(*sprite, target_x, target_y);
+    draging_item->start_collect(*sprite, target_x, target_y, is_strength);
     sprite->set_visible(true);
     u8 start_x = sprite->get_x();
     u8 start_y = sprite->get_y();
@@ -224,10 +228,17 @@ void Player::do_collect_effect() {
     u8 mid_y = (start_y + target_y) / 2;
     
     timer_set
-        .add_timer(15, [sprite, start_x, start_y, mid_x, mid_y](u16 d, u16 md) {
+        .add_timer(15, [this, is_strength, sprite, start_x, start_y, mid_x, mid_y](u16 d, u16 md) {
             sprite->set_position((start_x * d + mid_x * (md - d)) / md, (start_y * d + mid_y * (md - d)) / md);
+            if (is_strength) {
+                player_sprite_timer = 90 + (md - d - 1) % 20;
+            }
         })
-        .then(30)
+        .then(30, [this, is_strength](u16 d, u16 md) {
+            if (is_strength && d >= 5) {
+                player_sprite_timer = 90 + (md - d - 1 + 15) % 20;
+            }
+        })
         .then(15, [sprite, mid_x, mid_y, target_x, target_y](u16 d, u16 md) {
             sprite->set_position((mid_x * d + target_x * (md - d)) / md, (mid_y * d + target_y * (md - d)) / md);
         }, [this, sprite]() {
@@ -235,7 +246,9 @@ void Player::do_collect_effect() {
             mine_field.remove_delete(draging_item);
             draging_item = nullptr;
             state = SWING;
+            rope_swing_timer = rand() % ROPE_SWING_TIMER_MAX;
             direct_sound_player.play(SoundData(sound_ding_bin, sound_ding_bin_size));
+            player_sprite_timer = 0;
         }, [this, sprite]() {
             remove_delete_defered(sprite);
         });
@@ -249,9 +262,9 @@ void Player::throw_dynamite() {
     AnimData item_image(item_anim_bin);
     auto &img = item_image.get_img_frame(ITEM_IMG_DYNAMITE, 0);
     dynamite_sprite->set_image(item_image.img_data, img.x, img.y, img.width, img.height);
-    dynamite_sprite->set_position(113, 5);
+    dynamite_sprite->set_position(120, 28);
     dynamite_sprite->set_priority(2);
-    dynamite_sprite->set_visible(true);
+    dynamite_sprite->set_visible(false);
 
     AnimDataV2 explosion_data(explosion_small_png_bin);
     AnimSpriteV2 *explosion_sprite = new AnimSpriteV2(scene, explosion_data, {PALETTE_ITEM1});
@@ -264,8 +277,17 @@ void Player::throw_dynamite() {
     u8 target_x = draging_item->get_collision_zone().get_center_x() - img.width / 2;
     u8 target_y = draging_item->get_collision_zone().get_center_y() - img.height / 2;
     timer_set
-        .add_timer(15, [dynamite_sprite, target_x, target_y](u16 d, u16 md) {
-            dynamite_sprite->set_position((113 * d + target_x * (md - d)) / md, (5 * d + target_y * (md - d)) / md);
+        .add_timer(6, [this](u16 d, u16 md) {
+            player_sprite_timer = 50 + (md - d - 1) * 5;
+        })
+        .then(15, [this, dynamite_sprite, target_x, target_y](u16 d, u16 md) {
+            if (md - d > 3) {
+                player_sprite_timer = 21;
+            } else {
+                player_sprite_timer = 80;
+            }
+            dynamite_sprite->set_visible(true);
+            dynamite_sprite->set_position((120 * d + target_x * (md - d)) / md, (28 * d + target_y * (md - d)) / md);
         }, [this, dynamite_sprite, explosion_sprite]() {
             dynamite_sprite->set_visible(false);
             explosion_sprite->set_visible(true);

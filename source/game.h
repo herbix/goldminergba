@@ -46,6 +46,14 @@
 
 #define ITEM_WEIGHT(w) float2fx((w) * 0.5)
 
+// shop
+// dynamite condition: <5 ? always : none, price: [1, 300] + level * 2
+// strength tonic condition: 2/5, price: [100, 400)
+// lucky clover condition: 2/5, price: [1, level * 50] + level * 2
+// rock collector's book condition: 3/5, price: [1, 150]
+// bone collector's book condition: 3/5, price: [1, 150]
+// diamond polish condition: 1/2, price: [1, level * 100] + 200
+
 struct game_state {
     u32 money;
     u32 money_target;
