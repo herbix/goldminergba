@@ -58,7 +58,7 @@ void MineField::enter() {
         auto img_frame = pig_anim_data.img_frames[i];
         VramSurface &pig_surface = vram_manager.allocate_surface(CHAR_BLOCK_OBJ, img_frame.tile_width, img_frame.tile_height);
         pig_surface.clear();
-        pig_surface.draw_tile_set(pig_anim_data.tile_set_data, img_frame.tile_index);
+        pig_surface.draw_tile_set(pig_anim_data.tile_set_data, img_frame.tile_index, 0, 0, img_frame.tile_width, img_frame.tile_height);
         pig_anim_surfaces.push_back(&pig_surface);
     }
 

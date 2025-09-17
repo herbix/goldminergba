@@ -9,6 +9,7 @@
 #define PALETTE_BG_4      3
 #define PALETTE_TOP_PANEL 4
 #define PALETTE_SHOP      5
+#define PALETTE_SHOP_DESC 6
 
 #define PALETTE_WHEEL 0
 #define PALETTE_MINER 1
@@ -62,5 +63,14 @@ struct game_state {
 };
 
 extern struct game_state game_state;
+
+INLINE s16 lerp_d4(s16 s, s16 t) {
+    s16 d = t - s;
+    s16 step = d / 4;
+    if (step == 0 && d != 0) {
+        step = d > 0 ? 1 : -1;
+    }
+    return s + step;
+}
 
 #endif
