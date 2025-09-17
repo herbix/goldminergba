@@ -1,0 +1,8 @@
+img=shopitem.png
+anim=shopitem.json
+palette=source/itempalette.png
+paletteIndex=1
+paletteIndex.Lucky\ Clover=2
+paletteIndex.Rock\ Collector=2
+paletteIndex.Bone\ Collector=0
+type=animv2

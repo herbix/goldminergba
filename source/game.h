@@ -1,6 +1,7 @@
 #ifndef _GAME_H_
 #define _GAME_H_
 
+#include "common.h"
 #include "infra/object.h"
 #include "infra/util_object.h"
 #include "infra/vram_bg.h"
@@ -10,61 +11,6 @@
 #include <vector>
 #include <tonc_types.h>
 
-#define PALETTE_BG_1      0
-#define PALETTE_BG_2      1
-#define PALETTE_BG_3      2
-#define PALETTE_BG_4      3
-#define PALETTE_TOP_PANEL 4
-
-#define PALETTE_WHEEL 0
-#define PALETTE_MINER 1
-#define PALETTE_ITEM1 2
-#define PALETTE_ITEM2 3
-#define PALETTE_ITEM3 4
-#define PALETTE_TEXT  4
-
-#define ITEM_ROCK_2      0
-#define ITEM_ROCK_1      1
-#define ITEM_GOLD_25     2
-#define ITEM_GOLD_20     3
-#define ITEM_GOLD_14     4
-#define ITEM_GOLD_8      5
-#define ITEM_BAG         6
-#define ITEM_SKULL       7
-#define ITEM_BONE        8
-#define ITEM_TNT         9
-#define ITEM_DIAMOND     10
-#define ITEM_PIG         11
-#define ITEM_PIG_DIAMOND 12
-
-#define ITEM_IMG_DYNAMITE      11
-#define ITEM_IMG_TNT_REMAINING 12
-#define ITEM_IMG_STRENGTH      13
-
-#define FONT_COLOR_GREEN  10
-#define FONT_COLOR_RED    9
-
-#define ITEM_WEIGHT(w) float2fx((w) * 0.5)
-
-// shop
-// dynamite condition: <5 ? always : none, price: [1, 300] + level * 2
-// strength tonic condition: 2/5, price: [100, 400)
-// lucky clover condition: 2/5, price: [1, level * 50] + level * 2
-// rock collector's book condition: 3/5, price: [1, 150]
-// bone collector's book condition: 3/5, price: [1, 150]
-// diamond polish condition: 1/2, price: [1, level * 100] + 200
-
-struct game_state {
-    u32 money;
-    u32 money_target;
-    u16 level;
-    u16 time; // in frames, 60 frames = 1 second
-    u16 num_dynamite;
-    bool strength;
-};
-
-extern struct game_state game_state;
-
 class TopPanel : public Container {
     public:
         TopPanel(const Scene &scene);
@@ -73,7 +19,7 @@ class TopPanel : public Container {
         void draw() override;
         void update() override;
     private:
-        VramRegularBg panel = VramRegularBg(2);
+        VramRegularBg panel;
         SpriteRegular *money_sprite = nullptr;
         SpriteRegular *level_time_sprite = nullptr;
         SpriteRegular *bomb_sprite = nullptr;
@@ -99,7 +45,7 @@ class MineField : public Container {
         Pig* create_pig(bool has_diamond);
     private:
         void generate_level(u16 level);
-        VramRegularBg field_bg = VramRegularBg(3);
+        VramRegularBg field_bg;
         std::vector<VramSurface*> item_surfaces;
         std::vector<VramSurface*> pig_anim_surfaces;
         friend class LevelGenerator;

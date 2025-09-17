@@ -1,0 +1,4 @@
+input=cursor.png
+palette=source/itempalette.png
+paletteIndex=0
+type=tileset

@@ -6,7 +6,7 @@
 #include "item_anim_bin.h"
 
 TopPanel::TopPanel(const Scene &scene)
-    : Container(scene), font(font_png_bin) {
+    : Container(scene), panel(2), font(font_png_bin) {
 }
 
 void TopPanel::enter() {

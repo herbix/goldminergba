@@ -1,0 +1,4 @@
+input=shoptiles.png
+palette=shoppalette.png
+paletteIndex=0
+type=tileset

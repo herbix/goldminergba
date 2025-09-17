@@ -1,5 +1,5 @@
 img=explosion.png
 anim=explosion.json
-palette=itempalette.png
+palette=source/itempalette.png
 paletteIndex=0
 type=animv2

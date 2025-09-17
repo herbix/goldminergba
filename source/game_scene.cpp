@@ -20,6 +20,11 @@ struct game_state game_state = {
     .time = 60 * 60,
     .num_dynamite = 0,
     .strength = false,
+    .strength_tonic = false,
+    .lucky_clover = false,
+    .rock_collector_book = false,
+    .bone_collector_book = false,
+    .diamond_polish = false,
 };
 
 GameScene::GameScene() : Scene(), top_panel(*this), mine_field(*this), player(*this, mine_field), fade_controller(*this) {
@@ -30,6 +35,8 @@ GameScene::GameScene() : Scene(), top_panel(*this), mine_field(*this), player(*t
 }
 
 void GameScene::enter() {
+	std::srand(REG_VCOUNT + random_counter);
+
     // Set first tile to transparent
     vram_manager.allocate_surface(0, 1, 1).clear();
 
@@ -41,8 +48,6 @@ void GameScene::enter() {
 
     VramControl::set_obj_mapping_mode(DCNT_OBJ_1D);
     VramControl::set_obj_visible(true);
-
-	std::srand(REG_VCOUNT + random_counter);
 }
 
 void GameScene::draw() {

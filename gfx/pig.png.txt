@@ -1,5 +1,5 @@
 img=pig.png
 anim=pig.json
-palette=itempalette.png
-paletteIndex=2
+palette=source/pigpalette.png
+paletteIndex=0
 type=animv2

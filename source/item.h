@@ -32,7 +32,10 @@ class Item : public Object {
             CIRCLE = 1,
         };
         enum CollectSound {
-            NORMAL, GOOD, BAD, NONE
+            NONE = 0, NORMAL, GOOD, BAD
+        };
+        enum Category {
+            OTHER = 0, ROCK, BONE, DIAMOND
         };
         struct item_info {
             FIXED weight;
@@ -43,7 +46,8 @@ class Item : public Object {
             s8 sprite_y_offset;
             u8 palette;
             u8 shape;
-            CollectSound collect_sound;
+            u8 category;
+            u8 collect_sound;
         };
         Item(const Scene &scene, item_info &info, VramSurface &image);
         Item(const Scene &scene, item_info &info);
@@ -61,6 +65,7 @@ class Item : public Object {
         virtual void set_sprite_position(s16 x, s16 y);
         CollisionZone collision_zone;
         SpriteRegular *sprite;
+        u16 price;
 };
 
 class Pig : public Item {
@@ -132,7 +137,6 @@ class Bag : public Item {
         void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength) override;
         void complete_collect() override;
     private:
-        u16 price;
         enum {
             GOLD, DYNAMITE, STRENGTH
         } type = GOLD;

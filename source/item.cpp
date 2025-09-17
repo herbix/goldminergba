@@ -74,7 +74,15 @@ void Item::start_drag(FIXED &weight) {
 void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength) {
     FontData font(font_png_bin);
     char buffer[32];
-    sprintf(buffer, "+$%u", info.price);
+    price = info.price;
+    if (info.category == ROCK && game_state.rock_collector_book) {
+        price *= 3;
+    } else if (info.category == BONE && game_state.bone_collector_book) {
+        price *= 20;
+    } else if (info.category == DIAMOND && game_state.diamond_polish) {
+        price += 300;
+    }
+    sprintf(buffer, "+$%u", price);
     u16 text_width = collect_effect_sprite.get_surface().draw_text(font, buffer, 0, 0, FONT_COLOR_GREEN);
     collect_effect_sprite.set_palette(PALETTE_TEXT);
     collect_effect_sprite.set_position(collision_zone.get_center_x() - text_width / 2, collision_zone.get_center_y() - 5);
@@ -85,7 +93,7 @@ void Item::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 
 }
 
 void Item::complete_collect() {
-    game_state.money += info.price;
+    game_state.money += price;
 }
 
 void Item::on_exploded() {
@@ -94,7 +102,7 @@ void Item::on_exploded() {
 
 Pig::Pig(const Scene &scene, item_info &info, bool has_diamond,  std::vector<VramSurface*> &anim_surfaces)
     : Item(scene, info), has_diamond(has_diamond) {
-    sprite = new AnimSpriteV2SurfaceShared(scene, AnimDataV2(pig_png_bin), {0, 0, PALETTE_ITEM3}, anim_surfaces);
+    sprite = new AnimSpriteV2SurfaceShared(scene, AnimDataV2(pig_png_bin), {PALETTE_ITEM3}, anim_surfaces);
     sprite->set_visible(true);
     sprite->set_priority(3);
     if (has_diamond) {
