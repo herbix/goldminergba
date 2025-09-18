@@ -5,7 +5,7 @@
 #include "font_png_bin.h"
 #include "item_anim_bin.h"
 
-TopPanel::TopPanel(const Scene &scene)
+TopPanel::TopPanel(Scene &scene)
     : Container(scene), panel(2), font(font_png_bin) {
 }
 

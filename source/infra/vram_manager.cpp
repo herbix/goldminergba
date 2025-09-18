@@ -5,6 +5,9 @@
 #include "vram_manager.h"
 #include "debug.h"
 
+VramManager vram_manager;
+VramControl vram_control;
+
 static void init_vram_manager_node(std::list<VramManager::node> &list) {
     list.push_back({ .base_ptr = MEM_VRAM, .size = VRAM_BG_SIZE + VRAM_OBJ_SIZE });
 }
@@ -39,13 +42,6 @@ static void split_vram_manager_node(std::list<VramManager::node> &unused_vram, s
     it->size = start_ptr - it->base_ptr;
 
     nocash_printf("split_vram_manager_node: it->base_ptr %x, it->size %x, unused_vram.size %u\n", it->base_ptr, it->size, unused_vram.size());
-}
-
-VramManager &vram_manager = VramManager::get_instance();
-
-VramManager& VramManager::get_instance() {
-    static VramManager instance;
-    return instance;
 }
 
 VramManager::VramManager() {

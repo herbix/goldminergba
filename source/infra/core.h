@@ -9,5 +9,6 @@
 #include "vram_sprite.h"
 #include "collision.h"
 #include "audio.h"
+#include "blend.h"
 
 #endif

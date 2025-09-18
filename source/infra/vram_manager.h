@@ -17,14 +17,13 @@ class VramManager final {
             u32 base_ptr;
             u32 size;
         };
-        static VramManager& get_instance();
+        VramManager();
+        ~VramManager();
         void reset();
         VramSurface& allocate_surface(const u8 char_block_id, const u8 tile_width, const u8 tile_height, const bool bpp8 = false);
         VramScreenBlockRegular& allocate_screen_block_regular(const u16 size_def /* BG_REG_?x? */);
         VramScreenBlockAffine& allocate_screen_block_affine(const u16 size_def /* BG_AFF_?x? */);
     private:
-        VramManager();
-        ~VramManager();
         VramScreenBlock& allocate_screen_block(const u16 size_def /* BG_REG_?x? or BG_AFF_?x? */, const bool affine = false);
         void deallocate_surface(VramSurface *surface, void *ptr, u32 size);
         void deallocate_screen_block(VramScreenBlock *screen_block, void *ptr, u32 size);
@@ -41,8 +40,6 @@ class VramManager final {
         friend class VramScreenBlock;
 };
 
-extern VramManager& vram_manager;
-
 INLINE void clamp_rect(s16 &x, s16 &y, u16 &w, u16 &h, u16 max_width, u16 max_height) {
     if (x < 0) { w += x; x = 0; }
     if (y < 0) { h += y; y = 0; }
@@ -52,15 +49,18 @@ INLINE void clamp_rect(s16 &x, s16 &y, u16 &w, u16 &h, u16 max_width, u16 max_he
 
 class VramControl {
     public:
-        inline static void set_mode(u16 mode) {
+        inline void set_mode(u16 mode) {
             REG_DISPCNT = (REG_DISPCNT & ~DCNT_MODE_MASK) | mode;
         }
-        inline static void set_obj_mapping_mode(u16 mode) {
+        inline void set_obj_mapping_mode(u16 mode) {
             REG_DISPCNT = (REG_DISPCNT & ~DCNT_OBJ_1D) | mode;
         }
-        inline static void set_obj_visible(bool visible) {
+        inline void set_obj_visible(bool visible) {
             REG_DISPCNT = visible ? (REG_DISPCNT | DCNT_OBJ) : (REG_DISPCNT & ~DCNT_OBJ);
         }
 };
+
+extern VramManager vram_manager;
+extern VramControl vram_control;
 
 #endif

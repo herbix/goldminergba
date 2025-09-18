@@ -19,6 +19,23 @@ void VramScreenBlock::clear() {
     dma3_fill(base_ptr, 0, size);
 }
 
+void VramScreenBlock::clear(s16 x, s16 y, u16 w, u16 h) {
+    clamp_rect(x, y, w, h, width, height);
+    for (u16 row = 0; row < h; row++) {
+        u16 index = (y + row) * width + x;
+        u16 count = w;
+        if (index % 2 != 0) {
+            // odd index, clear first entry
+            ((SCR_ENTRY*)base_ptr)[index] = 0;
+            index++;
+            count--;
+        }
+        SCR_ENTRY *row_ptr = &((SCR_ENTRY*)base_ptr)[index];
+        row_ptr[count - 1] = 0; // dma3 fill is per 32-bit. If count is odd, the last entry won't be cleared.
+        dma3_fill(row_ptr, 0, count * sizeof(SCR_ENTRY));
+    }
+}
+
 //==================================================
 // VramScreenBlockRegular
 //==================================================

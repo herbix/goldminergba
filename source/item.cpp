@@ -12,14 +12,14 @@
 #include "sound_hit_normal_bin.h"
 #include "sound_explode_bin.h"
 
-Item::Item(const Scene &scene, item_info &info, VramSurface &image)
+Item::Item(Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info) {
     sprite = new SpriteRegular(scene, image, info.palette);
     sprite->set_visible(true);
     sprite->set_priority(3);
 }
 
-Item::Item(const Scene &scene, item_info &info)
+Item::Item(Scene &scene, item_info &info)
     : Object(scene), info(info), sprite(nullptr) {
     if (info.shape == RECTANGLE) {
         collision_zone.set_size_rectangle(info.width, info.height);
@@ -100,7 +100,7 @@ void Item::on_exploded() {
     parent->remove_delete_defered(this);
 }
 
-Pig::Pig(const Scene &scene, item_info &info, bool has_diamond,  std::vector<VramSurface*> &anim_surfaces)
+Pig::Pig(Scene &scene, item_info &info, bool has_diamond,  std::vector<VramSurface*> &anim_surfaces)
     : Item(scene, info), has_diamond(has_diamond) {
     sprite = new AnimSpriteV2SurfaceShared(scene, AnimDataV2(pig_png_bin), {PALETTE_ITEM3}, anim_surfaces);
     sprite->set_visible(true);
@@ -169,7 +169,7 @@ void Pig::set_sprite_position(s16 x, s16 y) {
     }
 }
 
-TNT::TNT(const Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image)
+TNT::TNT(Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image)
     : Item(scene, info), explosion_anim_data(explosion_png_bin), explosion_sprite(nullptr),
     exploded_image(explode_image), explode_timer(0), exploded(false), keep_remaining(true) {
     sprite = new SpriteRegular(scene, image, info.palette);
@@ -254,7 +254,7 @@ void TNT::trigger_explosion(bool keep_remaining) {
     }
 }
 
-Bag::Bag(const Scene &scene, item_info &info, VramSurface &image)
+Bag::Bag(Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info, image) {
 }
 
@@ -270,24 +270,48 @@ void Bag::start_drag(FIXED &weight) {
 }
 
 void Bag::start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength) {
-    switch (rand() % 6) {
-        default:
-        case 0:
+    if (game_state.lucky_clover) {
+        switch (rand() % 3)
+        {
+        default: case 0:
+            price = 700;
+            type = GOLD;
+            break;
         case 1:
+            if (game_state.num_dynamite <= 3) {
+                type = DYNAMITE;
+            } else {
+                price = 300 + rand() % 300;
+                type = GOLD;
+            }
+            break;
         case 2:
-            price = 1 + rand() % 600;
-            type = GOLD;
-            break;
-        case 3:
-            price = 800;
-            type = GOLD;
-            break;
-        case 4:
-            type = DYNAMITE;
-            break;
-        case 5:
             type = STRENGTH;
             break;
+        }
+
+    } else {
+        switch (rand() % 6) {
+            default: case 0: case 1: case 2:
+                price = 1 + rand() % 600;
+                type = GOLD;
+                break;
+            case 3:
+                price = 800;
+                type = GOLD;
+                break;
+            case 4:
+                if (game_state.num_dynamite <= 3) {
+                    type = DYNAMITE;
+                } else {
+                    price = 100 + rand() % 100;
+                    type = GOLD;
+                }
+                break;
+            case 5:
+                type = STRENGTH;
+                break;
+        }
     }
 
     is_strength = (type == STRENGTH);

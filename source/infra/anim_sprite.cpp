@@ -1,7 +1,7 @@
 #include "anim_sprite.h"
 #include "sprite.h"
 
-AnimSpriteBase::AnimSpriteBase(const Scene &scene)
+AnimSpriteBase::AnimSpriteBase(Scene &scene)
     : Container(scene), x(0), y(0), frame(0), frame_image(0), flip_x(false), flip_y(false) {
 }
 
@@ -51,7 +51,7 @@ void AnimSpriteBase::draw() {
     Container::draw();
 }
 
-AnimSprite::AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic)
+AnimSprite::AnimSprite(Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic)
     : AnimSpriteBase(scene), anim_data(anim_data) {
 
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
@@ -108,7 +108,7 @@ void AnimSprite::set_sprites_position() {
     }
 }
 
-AnimSpriteV2::AnimSpriteV2(const Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, const bool dynamic)
+AnimSpriteV2::AnimSpriteV2(Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, const bool dynamic)
     : AnimSpriteBase(scene), anim_data(anim_data) {
 
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
@@ -123,7 +123,7 @@ AnimSpriteV2::AnimSpriteV2(const Scene &scene, const AnimDataV2 &anim_data, std:
     set_frame_image(0, true);
 }
 
-AnimSpriteV2::AnimSpriteV2(const Scene &scene, const AnimDataV2 &anim_data)
+AnimSpriteV2::AnimSpriteV2(Scene &scene, const AnimDataV2 &anim_data)
     : AnimSpriteBase(scene), anim_data(anim_data) {
 }
 
@@ -170,7 +170,7 @@ void AnimSpriteV2::set_sprites_position() {
     }
 }
 
-AnimSpriteV2SurfaceShared::AnimSpriteV2SurfaceShared(const Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, std::vector<VramSurface*> anim_surfaces, const bool dynamic)
+AnimSpriteV2SurfaceShared::AnimSpriteV2SurfaceShared(Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, std::vector<VramSurface*> anim_surfaces, const bool dynamic)
     : AnimSpriteV2(scene, anim_data), anim_surfaces(std::move(anim_surfaces)) {
 
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {

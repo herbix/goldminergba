@@ -18,8 +18,8 @@ struct sprite_size_info get_sprite_size_info(u16 width, u16 height);
 
 class SpriteBase : public Object {
     public:
-        SpriteBase(const Scene &scene, u16 width, u16 height, u8 palette);
-        SpriteBase(const Scene &scene, VramSurface &surface, u8 palette);
+        SpriteBase(Scene &scene, u16 width, u16 height, u8 palette);
+        SpriteBase(Scene &scene, VramSurface &surface, u8 palette);
         ~SpriteBase() override;
         void set_position(s16 x, s16 y);
         void set_priority(u8 priority);
@@ -46,8 +46,8 @@ class SpriteBase : public Object {
 
 class SpriteRegularBase : public SpriteBase {
     public:
-        SpriteRegularBase(const Scene &scene, u16 width, u16 height, u8 palette);
-        SpriteRegularBase(const Scene &scene, VramSurface &surface, u8 palette);
+        SpriteRegularBase(Scene &scene, u16 width, u16 height, u8 palette);
+        SpriteRegularBase(Scene &scene, VramSurface &surface, u8 palette);
         void set_flip(bool flip_x, bool flip_y);
     protected:
         bool flip_x, flip_y;
@@ -55,8 +55,8 @@ class SpriteRegularBase : public SpriteBase {
 
 class SpriteRegular : public SpriteRegularBase {
     public:
-        SpriteRegular(const Scene &scene, u16 width, u16 height, u8 palette);
-        SpriteRegular(const Scene &scene, VramSurface &surface, u8 palette);
+        SpriteRegular(Scene &scene, u16 width, u16 height, u8 palette);
+        SpriteRegular(Scene &scene, VramSurface &surface, u8 palette);
         ~SpriteRegular() override;
         void set_surface(VramSurface &surface) override;
         void draw() override;
@@ -66,8 +66,8 @@ class SpriteRegular : public SpriteRegularBase {
 
 class SpriteRegularDynamic : public SpriteRegularBase {
     public:
-        SpriteRegularDynamic(const Scene &scene, u16 width, u16 height, u8 palette);
-        SpriteRegularDynamic(const Scene &scene, VramSurface &surface, u8 palette);
+        SpriteRegularDynamic(Scene &scene, u16 width, u16 height, u8 palette);
+        SpriteRegularDynamic(Scene &scene, VramSurface &surface, u8 palette);
         void set_surface(VramSurface &surface) override;
         void draw() override;
     private:
@@ -77,8 +77,8 @@ class SpriteRegularDynamic : public SpriteRegularBase {
 
 class SpriteAffineBase : public SpriteBase {
     public:
-        SpriteAffineBase(const Scene &scene, u16 width, u16 height, u8 palette);
-        SpriteAffineBase(const Scene &scene, VramSurface &surface, u8 palette);
+        SpriteAffineBase(Scene &scene, u16 width, u16 height, u8 palette);
+        SpriteAffineBase(Scene &scene, VramSurface &surface, u8 palette);
         void set_affine_matrix(AffineMatrix &matrix);
         void set_center_position(s16 x, s16 y);
     protected:
@@ -87,8 +87,8 @@ class SpriteAffineBase : public SpriteBase {
 
 class SpriteAffine : public SpriteAffineBase {
     public:
-        SpriteAffine(const Scene &scene, u16 width, u16 height, u8 palette, ObjAffine affine = nullptr);
-        SpriteAffine(const Scene &scene, VramSurface &surface, u8 palette, ObjAffine affine = nullptr);
+        SpriteAffine(Scene &scene, u16 width, u16 height, u8 palette, ObjAffine affine = nullptr);
+        SpriteAffine(Scene &scene, VramSurface &surface, u8 palette, ObjAffine affine = nullptr);
         void set_surface(VramSurface &surface) override;
         ~SpriteAffine() override;
         void draw() override;
@@ -98,8 +98,8 @@ class SpriteAffine : public SpriteAffineBase {
 
 class SpriteAffineDynamic : public SpriteAffineBase {
     public:
-        SpriteAffineDynamic(const Scene &scene, u16 width, u16 height, u8 palette, ObjAffine affine = nullptr);
-        SpriteAffineDynamic(const Scene &scene, VramSurface &surface, u8 palette, ObjAffine affine = nullptr);
+        SpriteAffineDynamic(Scene &scene, u16 width, u16 height, u8 palette, ObjAffine affine = nullptr);
+        SpriteAffineDynamic(Scene &scene, VramSurface &surface, u8 palette, ObjAffine affine = nullptr);
         void set_surface(VramSurface &surface) override;
         void draw() override;
     private:

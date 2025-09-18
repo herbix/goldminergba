@@ -27,5 +27,5 @@ int main(void) {
 
     load_palette();
 
-    Scene::main_loop(shop_scene);
+    Scene::main_loop(game_scene);
 }

@@ -10,6 +10,7 @@ class VramManager;
 class VramScreenBlock {
     public:
         void clear();
+        void clear(s16 x, s16 y, u16 w, u16 h);
         virtual ~VramScreenBlock();
         void* const base_ptr;
         const u16 sbb_id;

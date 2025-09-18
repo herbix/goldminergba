@@ -13,7 +13,7 @@
 
 class TopPanel : public Container {
     public:
-        TopPanel(const Scene &scene);
+        TopPanel(Scene &scene);
         void enter() override;
         void exit() override;
         void draw() override;
@@ -33,7 +33,7 @@ class TopPanel : public Container {
 
 class MineField : public Container {
     public:
-        MineField(const Scene &scene);
+        MineField(Scene &scene);
         void enter() override;
         void exit() override;
         void draw() override;
@@ -60,7 +60,7 @@ class Player : public Container {
             COLLECT = 3,
             THROW_DYNAMITE = 4,
         };
-        Player(const Scene &scene, MineField &mine_field);
+        Player(Scene &scene, TimerSet &timer_set, MineField &mine_field);
         void enter() override;
         void exit() override;
         void draw() override;
@@ -68,7 +68,7 @@ class Player : public Container {
         player_state get_state() const { return state; }
     private:
         MineField &mine_field;
-        TimerSet timer_set;
+        TimerSet &timer_set;
         AnimSpriteV2 *player_sprite = nullptr;
         SpriteAffine *hook_sprite = nullptr;
         ObjAffine rope_affine = nullptr;
@@ -103,11 +103,13 @@ class GameScene : public Scene {
         void exit() override;
         void draw() override;
         void update() override;
+        bool is_exiting_game() const { return exiting_game; }
     private:
         TopPanel top_panel;
         MineField mine_field;
         Player player;
-        FadeController fade_controller;
+        TimerSet timer_set;
+        bool exiting_game = false;
 };
 
 #endif

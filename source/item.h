@@ -49,8 +49,8 @@ class Item : public Object {
             u8 category;
             u8 collect_sound;
         };
-        Item(const Scene &scene, item_info &info, VramSurface &image);
-        Item(const Scene &scene, item_info &info);
+        Item(Scene &scene, item_info &info, VramSurface &image);
+        Item(Scene &scene, item_info &info);
         ~Item() override { delete sprite; };
         void set_center_position(s16 x, s16 y);
         void update() override;
@@ -70,7 +70,7 @@ class Item : public Object {
 
 class Pig : public Item {
     public:
-        Pig(const Scene &scene, item_info &info, bool has_diamond, std::vector<VramSurface*> &anim_surfaces);
+        Pig(Scene &scene, item_info &info, bool has_diamond, std::vector<VramSurface*> &anim_surfaces);
         ~Pig() override { delete sprite; }
         void set_move(bool face_left, u16 move_timer, u16 move_timer_max = 0);
         void update() override;
@@ -93,7 +93,7 @@ class Pig : public Item {
 
 class TNT : public Item {
     public:
-        TNT(const Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image);
+        TNT(Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image);
         ~TNT() override { delete explosion_sprite; }
         void update() override;
         void draw() override;
@@ -132,7 +132,7 @@ Bag weight:
 
 class Bag : public Item {
     public:
-        Bag(const Scene &scene, item_info &info, VramSurface &image);
+        Bag(Scene &scene, item_info &info, VramSurface &image);
         void start_drag(FIXED &weight) override;
         void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength) override;
         void complete_collect() override;

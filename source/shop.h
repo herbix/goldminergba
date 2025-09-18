@@ -17,7 +17,7 @@
 
 class ShopItem : public Object {
     public:
-        ShopItem(const Scene &scene, u8 item_type, VramSurface &surface, u16 x);
+        ShopItem(Scene &scene, u8 item_type, VramSurface &surface, u16 x);
         void draw() override;
         void update() override;
         s16 get_center_x() const { return sprite.get_x() + (s16)sprite.get_width() / 2; }
@@ -33,9 +33,10 @@ class ShopItem : public Object {
 
 class ShopItemSet : public Container {
     public:
-        ShopItemSet(const Scene &scene);
+        ShopItemSet(Scene &scene);
         void enter() override;
         void exit() override;
+        void clear();
         ShopItem* operator[](u16 index) {
             if (index < objects.size()) {
                 return static_cast<ShopItem*>(objects[index]);
@@ -57,19 +58,35 @@ class ShopScene : public Scene {
         void update() override;
     private:
         TimerSet::Timer* show_cursor_item_desc();
+        bool buy_cursor_item();
+        void exit_shop();
         VramRegularBg shop_bg;
         VramRegularBg keeper_and_text;
         ShopItemSet shop_item_set;
-        FadeController fade_controller;
         TimerSet timer_set;
         TimerSet::Timer *display_desc_timer = nullptr;
         VramSurface *shop_bg_surface = nullptr;
+        VramScreenBlockRegular *shop_bg_screen_block = nullptr;
         VramSurface *help_text_surface = nullptr;
         VramSurface *item_desc_surface = nullptr;
+        VramScreenBlockRegular *keeper_screen_block = nullptr;
         SpriteRegular *cursor;
         SpriteRegular *money_sprite;
         u32 money_display;
         u8 cursor_index = 0;
+        bool buy_anything = false;
+        bool exiting_shop = false;
+};
+
+class ShopGoldEffect : public Object {
+    public:
+        ShopGoldEffect(Scene &scene, VramSurface &gold_surface, s16 x, s16 y);
+        void draw() override;
+        void update() override;
+    private:
+        SpriteRegular sprite;
+        s16 x, y;
+        s16 vx, vy;
 };
 
 #endif

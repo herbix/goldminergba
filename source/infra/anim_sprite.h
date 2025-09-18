@@ -8,7 +8,7 @@
 
 class AnimSpriteBase : public Container {
     public:
-        AnimSpriteBase(const Scene &scene);
+        AnimSpriteBase(Scene &scene);
         ~AnimSpriteBase() override;
         void set_frame(u16 frame);
         void set_position(s16 x, s16 y);
@@ -32,7 +32,7 @@ class AnimSpriteBase : public Container {
 
 class AnimSprite : public AnimSpriteBase {
     public:
-        AnimSprite(const Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic = false);
+        AnimSprite(Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic = false);
         void set_layer_visible(u16 layer, bool visible) override;
     private:
         void set_frame_image(u16 frame, bool force_redraw = false) override;
@@ -44,10 +44,10 @@ class AnimSpriteV2SurfaceShared;
 
 class AnimSpriteV2 : public AnimSpriteBase {
     public:
-        AnimSpriteV2(const Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, const bool dynamic = false);
+        AnimSpriteV2(Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, const bool dynamic = false);
         void set_layer_visible(u16 layer, bool visible) override;
     private:
-        AnimSpriteV2(const Scene &scene, const AnimDataV2 &anim_data);
+        AnimSpriteV2(Scene &scene, const AnimDataV2 &anim_data);
         void set_frame_image(u16 frame, bool force_redraw = false) override;
         void set_sprites_position() override;
     protected:
@@ -58,7 +58,7 @@ class AnimSpriteV2 : public AnimSpriteBase {
 
 class AnimSpriteV2SurfaceShared : public AnimSpriteV2 {
     public:
-        AnimSpriteV2SurfaceShared(const Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, std::vector<VramSurface*> anim_surfaces, const bool dynamic = false);
+        AnimSpriteV2SurfaceShared(Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, std::vector<VramSurface*> anim_surfaces, const bool dynamic = false);
     private:
         void set_frame_image(u16 frame, bool force_redraw = false) override;
         const std::vector<VramSurface*> anim_surfaces;

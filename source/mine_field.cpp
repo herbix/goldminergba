@@ -26,7 +26,7 @@ static struct bg_tileset_data get_bg_image_data(u16 level) {
     }
 }
 
-MineField::MineField(const Scene &scene)
+MineField::MineField(Scene &scene)
     : Container(scene), field_bg(3) {
 }
 

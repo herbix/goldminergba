@@ -12,9 +12,8 @@
 #include "sound_explode_bin.h"
 #include <cstdlib>
 
-Player::Player(const Scene &scene, MineField &mine_field)
-    : Container(scene), mine_field(mine_field), timer_set(scene), state(SWING) {
-    add(&timer_set);
+Player::Player(Scene &scene, TimerSet &timer_set, MineField &mine_field)
+    : Container(scene), mine_field(mine_field), timer_set(timer_set), state(SWING) {
 }
 
 void Player::enter() {
@@ -71,6 +70,12 @@ void Player::draw() {
 #define ROPE_POS(length) ROPE_POS_X(length), ROPE_POS_Y(length)
 
 void Player::update() {
+    GameScene &game_scene = static_cast<GameScene&>(scene);
+    if (game_scene.is_exiting_game()) {
+        Container::update();
+        return;
+    }
+
     u32 sin_base = rope_swing_timer * 0x10000 / ROPE_SWING_TIMER_MAX;
     s8 max_swing_degree = 80;
     FIXED swing_angle = fxmul(lu_sin(sin_base) >> 4, int2fx(max_swing_degree));
@@ -153,6 +158,9 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
                     dragging_speed = fxdiv(int2fx(1), ITEM_WEIGHT(0.66));
                 } else {
                     dragging_speed = fxdiv(int2fx(1), weight);
+                    if (game_state.strength_tonic) {
+                        dragging_speed = fxadd(dragging_speed, fxdiv(int2fx(1), ITEM_WEIGHT(5)));
+                    }
                 }
                 break;
             }

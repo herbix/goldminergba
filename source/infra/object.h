@@ -9,14 +9,14 @@ class Container;
 
 class Object {
     public:
-        Object(const Scene &scene) : parent(nullptr), scene(scene) {}
+        Object(Scene &scene) : parent(nullptr), scene(scene) {}
         virtual void draw() = 0;
         virtual void update() = 0;
         virtual void enter() {};
         virtual void exit() {};
         virtual ~Object() = default;
         Container *parent;
-        const Scene &scene;
+        Scene &scene;
     private:
         Object(const Object&) = delete;
         Object& operator=(const Object&) = delete;
@@ -28,7 +28,7 @@ class Object {
 
 class Container : public Object {
     public:
-        Container(const Scene &scene) : Object(scene) {}
+        Container(Scene &scene) : Object(scene) {}
         bool add(Object *object);
         bool remove(Object *object);
         bool remove_delete(Object *object);
