@@ -2,11 +2,11 @@
 #include "palette_bin.h"
 #include "game.h"
 #include "shop.h"
+#include "info_scene.h"
 
 GameScene game_scene;
 ShopScene shop_scene;
-
-#define NUM_BG_PALETTE 7
+InfoScene info_scene;
 
 static void load_palette() {
     PaletteData palette(palette_bin, palette_bin_size);
@@ -27,5 +27,5 @@ int main(void) {
 
     load_palette();
 
-    Scene::main_loop(game_scene);
+    Scene::main_loop(info_scene);
 }

@@ -10,6 +10,9 @@
 #define PALETTE_TOP_PANEL 4
 #define PALETTE_SHOP      5
 #define PALETTE_SHOP_DESC 6
+#define PALETTE_INFO_BG   7 // 7,8,9,10
+#define PALETTE_INFO_BOARD 11
+#define NUM_BG_PALETTE    12
 
 #define PALETTE_WHEEL 0
 #define PALETTE_MINER 1

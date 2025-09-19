@@ -64,6 +64,28 @@ public class PaletteData {
         paletteOut.close();
     }
 
+    public int findNearestColorIndex8bpp(int color) {
+        int minDistance = Integer.MAX_VALUE;
+        int minIndex = 0;
+        int index = 0;
+        for (int[][] palette : this.data) {
+            for (int k = 0; k < palette.length; k++, index++) {
+                int distance = 0;
+                if (palette[k][0] != 0 || (((color >> 24) & 0xFF) != 0)) {
+                    for (int l = 0; l < 4; l++) {
+                        distance += Math.abs(((color >> (8 * (3 - l))) & 0xFF) - palette[k][l]);
+                    }
+                }
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    minIndex = index;
+                }
+            }
+        }
+
+        return minIndex;
+    }
+
     public int findNearestColorIndex(int color) {
         int minDistance = Integer.MAX_VALUE;
         int minIndex = 0;

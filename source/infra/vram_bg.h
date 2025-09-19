@@ -15,4 +15,13 @@ class VramRegularBg {
         const u8 bg_id;
 };
 
+class VramAffineBg {
+    public:
+        VramAffineBg(const u8 bg_id);
+        void set_screen_block(VramScreenBlockAffine &screen_block, VramSurface8Bpp &surface, u8 priority);
+        void set_visible(bool visible);
+    private:
+        const u8 bg_id;
+};
+
 #endif

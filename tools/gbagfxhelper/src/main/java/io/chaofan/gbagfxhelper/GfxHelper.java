@@ -5,6 +5,7 @@ import io.chaofan.gbagfxhelper.util.PaletteData;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.util.HashMap;
 import java.util.Properties;
 
 public class GfxHelper {
@@ -157,6 +158,14 @@ public class GfxHelper {
         File imageFile = new File(baseDirectory, properties.getProperty("input"));
         File paletteFile = new File(baseDirectory, properties.getProperty("palette"));
         int paletteIndex = Integer.parseInt(properties.getProperty("paletteIndex", "-1"));
+        boolean bpp8 = Integer.parseInt(properties.getProperty("bpp", "4")) == 8;
+        // Only used in bpp8
+        int paletteOffset = Integer.parseInt(properties.getProperty("paletteOffset", "0"));
+        int[] remapPalette = new int[bpp8 ? 256 : 16];
+        for (int i = 0; i < remapPalette.length; i++) {
+            String key = "remapPalette." + i;
+            remapPalette[i] = Integer.parseInt(properties.getProperty(key, String.valueOf(i)));
+        }
 
         BufferedImage image = ImageIO.read(imageFile);
         if (image.getWidth() % 8 != 0 || image.getHeight() % 8 != 0) {
@@ -167,7 +176,7 @@ public class GfxHelper {
         PaletteData paletteData = new PaletteData(paletteFile);
 
         imageOut.writeShort(Short.reverseBytes((short)(image.getWidth() / 8 * (image.getHeight() / 8))));
-        imageOut.writeShort(0); // padding
+        imageOut.writeShort(Short.reverseBytes((short)(bpp8 ? 1 : 0))); // 1-bit bpp 15-bits padding
 
         for (int y = 0; y < image.getHeight(); y += 8) {
             for (int x = 0; x < image.getWidth(); x += 8) {
@@ -175,12 +184,19 @@ public class GfxHelper {
                     int dataCache = 0;
                     for (int j = 0; j < 8; j++) {
                         int color = image.getRGB(x + j, y + i);
-                        int minIndex = paletteData.findNearestColorIndex(color, paletteIndex);
-                        if (j % 2 == 0) {
-                            dataCache = minIndex;
+                        if (!bpp8) {
+                            int minIndex = paletteData.findNearestColorIndex(color, paletteIndex);
+                            minIndex = remapPalette[minIndex];
+                            if (j % 2 == 0) {
+                                dataCache = minIndex;
+                            } else {
+                                dataCache = (minIndex << 4) | dataCache;
+                                imageOut.writeByte(dataCache);
+                            }
                         } else {
-                            dataCache = (minIndex << 4) | dataCache;
-                            imageOut.writeByte(dataCache);
+                            int minIndex = paletteData.findNearestColorIndex8bpp(color);
+                            minIndex = remapPalette[minIndex + paletteOffset];
+                            imageOut.writeByte(minIndex);
                         }
                     }
                 }

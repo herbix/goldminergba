@@ -49,14 +49,20 @@ class VramSurface4Bpp final : public VramSurface {
         void draw_tile_set_row(const TileSetData &tile_set, u16 src_tile_index, s16 dst_tile_index, u16 num_tiles);
 };
 
-typedef VramSurface4Bpp VramSurface8Bpp;
-/*
 class VramSurface8Bpp : public VramSurface {
     public:
         VramSurface8Bpp(VramManager &mgr, const u8 char_block_id, const u8 tile_width, const u8 tile_height, void *base_ptr, const u32 size);
-        void draw_image(ImageData &img, const s16 sx, const s16 sy, const s16 dx, const s16 dy, const u16 w, const u16 h) override;
+        void clear() override;
+        void clear(s16 x, s16 y, u16 w, u16 h) override;
+        void fill(s16 x, s16 y, u16 w, u16 h, u8 color_in_palette) override;
+        void draw_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h, bool transparent = false) override;
+        void draw_tile_set(const TileSetData &tile_set, u16 src_tile_index, s16 dst_tile_x, s16 dst_tile_y, u16 tile_width, u16 tile_height) override;
+        u16 draw_text(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent = false) override;
     private:
+        void draw_image_overwrite(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);
+        void draw_image_transparent(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);
+        void draw_char_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 width, u16 height, u8 color, bool transparent);
+        void draw_tile_set_row(const TileSetData &tile_set, u16 src_tile_index, s16 dst_tile_index, u16 num_tiles);
 };
-*/
 
 #endif

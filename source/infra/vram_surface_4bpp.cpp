@@ -5,6 +5,8 @@
 #define BITS_MASK(l, w) (((1 << (w)) - 1) << (l))
 #define PIXELS_PER_U32 (32 / BITS_PER_PIXEL)
 #define U32S_PER_TILE (BYTES_PER_TILE / sizeof(u32))
+#define PIXEL_MASK ((1 << BITS_PER_PIXEL) - 1)
+#define U32S_PER_ROW (BYTES_PER_TILE / TILE_SIZE / sizeof(u32))
 
 VramSurface4Bpp::VramSurface4Bpp(VramManager& mgr, const u8 char_block_id, const u8 width, const u8 height, void *base_ptr, const u32 size)
     : VramSurface(mgr, char_block_id, width, height, base_ptr, size, base_ptr != nullptr ? ((u32)base_ptr - (MEM_VRAM + char_block_id * CBB_SIZE)) / BYTES_PER_TILE : 0, false) {
@@ -35,7 +37,7 @@ void VramSurface4Bpp::clear(s16 dx, s16 dy, u16 w, u16 h) {
         u16 cdy_tile = cdy / TILE_SIZE, cdy_offset = cdy % TILE_SIZE;
 
         u16 tile = dx_tile + (cdy_tile * tile_width);
-        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset;
+        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset * U32S_PER_ROW;
         
         if (char_block_row_size == 0) {
             u32 char_block_dword = *char_block_row;
@@ -72,7 +74,7 @@ void VramSurface4Bpp::fill(s16 dx, s16 dy, u16 w, u16 h, u8 color_in_palette) {
         return;
     }
     
-    u32 color_full = color_in_palette & 0xF;
+    u32 color_full = color_in_palette & PIXEL_MASK;
     color_full |= color_full << 16;
     color_full |= color_full << 8;
     color_full |= color_full << 4;
@@ -88,7 +90,7 @@ void VramSurface4Bpp::fill(s16 dx, s16 dy, u16 w, u16 h, u8 color_in_palette) {
         u16 cdy_tile = cdy / TILE_SIZE, cdy_offset = cdy % TILE_SIZE;
 
         u16 tile = dx_tile + (cdy_tile * tile_width);
-        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset;
+        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset * U32S_PER_ROW;
         
         if (char_block_row_size == 0) {
             u32 char_block_dword = *char_block_row;
@@ -157,7 +159,7 @@ void VramSurface4Bpp::draw_image_overwrite(const ImageData &img, s16 sx, s16 sy,
         u32 *img_data_row = img_data + (csy * img.data.bytes_per_row / sizeof(u32)) + (sx / PIXELS_PER_U32);
 
         u16 tile = dx_tile + (cdy_tile * tile_width);
-        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset;
+        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset * U32S_PER_ROW;
         
         if (char_block_row_size == 0) {
             u32 char_block_dword = *char_block_row;
@@ -233,7 +235,7 @@ void VramSurface4Bpp::draw_image_transparent(const ImageData &img, s16 sx, s16 s
         u32 *img_data_row = img_data + (csy * img.data.bytes_per_row / sizeof(u32)) + (sx / PIXELS_PER_U32);
 
         u16 tile = dx_tile + (cdy_tile * tile_width);
-        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset;
+        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset * U32S_PER_ROW;
 
         u32 char_block_dword = *char_block_row;
         u32 img_data_dword = *img_data_row;
@@ -241,7 +243,7 @@ void VramSurface4Bpp::draw_image_transparent(const ImageData &img, s16 sx, s16 s
         u8 img_data_bit_offset = img_data_row_offset * BITS_PER_PIXEL;
 
         for (u16 x = 0; x < width; x++) {
-            u32 img_data = (img_data_dword >> img_data_bit_offset) & 0xF;
+            u32 img_data = (img_data_dword >> img_data_bit_offset) & PIXEL_MASK;
             if (img_data != 0) {
                 u32 mask = BITS_MASK(char_block_bit_offset, BITS_PER_PIXEL);
                 char_block_dword = (char_block_dword & ~mask) | ((img_data << char_block_bit_offset) & mask);
@@ -354,7 +356,7 @@ void VramSurface4Bpp::draw_char_image(const ImageData &img, s16 sx, s16 sy, s16 
         u32 *img_data_row = img_data + (csy * img.data.bytes_per_row / sizeof(u32)) + (sx / PIXELS_PER_U32);
 
         u16 tile = dx_tile + (cdy_tile * tile_width);
-        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset;
+        u32 *char_block_row = char_block + (tile * U32S_PER_TILE) + cdy_offset * U32S_PER_ROW;
 
         u32 char_block_dword = *char_block_row;
         u32 img_data_dword = *img_data_row;
@@ -362,7 +364,7 @@ void VramSurface4Bpp::draw_char_image(const ImageData &img, s16 sx, s16 sy, s16 
         u8 img_data_bit_offset = img_data_row_offset * BITS_PER_PIXEL;
 
         for (u16 x = 0; x < width; x++) {
-            u32 img_data = (img_data_dword >> img_data_bit_offset) & 0xF;
+            u32 img_data = (img_data_dword >> img_data_bit_offset) & PIXEL_MASK;
             if (!transparent || img_data != 0) {
                 u32 mask = BITS_MASK(char_block_bit_offset, BITS_PER_PIXEL);
                 char_block_dword = (char_block_dword & ~mask) | (((img_data == 0 ? 0 : color) << char_block_bit_offset) & mask);

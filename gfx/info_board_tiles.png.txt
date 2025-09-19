@@ -1,0 +1,6 @@
+input=info_board_tiles.png
+palette=info_board_palette.png
+type=tileset
+bpp=8
+paletteOffset=176
+remapPalette.176=0
