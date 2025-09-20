@@ -81,39 +81,3 @@ void VramSpriteManager::deallocate_sprite(u8 id) {
         sprite_id++;
     }
 }
-
-void AffineMatrix::apply(OBJ_AFFINE &affine) const {
-    affine.pa = pa;
-    affine.pb = pb;
-    affine.pc = pc;
-    affine.pd = pd;
-}
-
-void AffineMatrix::reset() {
-    pa = 1 << 8;
-    pb = 0;
-    pc = 0;
-    pd = 1 << 8;
-}
-
-void AffineMatrix::scale(FIXED x, FIXED y) {
-    pa = fxdiv(pa, x);
-    pb = fxdiv(pb, y);
-    pc = fxdiv(pc, x);
-    pd = fxdiv(pd, y);
-}
-
-void AffineMatrix::rotate(FIXED angle) {
-    // 182 = ((1 << 8) / 360) << 8
-    s16 sin_a = lu_sin(fxmul(angle, 182)) >> 4;
-    s16 cos_a = lu_cos(fxmul(angle, 182)) >> 4;
-    s16 new_pa = fxmul(pa, cos_a) + fxmul(pb, sin_a);
-    s16 new_pb = -fxmul(pa, sin_a) + fxmul(pb, cos_a);
-    s16 new_pc = fxmul(pc, cos_a) + fxmul(pd, sin_a);
-    s16 new_pd = -fxmul(pc, sin_a) + fxmul(pd, cos_a);
-    pa = new_pa;
-    pb = new_pb;
-    pc = new_pc;
-    pd = new_pd;
-}
-

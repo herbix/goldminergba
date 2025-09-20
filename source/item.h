@@ -38,7 +38,7 @@ class Item : public Object {
             OTHER = 0, ROCK, BONE, DIAMOND
         };
         struct item_info {
-            FIXED weight;
+            Fixed weight;
             u16 price;
             u16 width;
             u16 height;
@@ -55,7 +55,7 @@ class Item : public Object {
         void set_center_position(s16 x, s16 y);
         void update() override;
         void draw() override;
-        virtual void start_drag(FIXED &weight);
+        virtual void start_drag(Fixed &weight);
         virtual void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength);
         virtual void complete_collect();
         virtual void on_exploded();
@@ -75,15 +75,15 @@ class Pig : public Item {
         void set_move(bool face_left, u16 move_timer, u16 move_timer_max = 0);
         void update() override;
         void draw() override;
-        void start_drag(FIXED &weight) override;
+        void start_drag(Fixed &weight) override;
 
-        static constexpr FIXED max_move_speed = 0.6 * FIX_SCALEF;
+        static constexpr float max_move_speed = 0.6f;
     protected:
         void set_sprite_position(s16 x, s16 y) override;
     private:
         AnimSpriteV2 *sprite;
-        FIXED move_speed = 0;
-        FIXED move_accumulated = 0;
+        Fixed move_speed = 0;
+        Fixed move_accumulated = 0;
         u16 move_timer;
         u16 move_timer_max;
         bool has_diamond = false;
@@ -97,7 +97,7 @@ class TNT : public Item {
         ~TNT() override { delete explosion_sprite; }
         void update() override;
         void draw() override;
-        void start_drag(FIXED &weight) override;
+        void start_drag(Fixed &weight) override;
         void on_exploded() override;
     private:
         void trigger_explosion(bool keep_remaining);
@@ -133,7 +133,7 @@ Bag weight:
 class Bag : public Item {
     public:
         Bag(Scene &scene, item_info &info, VramSurface &image);
-        void start_drag(FIXED &weight) override;
+        void start_drag(Fixed &weight) override;
         void start_collect(SpriteRegular &collect_effect_sprite, u8 &target_x, u8 &target_y, bool &is_strength) override;
         void complete_collect() override;
     private:

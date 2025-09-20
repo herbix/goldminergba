@@ -77,8 +77,8 @@ class Player : public Container {
         std::vector<SpriteAffine*> rope_sprites;
 
         Item *draging_item = nullptr;
-        FIXED dragging_speed = int2fx(1);
-        FIXED rope_length = int2fx(ROPE_LENGTH_MIN);
+        Fixed dragging_speed = 1;
+        Fixed rope_length = ROPE_LENGTH_MIN;
 
         u16 player_sprite_timer = 0;
         u16 rope_swing_timer = 0;
@@ -90,8 +90,8 @@ class Player : public Container {
         static constexpr u8 ROPE_START_Y = 24;
         static constexpr u8 ROPE_LENGTH_MIN = 8;
 
-        void update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_angle);
-        void update_player_state(FIXED sin_angle, FIXED cos_angle);
+        void update_rope_and_hook(Fixed swing_angle, Fixed sin_angle, Fixed cos_angle);
+        void update_player_state(Fixed sin_angle, Fixed cos_angle);
         void do_collect_effect();
         void throw_dynamite();
 };

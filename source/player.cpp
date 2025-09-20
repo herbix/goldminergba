@@ -1,6 +1,7 @@
 #include "infra/vram_manager.h"
 #include "infra/audio.h"
-#include "game.h"
+#include "game_scene.h"
+#include "game_state.h"
 #include "miner_png_bin.h"
 #include "hook_png_bin.h"
 #include "item_anim_bin.h"
@@ -42,7 +43,7 @@ void Player::enter() {
     player_sprite_timer = 0;
     state = SWING;
     rope_swing_timer = rand() % ROPE_SWING_TIMER_MAX;
-    rope_length = int2fx(ROPE_LENGTH_MIN);
+    rope_length = ROPE_LENGTH_MIN;
     draging_item = nullptr;
 }
 
@@ -65,8 +66,8 @@ void Player::draw() {
     Container::draw();
 }
 
-#define ROPE_POS_X(length) (ROPE_START_X + 1 + (sin_angle * (length) >> FIX_SHIFT))
-#define ROPE_POS_Y(length) (ROPE_START_Y + (cos_angle * (length) >> FIX_SHIFT))
+#define ROPE_POS_X(length) (ROPE_START_X + 1 + s32(sin_angle * (length)))
+#define ROPE_POS_Y(length) (ROPE_START_Y + s32(cos_angle * (length)))
 #define ROPE_POS(length) ROPE_POS_X(length), ROPE_POS_Y(length)
 
 void Player::update() {
@@ -78,9 +79,9 @@ void Player::update() {
 
     u32 sin_base = rope_swing_timer * 0x10000 / ROPE_SWING_TIMER_MAX;
     s8 max_swing_degree = 80;
-    FIXED swing_angle = fxmul(lu_sin(sin_base) >> 4, int2fx(max_swing_degree));
-    FIXED sin_angle = lu_sin(fxmul(swing_angle, 182)) >> 4;
-    FIXED cos_angle = lu_cos(fxmul(swing_angle, 182)) >> 4;
+    Fixed swing_angle = Fixed::from_FIXED(lu_sin(sin_base) >> 4) * max_swing_degree;
+    Fixed sin_angle = swing_angle.sin();
+    Fixed cos_angle = swing_angle.cos();
 
     update_rope_and_hook(swing_angle, sin_angle, cos_angle);
     update_player_state(sin_angle, cos_angle);
@@ -88,17 +89,17 @@ void Player::update() {
     Container::update();
 }
 
-void Player::update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_angle) {
-    AffineMatrix matrix;
+void Player::update_rope_and_hook(Fixed swing_angle, Fixed sin_angle, Fixed cos_angle) {
+    Matrix22 matrix;
     matrix.rotate(swing_angle);
     hook_sprite->set_affine_matrix(matrix);
-    hook_sprite->set_center_position(ROPE_POS(fx2int(rope_length) + 8));
+    hook_sprite->set_center_position(ROPE_POS(rope_length + 8));
 
     matrix.reset();
-    matrix.scale(int2fx(1), int2fx(2));
+    matrix.scale(1, 2);
     matrix.rotate(swing_angle);
     u16 rope_length_remaining, rope_index;
-    for (rope_length_remaining = fx2int(rope_length), rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
+    for (rope_length_remaining = s32(rope_length), rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
         if (rope_index >= rope_sprites.size()) {
             SpriteAffine *rope_sprite = new SpriteAffine(scene, *rope_surface, PALETTE_WHEEL, rope_affine);
             add_defered(rope_sprite);
@@ -119,16 +120,16 @@ void Player::update_rope_and_hook(FIXED swing_angle, FIXED sin_angle, FIXED cos_
     rope_sprites.resize(used_rope_sprite_index);
     
     matrix.reset();
-    matrix.scale(int2fx(1), int2fx(2) * rope_length_remaining / 32);
+    matrix.scale(1, Fixed(2) * rope_length_remaining / 32);
     matrix.rotate(swing_angle);
     rope_head_sprite->set_center_position(
-        ROPE_START_X + 1 + (sin_angle * rope_length_remaining / 2 >> FIX_SHIFT),
-        ROPE_START_Y + (cos_angle * rope_length_remaining / 2 >> FIX_SHIFT));
+        ROPE_START_X + 1 + s32(sin_angle * rope_length_remaining / 2),
+        ROPE_START_Y + s32(cos_angle * rope_length_remaining / 2));
     rope_head_sprite->set_affine_matrix(matrix);
     rope_head_sprite->set_visible(true);
 }
 
-void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
+void Player::update_player_state(Fixed sin_angle, Fixed cos_angle) {
     switch (state) {
         case SWING: {
             if (key_hit(KEY_DOWN)) {
@@ -146,20 +147,20 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
         case THROW: {
             CollisionZone hook_zone;
             hook_zone.set_size_circle(9);
-            hook_zone.set_position(ROPE_POS_X(fx2int(rope_length) + 1) - 4, ROPE_POS_Y(fx2int(rope_length) + 1) - 4);
+            hook_zone.set_position(ROPE_POS_X(rope_length + 1) - 4, ROPE_POS_Y(rope_length + 1) - 4);
 
             Item *item = mine_field.get_intersecting_item(hook_zone);
             if (item != nullptr) {
                 state = DRAG;
                 draging_item = item;
-                FIXED weight;
+                Fixed weight;
                 item->start_drag(weight);
                 if (game_state.strength) {
-                    dragging_speed = fxdiv(int2fx(1), ITEM_WEIGHT(0.66));
+                    dragging_speed = 1 / ITEM_WEIGHT(0.66);
                 } else {
-                    dragging_speed = fxdiv(int2fx(1), weight);
+                    dragging_speed = 1 / weight;
                     if (game_state.strength_tonic) {
-                        dragging_speed = fxadd(dragging_speed, fxdiv(int2fx(1), ITEM_WEIGHT(5)));
+                        dragging_speed += 1 / ITEM_WEIGHT(5);
                     }
                 }
                 break;
@@ -169,10 +170,10 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
             screen_zone.set_size_rectangle(SCREEN_WIDTH - 10, SCREEN_HEIGHT - 10);
             screen_zone.set_position(5, 5);
 
-            rope_length += float2fx(1.2);
+            rope_length += 1.2f;
             if (!hook_zone.intersects(screen_zone)) {
                 state = DRAG;
-                dragging_speed = int2fx(2);
+                dragging_speed = 2;
             }
             break;
         }
@@ -188,12 +189,12 @@ void Player::update_player_state(FIXED sin_angle, FIXED cos_angle) {
 
             if (draging_item != nullptr) {
                 u16 size = max(draging_item->info.width, draging_item->info.height);
-                draging_item->set_center_position(ROPE_POS(fx2int(rope_length) + 6 + size / 2));
+                draging_item->set_center_position(ROPE_POS(rope_length + 6 + size / 2));
             }
 
             rope_length -= dragging_speed;
-            if (rope_length <= int2fx(ROPE_LENGTH_MIN)) {
-                rope_length = int2fx(ROPE_LENGTH_MIN);
+            if (rope_length <= Fixed(ROPE_LENGTH_MIN)) {
+                rope_length = ROPE_LENGTH_MIN;
                 player_sprite_timer = 0;
                 if (draging_item != nullptr) {
                     state = COLLECT;
@@ -309,7 +310,7 @@ void Player::throw_dynamite() {
                 draging_item->on_exploded();
                 mine_field.remove_delete(draging_item);
                 draging_item = nullptr;
-                dragging_speed = int2fx(2);
+                dragging_speed = 2;
             }
         }, [this, explosion_sprite]() {
             state = DRAG;

@@ -183,7 +183,7 @@ void SpriteAffineBase::set_center_position(s16 x, s16 y) {
     set_position(x - surface->tile_width * VramSurface::TILE_SIZE / 2, y - surface->tile_height * VramSurface::TILE_SIZE / 2);
 }
 
-void SpriteAffineBase::set_affine_matrix(AffineMatrix &matrix) {
+void SpriteAffineBase::set_affine_matrix(Matrix22 &matrix) {
     affine_matrix = matrix;
 }
 

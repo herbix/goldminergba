@@ -1,4 +1,5 @@
-#include "game.h"
+#include "game_scene.h"
+#include "game_state.h"
 #include "infra/vram_manager.h"
 #include "toppaneltiles_png_bin.h"
 #include "toppanel_bin.h"

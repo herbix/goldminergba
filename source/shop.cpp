@@ -1,7 +1,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include "shop.h"
-#include "game.h"
+#include "info_scene.h"
 #include "infra/vram_manager.h"
 #include "infra/vram_sprite.h"
 #include "infra/audio.h"
@@ -19,8 +19,9 @@
 #include "sound_ding_bin.h"
 #include "sound_hit_bad_bin.h"
 #include "item_anim_bin.h"
+#include "game_state.h"
 
-extern GameScene game_scene;
+extern InfoScene info_scene;
 
 ShopScene::ShopScene()
     : Scene(), shop_bg(3), keeper_and_text(2), shop_item_set(scene), timer_set(scene), cursor(nullptr) {
@@ -106,13 +107,6 @@ void ShopScene::enter() {
 
     vram_control.set_obj_mapping_mode(DCNT_OBJ_1D);
     vram_control.set_obj_visible(true);
-
-    game_state.strength = false;
-    game_state.strength_tonic = false;
-    game_state.lucky_clover = false;
-    game_state.rock_collector_book = false;
-    game_state.bone_collector_book = false;
-    game_state.diamond_polish = false;
 }
 
 void ShopScene::exit() {
@@ -296,8 +290,9 @@ void ShopScene::exit_shop() {
 
     timer_set.add_timer(50, nullptr, [this]() {
         timer_set.fade_out_black(10, [this]() {
-            game_state.level++;
-            Scene::set_next_scene(game_scene);
+            game_state.next_level();
+            info_scene.mode = InfoScene::START_GAME;
+            Scene::set_next_scene(info_scene);
         });
     });
 }

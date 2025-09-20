@@ -1,6 +1,6 @@
 #include <tonc.h>
 #include "palette_bin.h"
-#include "game.h"
+#include "game_scene.h"
 #include "shop.h"
 #include "info_scene.h"
 

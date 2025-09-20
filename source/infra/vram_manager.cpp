@@ -77,7 +77,7 @@ VramManager::~VramManager() {
 VramSurface& VramManager::allocate_surface(const u8 char_block_id, const u8 width, const u8 height, const bool bpp8) {
     u32 from = MEM_VRAM + char_block_id * CBB_SIZE;
     u8 to_char_block_index = char_block_id + 2 * (bpp8 ? 2 : 1);
-    u32 to = MEM_VRAM + (to_char_block_index > 4 ? 4 : to_char_block_index) * CBB_SIZE;
+    u32 to = MEM_VRAM + (char_block_id == CHAR_BLOCK_OBJ ? 6 : (to_char_block_index > 4 ? 4 : to_char_block_index)) * CBB_SIZE;
     u32 tile_size = bpp8 ? 64 : 32;
     u32 size = tile_size * width * height;
 

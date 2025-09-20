@@ -1,6 +1,6 @@
 #include <cstdlib>
 #include "item.h"
-#include "game.h"
+#include "game_scene.h"
 #include "font_png_bin.h"
 #include "pig_png_bin.h"
 #include "explosion_png_bin.h"
@@ -11,6 +11,7 @@
 #include "sound_hit_good_bin.h"
 #include "sound_hit_normal_bin.h"
 #include "sound_explode_bin.h"
+#include "game_state.h"
 
 Item::Item(Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info) {
@@ -53,7 +54,7 @@ void Item::update() {
     }
 }
 
-void Item::start_drag(FIXED &weight) {
+void Item::start_drag(Fixed &weight) {
     weight = info.weight;
     switch (info.collect_sound) {
         case NORMAL:
@@ -132,24 +133,24 @@ void Pig::update() {
         move_speed = 0;
     } else if (move_timer < 30) {
         move_timer--;
-        move_speed -= float2fx(0.2);
-        if (move_speed < 0) {
+        move_speed -= 0.2f;
+        if (move_speed < Fixed(0)) {
             move_speed = 0;
         }
     } else {
         move_timer--;
-        move_speed += float2fx(0.2);
-        if (move_speed > max_move_speed) {
+        move_speed += 0.2f;
+        if (move_speed > Fixed(max_move_speed)) {
             move_speed = max_move_speed;
         }
     }
 
     move_accumulated += face_left ? -move_speed : move_speed;
-    s16 move_accumulated_int = fx2int(move_accumulated);
+    s16 move_accumulated_int = s32(move_accumulated);
     if (move_accumulated_int > 1 || move_accumulated_int < -1) {
         s16 new_center_x = collision_zone.get_center_x() + move_accumulated_int;
         set_center_position(new_center_x, collision_zone.get_center_y());
-        move_accumulated -= int2fx(move_accumulated_int);
+        move_accumulated -= move_accumulated_int;
     }
 }
 
@@ -158,7 +159,7 @@ void Pig::draw() {
     sprite->draw();
 }
 
-void Pig::start_drag(FIXED &weight) {
+void Pig::start_drag(Fixed &weight) {
     dragged = true;
     Item::start_drag(weight);
 }
@@ -212,7 +213,7 @@ void TNT::draw() {
     }
 }
 
-void TNT::start_drag(FIXED &weight) {
+void TNT::start_drag(Fixed &weight) {
     Item::start_drag(weight);
     trigger_explosion(true);
 }
@@ -258,7 +259,7 @@ Bag::Bag(Scene &scene, item_info &info, VramSurface &image)
     : Item(scene, info, image) {
 }
 
-void Bag::start_drag(FIXED &weight) {
+void Bag::start_drag(Fixed &weight) {
     Item::start_drag(weight);
     switch (rand() % 4) {
         default:

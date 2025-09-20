@@ -79,10 +79,10 @@ class SpriteAffineBase : public SpriteBase {
     public:
         SpriteAffineBase(Scene &scene, u16 width, u16 height, u8 palette);
         SpriteAffineBase(Scene &scene, VramSurface &surface, u8 palette);
-        void set_affine_matrix(AffineMatrix &matrix);
+        void set_affine_matrix(Matrix22 &matrix);
         void set_center_position(s16 x, s16 y);
     protected:
-        AffineMatrix affine_matrix;
+        Matrix22 affine_matrix;
 };
 
 class SpriteAffine : public SpriteAffineBase {

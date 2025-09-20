@@ -1,4 +1,4 @@
-#include "game.h"
+#include "game_scene.h"
 #include "infra/vram_manager.h"
 #include "bg1_png_bin.h"
 #include "bg2_png_bin.h"
@@ -6,6 +6,7 @@
 #include "bg4_png_bin.h"
 #include "item_anim_bin.h"
 #include "pig_png_bin.h"
+#include "game_state.h"
 
 struct bg_tileset_data {
     TileSetData tile_set;

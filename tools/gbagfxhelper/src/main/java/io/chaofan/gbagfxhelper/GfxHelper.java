@@ -44,6 +44,14 @@ public class GfxHelper {
         File imageFile = new File(baseDirectory, properties.getProperty("input"));
         File paletteFile = new File(baseDirectory, properties.getProperty("palette"));
         int paletteIndex = Integer.parseInt(properties.getProperty("paletteIndex", "-1"));
+        boolean bpp8 = Integer.parseInt(properties.getProperty("bpp", "4")) == 8;
+        // Only used in bpp8
+        int paletteOffset = Integer.parseInt(properties.getProperty("paletteOffset", "0"));
+        int[] remapPalette = new int[bpp8 ? 256 : 16];
+        for (int i = 0; i < remapPalette.length; i++) {
+            String key = "remapPalette." + i;
+            remapPalette[i] = Integer.parseInt(properties.getProperty(key, String.valueOf(i)));
+        }
 
         BufferedImage image = ImageIO.read(imageFile);
         DataOutputStream imageOut = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(new File(outDir, imageFile.getName() + ".bin"))));
@@ -51,28 +59,41 @@ public class GfxHelper {
         PaletteData paletteData = new PaletteData(paletteFile);
 
         int imageWidth = image.getWidth();
-        imageOut.writeShort(Short.reverseBytes((short) ((imageWidth + 7) / 8 * 4)));
+        int bytesPerRow = bpp8 ? ((imageWidth + 3) / 4 * 4) : ((imageWidth + 7) / 8 * 4);
+        imageOut.writeShort(Short.reverseBytes((short) bytesPerRow));
         imageOut.writeShort(Short.reverseBytes((short) imageWidth));
         imageOut.writeShort(Short.reverseBytes((short) image.getHeight()));
-        imageOut.writeShort(0); // padding
+        imageOut.writeShort(Short.reverseBytes((short)(bpp8 ? 1 : 0))); // 1-bit bpp 15-bits padding
 
         for (int y = 0; y < image.getHeight(); y++) {
             int dataCache = 0;
             for (int x = 0; x < imageWidth; x++) {
                 int color = image.getRGB(x, y);
-                int minIndex = paletteData.findNearestColorIndex(color, paletteIndex);
-                if (x % 2 == 0) {
-                    dataCache = minIndex;
+                if (!bpp8) {
+                    int minIndex = paletteData.findNearestColorIndex(color, paletteIndex);
+                    minIndex = remapPalette[minIndex];
+                    if (x % 2 == 0) {
+                        dataCache = minIndex;
+                    } else {
+                        dataCache = (minIndex << 4) | dataCache;
+                        imageOut.writeByte(dataCache);
+                    }
                 } else {
-                    dataCache = (minIndex << 4) | dataCache;
-                    imageOut.writeByte(dataCache);
+                    int minIndex = paletteData.findNearestColorIndex8bpp(color);
+                    minIndex = remapPalette[minIndex + paletteOffset];
+                    imageOut.writeByte(minIndex);
                 }
             }
-            for (int x = imageWidth; x < (imageWidth + 7) / 8; x++) {
-                if (x % 2 == 0) {
-                    dataCache = 0;
+            int maxImageWidth = bytesPerRow * (bpp8 ? 1 : 2);
+            for (int x = imageWidth; x < maxImageWidth; x++) {
+                if (!bpp8) {
+                    if (x % 2 == 0) {
+                        dataCache = 0;
+                    } else {
+                        imageOut.writeByte(dataCache);
+                    }
                 } else {
-                    imageOut.writeByte(dataCache);
+                    imageOut.writeByte(0);
                 }
             }
         }
@@ -124,7 +145,8 @@ public class GfxHelper {
 
         // Image
         int imageWidth = image.getWidth();
-        imageOut.writeShort(Short.reverseBytes((short) ((imageWidth + 7) / 8 * 4)));
+        int bytesPerRow = (imageWidth + 7) / 8 * 4;
+        imageOut.writeShort(Short.reverseBytes((short) bytesPerRow));
         imageOut.writeShort(Short.reverseBytes((short) imageWidth));
         imageOut.writeShort(Short.reverseBytes((short) image.getHeight()));
         imageOut.writeShort(0); // padding
@@ -141,7 +163,8 @@ public class GfxHelper {
                     imageOut.writeByte(dataCache);
                 }
             }
-            for (int x = imageWidth; x < (imageWidth + 7) / 8; x++) {
+            int maxImageWidth = bytesPerRow * 2;
+            for (int x = imageWidth; x < maxImageWidth; x++) {
                 if (x % 2 == 0) {
                     dataCache = 0;
                 } else {

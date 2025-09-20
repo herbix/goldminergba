@@ -5,6 +5,7 @@
 #include <vector>
 #include <memory>
 #include "vram_surface.h"
+#include "math.h"
 
 #ifndef CHAR_BLOCK_OBJ
 #define CHAR_BLOCK_OBJ 4
@@ -41,17 +42,6 @@ class ObjAffineHolder {
 
 typedef std::shared_ptr<ObjAffineHolder> ObjAffine;
 
-class AffineMatrix {
-    public:
-        AffineMatrix(): pa(1 << 8), pb(0), pc(0), pd(1 << 8) {}
-        void apply(OBJ_AFFINE &affine) const;
-        void reset();
-        void scale(FIXED x, FIXED y);
-        void rotate(FIXED angle);
-    private:
-        s16 pa, pb, pc, pd;
-};
-
 class VramSpriteAffine : public VramSprite {
     public:
         VramSpriteAffine();
@@ -59,7 +49,13 @@ class VramSpriteAffine : public VramSprite {
         void set_position(s16 x, s16 y);
         void set_image(VramSurface &surface, u16 shape, u16 size, u16 surface_offset, u8 palette, u8 priority);
         void set_visible(bool visible);
-        void set_affine_matrix(const AffineMatrix &matrix) { matrix.apply(affine->affine()); };
+        void set_affine_matrix(const Matrix22 &matrix) {
+            OBJ_AFFINE &affine = this->affine->affine();
+            affine.pa = matrix.pa.get_value();
+            affine.pb = matrix.pb.get_value();
+            affine.pc = matrix.pc.get_value();
+            affine.pd = matrix.pd.get_value();
+        };
     private:
         ObjAffine affine;
         friend class VramSpriteManager;

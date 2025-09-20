@@ -42,7 +42,7 @@
 #define FONT_COLOR_GREEN  10
 #define FONT_COLOR_RED    9
 
-#define ITEM_WEIGHT(w) float2fx((w) * 0.5)
+#define ITEM_WEIGHT(w) Fixed::from_FIXED(float2fx((w) * 0.5))
 
 #define SHOP_ITEM_DYNAMITE        0
 #define SHOP_ITEM_STRENGTH_TONIC  1
@@ -50,22 +50,6 @@
 #define SHOP_ITEM_ROCK_BOOK       3
 #define SHOP_ITEM_BONE_BOOK       4
 #define SHOP_ITEM_DIAMOND_POLISH  5
-
-struct game_state {
-    u32 money;
-    u32 money_target;
-    u16 level;
-    u16 time; // in frames, 60 frames = 1 second
-    u16 num_dynamite;
-    bool strength;
-    bool strength_tonic;
-    bool lucky_clover;
-    bool rock_collector_book;
-    bool bone_collector_book;
-    bool diamond_polish;
-};
-
-extern struct game_state game_state;
 
 INLINE s16 lerp_d4(s16 s, s16 t) {
     s16 d = t - s;

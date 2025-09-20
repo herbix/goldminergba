@@ -1,4 +1,4 @@
-#include "game.h"
+#include "game_scene.h"
 #include <cstdlib>
 #include <vector>
 #include <algorithm>
@@ -39,8 +39,8 @@ static LevelGenFunc level_gen_funcs[] = {
 
 static struct Item::item_info item_infos[] = {
     // weight,        price,  w,  h,   x,  y, palette,       shape,           category,       collect_sound
-    { ITEM_WEIGHT(5.00),  20, 13, 10,  0,  0, PALETTE_ITEM1, Item::RECTANGLE, Item::ROCK,    Item::BAD }, // Rock small
-    { ITEM_WEIGHT(10.0),  11, 17, 14, -1, -1, PALETTE_ITEM1, Item::RECTANGLE, Item::ROCK,    Item::BAD }, // Rock big
+    { ITEM_WEIGHT(5.00),  11, 13, 10,  0,  0, PALETTE_ITEM1, Item::RECTANGLE, Item::ROCK,    Item::BAD }, // Rock small
+    { ITEM_WEIGHT(10.0),  20, 17, 14, -1, -1, PALETTE_ITEM1, Item::RECTANGLE, Item::ROCK,    Item::BAD }, // Rock big
     { ITEM_WEIGHT(10.0), 500, 25, 25, -1,  1, PALETTE_ITEM1, Item::CIRCLE,    Item::OTHER,   Item::GOOD }, // Gold25
     { ITEM_WEIGHT(5.00), 250, 21, 21,  0,  1, PALETTE_ITEM1, Item::CIRCLE,    Item::OTHER,   Item::GOOD }, // Gold20
     { ITEM_WEIGHT(3.30), 100, 14, 14,  0,  1, PALETTE_ITEM1, Item::CIRCLE,    Item::OTHER,   Item::NORMAL }, // Gold14
@@ -110,13 +110,13 @@ static void apply_to_mine_field(MineField &mf, std::vector<generator_item_info> 
     for (const generator_item_info &e : gen_items) {
         if (e.item_type == ITEM_PIG || e.item_type == ITEM_PIG_DIAMOND) {
             Pig *pig = mf.create_pig(e.item_type == ITEM_PIG_DIAMOND);
-            s32 max_timer = fx2int(fxdiv(int2fx(e.zone.get_width() - item_infos[e.item_type].width), Pig::max_move_speed));
+            s32 max_timer = Fixed(e.zone.get_width() - item_infos[e.item_type].width) / Pig::max_move_speed;
             s32 timer = rand() % max_timer;
             bool face_left = (rand() % 2) == 0;
             pig->set_center_position(
                 face_left ?
-                    e.zone.get_left() + item_infos[e.item_type].width / 2 + fx2int(fxmul(int2fx(timer), Pig::max_move_speed)) :
-                    e.zone.get_right() - item_infos[e.item_type].width / 2 - fx2int(fxmul(int2fx(timer), Pig::max_move_speed)),
+                    e.zone.get_left() + item_infos[e.item_type].width / 2 + s32(Fixed(timer) * Pig::max_move_speed) :
+                    e.zone.get_right() - item_infos[e.item_type].width / 2 - s32(Fixed(timer) * Pig::max_move_speed),
                 e.zone.get_center_y());
             pig->set_move(face_left, timer + 25, max_timer + 25);
             mf.add(pig);
