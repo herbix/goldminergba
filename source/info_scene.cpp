@@ -14,11 +14,13 @@
 #include "sound_win_bin.h"
 #include "sound_hit_bad_bin.h"
 #include "game_scene.h"
+#include "title_scene.h"
 #include "game_state.h"
 #include "shop.h"
 
 extern GameScene game_scene;
 extern ShopScene shop_scene;
+extern TitleScene title_scene;
 
 InfoScene::InfoScene() : Scene(), info_bg(1), board_bg(2), timer_set(scene) {
     add(&timer_set);
@@ -119,7 +121,7 @@ void InfoScene::enter() {
                     Scene::set_next_scene(shop_scene);
                     break;
                 case FAIL:
-                    //Scene::set_next_scene(title_scene);
+                    Scene::set_next_scene(title_scene);
                     break;
             };
         });

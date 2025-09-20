@@ -2,6 +2,8 @@
 #include "game_state.h"
 #include "info_scene.h"
 #include "infra/vram_manager.h"
+#include "infra/audio.h"
+#include "sound_ding_bin.h"
 #include <cstdlib>
 
 extern InfoScene info_scene;
@@ -38,6 +40,20 @@ void GameScene::draw() {
 
 void GameScene::update() {
     key_poll();
+    if (key_hit(KEY_START)) {
+        paused = !paused;
+        direct_sound_player.play(SoundData(sound_ding_bin, sound_ding_bin_size));
+        if (paused) {
+            blend_controller.blend_black(BLD_ALL, 8);
+        } else {
+            blend_controller.blend_off();
+        }
+    }
+
+    if (paused) {
+        return;
+    }
+
     Scene::update();
 
     if (exiting_game) {

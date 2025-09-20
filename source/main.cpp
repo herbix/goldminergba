@@ -3,17 +3,21 @@
 #include "game_scene.h"
 #include "shop.h"
 #include "info_scene.h"
+#include "title_scene.h"
 
 GameScene game_scene;
 ShopScene shop_scene;
 InfoScene info_scene;
+TitleScene title_scene;
 
 static void load_palette() {
     PaletteData palette(palette_bin, palette_bin_size);
 
     for (u8 i = 0; i < palette.num_palettes; i++) {
         if (i < NUM_BG_PALETTE) {
-            palette.set_bg_palette(i, i);
+            if (i < 16) {
+                palette.set_bg_palette(i, i);
+            }
         } else {
             palette.set_obj_palette(i, i - NUM_BG_PALETTE);
         }
@@ -27,5 +31,5 @@ int main(void) {
 
     load_palette();
 
-    Scene::main_loop(info_scene);
+    Scene::main_loop(title_scene);
 }

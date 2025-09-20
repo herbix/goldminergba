@@ -7,8 +7,9 @@
 #define PALETTE_SHOP       1
 #define PALETTE_SHOP_DESC  2
 #define PALETTE_INFO_BOARD 3
-#define PALETTE_BG         4 // 4-15
-#define NUM_BG_PALETTE    16
+#define PALETTE_BG         4  // 4-15
+#define PALETTE_TITLE      16 // 16-27
+#define NUM_BG_PALETTE     28
 
 #define PALETTE_WHEEL 0
 #define PALETTE_MINER 1
@@ -50,13 +51,15 @@
 #define SHOP_ITEM_BONE_BOOK       4
 #define SHOP_ITEM_DIAMOND_POLISH  5
 
-INLINE s16 lerp_d4(s16 s, s16 t) {
-    s16 d = t - s;
-    s16 step = d / 4;
+template<typename T>
+INLINE T lerp_d4(T s, T t) {
+    bool t_larger = t > s;
+    T d = t_larger ? t - s : s - t;
+    T step = d / 4;
     if (step == 0 && d != 0) {
-        step = d > 0 ? 1 : -1;
+        step = 1;
     }
-    return s + step;
+    return t_larger ? s + step : s - step;
 }
 
 #endif

@@ -110,6 +110,7 @@ class GameScene : public Scene {
         Player player;
         TimerSet timer_set;
         bool exiting_game = false;
+        bool paused = false;
 };
 
 #endif
