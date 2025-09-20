@@ -1,5 +1,0 @@
-input=info_bg.png
-palette=info_bg_palette.png
-paletteOffset=112
-type=tileset
-bpp=8

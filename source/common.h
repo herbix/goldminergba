@@ -3,16 +3,12 @@
 
 #include <tonc_types.h>
 
-#define PALETTE_BG_1      0
-#define PALETTE_BG_2      1
-#define PALETTE_BG_3      2
-#define PALETTE_BG_4      3
-#define PALETTE_TOP_PANEL 4
-#define PALETTE_SHOP      5
-#define PALETTE_SHOP_DESC 6
-#define PALETTE_INFO_BG   7 // 7,8,9,10
-#define PALETTE_INFO_BOARD 11
-#define NUM_BG_PALETTE    12
+#define PALETTE_TOP_PANEL  0
+#define PALETTE_SHOP       1
+#define PALETTE_SHOP_DESC  2
+#define PALETTE_INFO_BOARD 3
+#define PALETTE_BG         4 // 4-15
+#define NUM_BG_PALETTE    16
 
 #define PALETTE_WHEEL 0
 #define PALETTE_MINER 1
@@ -41,6 +37,9 @@
 
 #define FONT_COLOR_GREEN  10
 #define FONT_COLOR_RED    9
+
+#define INFO_SCENE_BOARD_COLOR 54
+#define INFO_SCENE_TEXT_COLOR  INFO_SCENE_BOARD_COLOR + 2
 
 #define ITEM_WEIGHT(w) Fixed::from_FIXED(float2fx((w) * 0.5))
 

@@ -2,5 +2,5 @@ input=info_board_text.png
 palette=info_board_palette.png
 paletteIndex=0
 bpp=8
-paletteOffset=176
-remapPalette.176=0
+paletteOffset=48
+remapPalette.48=0

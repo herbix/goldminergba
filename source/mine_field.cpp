@@ -1,44 +1,23 @@
 #include "game_scene.h"
 #include "infra/vram_manager.h"
-#include "bg1_png_bin.h"
-#include "bg2_png_bin.h"
-#include "bg3_png_bin.h"
-#include "bg4_png_bin.h"
+#include "bg_png_bin.h"
 #include "item_anim_bin.h"
 #include "pig_png_bin.h"
 #include "game_state.h"
-
-struct bg_tileset_data {
-    TileSetData tile_set;
-    u8 palette;
-};
-
-static struct bg_tileset_data get_bg_image_data(u16 level) {
-    switch (((level - 1) / 2) % 4) {
-        default:
-        case 0:
-            return { TileSetData(bg1_png_bin), PALETTE_BG_1 };
-        case 1:
-            return { TileSetData(bg2_png_bin), PALETTE_BG_2 };
-        case 2:
-            return { TileSetData(bg3_png_bin), PALETTE_BG_3 };
-        case 3:
-            return { TileSetData(bg4_png_bin), PALETTE_BG_4 };
-    }
-}
 
 MineField::MineField(Scene &scene)
     : Container(scene), field_bg(3) {
 }
 
 void MineField::enter() {
-    struct bg_tileset_data bg_data = get_bg_image_data(game_state.level);
-    VramSurface &bg_surface = vram_manager.allocate_surface(0, 30, 18);
-    bg_surface.draw_tile_set(bg_data.tile_set);
+    TileSetData bg_tileset(bg_png_bin);
+    u8 bg_id = ((game_state.level - 1) / 2) % 4;
+    VramSurface &bg_surface = vram_manager.allocate_surface(0, 30, 18, true);
+    bg_surface.draw_tile_set(bg_tileset, 18 * 30 * bg_id, 0, 0, 30, 18);
 
     VramScreenBlockRegular &bg_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_32x32);
     bg_screen_block.clear();
-    bg_screen_block.put_surface(bg_surface, bg_data.palette, 0, 0, 0, 0, 30, 18);
+    bg_screen_block.put_surface(bg_surface, PALETTE_BG, 0, 0, 0, 0, 30, 18);
 
     field_bg.set_offset(0, -16);
     field_bg.set_screen_block(bg_screen_block, bg_surface, 3);

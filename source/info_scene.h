@@ -10,7 +10,6 @@ class InfoScene : public Scene {
         InfoScene();
         void enter() override;
         void exit() override;
-        void draw() override;
         enum {
             START_GAME = 0,
             SUCCESS = 1,

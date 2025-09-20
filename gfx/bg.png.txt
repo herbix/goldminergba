@@ -1,0 +1,5 @@
+input=bg.png
+palette=bgpalette.png
+type=tileset
+bpp=8
+paletteOffset=64

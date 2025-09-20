@@ -1,4 +1,0 @@
-input=bg1.png
-palette=bgpalette.png
-paletteIndex=0
-type=tileset
