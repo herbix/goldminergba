@@ -235,7 +235,7 @@ void Player::do_collect_effect() {
     SpriteRegular *sprite = new SpriteRegular(scene, 32, 16, PALETTE_TEXT);
     u8 target_x, target_y;
     bool is_strength;
-    add(sprite);
+    add_defered(sprite);
 
     sprite->set_priority(2);
     sprite->get_surface().clear();
@@ -269,7 +269,7 @@ void Player::do_collect_effect() {
             direct_sound_player.play(SoundData(sound_ding_bin, sound_ding_bin_size));
             player_sprite_timer = 0;
         }, [this, sprite]() {
-            remove_delete_defered(sprite);
+            remove_delete(sprite);
         });
 }
 
@@ -312,7 +312,7 @@ void Player::throw_dynamite() {
             explosion_sprite->set_visible(true);
             direct_sound_player.play(SoundData(sound_explode_bin, sound_explode_bin_size));
         }, [this, dynamite_sprite]() {
-            remove_delete_defered(dynamite_sprite);
+            remove_delete(dynamite_sprite);
         })
         .then(15, [this, explosion_sprite, explosion_data](u16 d, u16 md) {
             explosion_sprite->set_frame((md - d) * explosion_data.data.frame_num / md);
@@ -325,6 +325,6 @@ void Player::throw_dynamite() {
         }, [this, explosion_sprite]() {
             state = DRAG;
         }, [this, explosion_sprite]() {
-            remove_delete_defered(explosion_sprite);
+            remove_delete(explosion_sprite);
         });
 }
