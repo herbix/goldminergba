@@ -1,6 +1,6 @@
 # 黄金矿工GBA (Gold Miner GBA)
 
-需要安装 devkitPro 后用 make 命令编译。
+需要安装 devkitPro 和 Java 后用 make 命令编译。
 
 部分素材来自于原版Flash游戏。
 
