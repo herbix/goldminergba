@@ -1,0 +1,155 @@
+{ "frames": {
+   "HookLeft-0": {
+    "frame": { "x": 0, "y": 0, "w": 7, "h": 6 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 1, "y": 2, "w": 7, "h": 6 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-1": {
+    "frame": { "x": 13, "y": 7, "w": 7, "h": 5 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 1, "y": 3, "w": 7, "h": 5 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-2": {
+    "frame": { "x": 8, "y": 12, "w": 7, "h": 4 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 1, "y": 4, "w": 7, "h": 4 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-3": {
+    "frame": { "x": 24, "y": 13, "w": 7, "h": 4 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 1, "y": 5, "w": 7, "h": 4 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-4": {
+    "frame": { "x": 0, "y": 12, "w": 8, "h": 4 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 0, "y": 5, "w": 8, "h": 4 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-5": {
+    "frame": { "x": 15, "y": 15, "w": 7, "h": 4 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 1, "y": 6, "w": 7, "h": 4 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-6": {
+    "frame": { "x": 7, "y": 0, "w": 7, "h": 6 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 1, "y": 6, "w": 7, "h": 6 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-7": {
+    "frame": { "x": 26, "y": 0, "w": 6, "h": 6 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 2, "y": 7, "w": 6, "h": 6 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-8": {
+    "frame": { "x": 14, "y": 0, "w": 6, "h": 7 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 2, "y": 7, "w": 6, "h": 7 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-9": {
+    "frame": { "x": 26, "y": 6, "w": 5, "h": 7 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 3, "y": 7, "w": 5, "h": 7 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-10": {
+    "frame": { "x": 0, "y": 16, "w": 4, "h": 7 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 4, "y": 7, "w": 4, "h": 7 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-11": {
+    "frame": { "x": 4, "y": 16, "w": 4, "h": 7 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 5, "y": 7, "w": 4, "h": 7 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-12": {
+    "frame": { "x": 20, "y": 7, "w": 4, "h": 8 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 5, "y": 7, "w": 4, "h": 8 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-13": {
+    "frame": { "x": 8, "y": 16, "w": 4, "h": 7 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 6, "y": 7, "w": 4, "h": 7 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-14": {
+    "frame": { "x": 20, "y": 0, "w": 6, "h": 7 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 6, "y": 7, "w": 6, "h": 7 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-15": {
+    "frame": { "x": 7, "y": 6, "w": 6, "h": 6 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 7, "y": 7, "w": 6, "h": 6 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   },
+   "HookLeft-16": {
+    "frame": { "x": 0, "y": 6, "w": 7, "h": 6 },
+    "rotated": false,
+    "trimmed": true,
+    "spriteSourceSize": { "x": 7, "y": 7, "w": 7, "h": 6 },
+    "sourceSize": { "w": 16, "h": 16 },
+    "duration": 100
+   }
+ },
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.x-dev",
+  "image": "hook_anim.png",
+  "format": "RGBA8888",
+  "size": { "w": 32, "h": 23 },
+  "scale": "1",
+  "frameTags": [
+   { "name": "Tag", "from": 0, "to": 16, "direction": "pingpong", "color": "#000000ff" }
+  ],
+  "layers": [
+   { "name": "HookLeft", "opacity": 255, "blendMode": "normal" }
+  ],
+  "slices": [
+  ]
+ }
+}

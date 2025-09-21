@@ -1,4 +1,5 @@
 #include "game_state.h"
+#include <tonc_memmap.h>
 
 static const u32 money_targets[] = {
     0, 650, 1195, 2010, 3095, 4450, 6075, 7970, 10135, 12570, 15275,
@@ -24,6 +25,8 @@ GameState game_state = {
     .bone_collector_book = false,
     .diamond_polish = false,
 };
+
+SaveState save_state;
 
 void GameState::reset() {
     money = 0;
@@ -52,4 +55,25 @@ void GameState::enter_shop() {
     rock_collector_book = false;
     bone_collector_book = false;
     diamond_polish = false;
+}
+
+void SaveState::load() {
+    u8 *ptr = (u8*)this;
+    for (u32 i = 0; i < sizeof(SaveState); i++) {
+        ptr[i] = sram_mem[i];
+    }
+    if (magic != 0x454E494D) { // "MINE"
+        magic = 0x454E494D;
+        max_money = 0;
+        max_level = 1;
+        save();
+        return;
+    }
+}
+
+void SaveState::save() const {
+    u8 *ptr = (u8*)this;
+    for (u32 i = 0; i < sizeof(SaveState); i++) {
+        sram_mem[i] = ptr[i];
+    }
 }

@@ -1,3 +1,0 @@
-input=hook.png
-palette=source/minerpalette.png
-paletteIndex=0

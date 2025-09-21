@@ -42,7 +42,7 @@
 #define INFO_SCENE_BOARD_COLOR 54
 #define INFO_SCENE_TEXT_COLOR  INFO_SCENE_BOARD_COLOR + 2
 
-#define ITEM_WEIGHT(w) Fixed::from_FIXED(float2fx((w) * 0.5))
+#define ITEM_WEIGHT(w) Fixed::from_FIXED(float2fx((w) * 0.6))
 
 #define SHOP_ITEM_DYNAMITE        0
 #define SHOP_ITEM_STRENGTH_TONIC  1

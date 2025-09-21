@@ -70,7 +70,8 @@ class Player : public Container {
         MineField &mine_field;
         TimerSet &timer_set;
         AnimSpriteV2 *player_sprite = nullptr;
-        SpriteAffine *hook_sprite = nullptr;
+        AnimSpriteV2 *hook_sprite_left = nullptr;
+        AnimSpriteV2 *hook_sprite_right = nullptr;
         ObjAffine rope_affine = nullptr;
         VramSurface *rope_surface = nullptr;
         SpriteAffine *rope_head_sprite = nullptr;
@@ -103,13 +104,14 @@ class GameScene : public Scene {
         void exit() override;
         void draw() override;
         void update() override;
-        bool is_exiting_game() const { return exiting_game; }
+        bool is_exiting_game_scene() const { return exiting_game_scene; }
     private:
+        void exit_level();
         TopPanel top_panel;
         MineField mine_field;
         Player player;
         TimerSet timer_set;
-        bool exiting_game = false;
+        bool exiting_game_scene = false;
         bool paused = false;
 };
 

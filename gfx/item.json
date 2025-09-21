@@ -40,7 +40,7 @@
     "duration": 100
    },
    "Gold8-0": {
-    "frame": { "x": 84, "y": 31, "w": 8, "h": 7 },
+    "frame": { "x": 78, "y": 31, "w": 8, "h": 7 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 56, "y": 16, "w": 8, "h": 7 },
@@ -80,15 +80,15 @@
     "duration": 100
    },
    "Diamond-0": {
-    "frame": { "x": 45, "y": 31, "w": 9, "h": 8 },
+    "frame": { "x": 51, "y": 31, "w": 7, "h": 6 },
     "rotated": false,
     "trimmed": true,
-    "spriteSourceSize": { "x": 24, "y": 40, "w": 9, "h": 8 },
+    "spriteSourceSize": { "x": 24, "y": 40, "w": 7, "h": 6 },
     "sourceSize": { "w": 128, "h": 64 },
     "duration": 100
    },
    "Bomb-0": {
-    "frame": { "x": 78, "y": 31, "w": 6, "h": 11 },
+    "frame": { "x": 45, "y": 31, "w": 6, "h": 11 },
     "rotated": false,
     "trimmed": true,
     "spriteSourceSize": { "x": 56, "y": 48, "w": 6, "h": 11 },

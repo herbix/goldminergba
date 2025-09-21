@@ -1,0 +1,5 @@
+img=hook_anim.png
+anim=hook_anim.json
+palette=source/minerpalette.png
+paletteIndex=0
+type=animv2

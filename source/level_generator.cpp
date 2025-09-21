@@ -49,9 +49,9 @@ static struct Item::item_info item_infos[] = {
     { ITEM_WEIGHT(1.25),  20, 12, 12,  0,  0, PALETTE_ITEM2, Item::CIRCLE,    Item::BONE,    Item::BAD }, // Skull
     { ITEM_WEIGHT(1.43),   7, 11,  7,  0, -1, PALETTE_ITEM2, Item::RECTANGLE, Item::BONE,    Item::BAD }, // Bone
     { ITEM_WEIGHT(0.90),   1, 15, 16,  0, -1, PALETTE_ITEM2, Item::RECTANGLE, Item::OTHER,   Item::NONE }, // TNT
-    { ITEM_WEIGHT(1.25), 600,  9,  8,  0,  0, PALETTE_ITEM3, Item::CIRCLE,    Item::DIAMOND, Item::GOOD }, // Diamond
+    { ITEM_WEIGHT(1.25), 600,  7,  6,  0,  0, PALETTE_ITEM3, Item::CIRCLE,    Item::DIAMOND, Item::GOOD }, // Diamond
     { ITEM_WEIGHT(0.90),   2, 12,  9, -1, -1, PALETTE_ITEM3, Item::RECTANGLE, Item::OTHER,   Item::BAD }, // Pig
-    { ITEM_WEIGHT(0.90), 602, 12,  9, -1, -1, PALETTE_ITEM3, Item::RECTANGLE, Item::DIAMOND, Item::GOOD }, // Pig with diamond
+    { ITEM_WEIGHT(1.25), 602, 12,  9, -1, -1, PALETTE_ITEM3, Item::RECTANGLE, Item::DIAMOND, Item::GOOD }, // Pig with diamond
 };
 
 void MineField::generate_level(u16 level) {
@@ -334,9 +334,9 @@ static void generate_level_5(std::vector<generator_item_info> &gen_items) {
     put_item_in_rect(gen_items, ITEM_GOLD_8, 16, 50, 224, 100);
     put_item_in_rect(gen_items, ITEM_GOLD_8, 16, 50, 224, 100);
 
+    put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 80, 130);
     put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 224, 130);
-    put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 224, 130);
-    put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 224, 130);
+    put_item_in_rect(gen_items, ITEM_DIAMOND, 160, 100, 224, 130);
     if (additional_diamond) {
         put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 224, 130);
     }
@@ -346,8 +346,8 @@ static void generate_level_6(std::vector<generator_item_info> &gen_items) {
     // 1 gold25, 3 gold14, 3 rocks1, 3 rocks2, 7 gold8, 1 bag, 4 pig with diamond
     put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 60, 146, 144);
     put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 60, 146, 144);
-    put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 60, 146, 144);
-    put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 60, 146, 144);
+    put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 100, 146, 144);
+    put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 100, 146, 144);
     
     put_item_in_rect(gen_items, ITEM_GOLD_25, 16, 130, 224, 144);
     
@@ -421,14 +421,14 @@ static void generate_level_8(std::vector<generator_item_info> &gen_items) {
             put_item_in_rect(gen_items, ITEM_ROCK_2, 16, 60, 224, 120);
         }
 
-        put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 224, 144);
-        put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 224, 144);
-        put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 224, 144);
-        put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 224, 144);
+        put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 100, 80, 144);
+        put_item_in_rect(gen_items, ITEM_DIAMOND, 160, 100, 224, 144);
+        put_item_in_rect(gen_items, ITEM_DIAMOND, 160, 120, 224, 144);
+        put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 120, 80, 144);
         
     } else {
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 60, 146, 144);
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 60, 146, 144);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 80, 146, 144);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 80, 146, 144);
         put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 94, 60, 146, 144);
 
         put_item_in_rect(gen_items, ITEM_BAG, 16, 60, 224, 144);
@@ -441,7 +441,11 @@ static void generate_level_8(std::vector<generator_item_info> &gen_items) {
         put_item_in_rect(gen_items, ITEM_TNT, 16, 60, 224, 140);
 
         for (u8 i = 0; i < 8; i++) {
-            put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 50, 224, 140);
+            if (i % 2 == 0) {
+                put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 50 + i * 8, 80, 140);
+            } else {
+                put_item_in_rect(gen_items, ITEM_DIAMOND, 160, 50 + i * 8, 224, 140);
+            }
         }
     }
 }
@@ -454,12 +458,12 @@ static void generate_level_9(std::vector<generator_item_info> &gen_items) {
         
         put_item_in_rect(gen_items, ITEM_BAG, 100, 120, 144, 144);
 
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 70, 200, 144, 40);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 70, 200, 144, 40);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 70, 200, 144, 40);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 70, 200, 144, 40);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 70, 200, 144, 40);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 70, 200, 144, 40);
         put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 50, 50, 200, 144, 40);
 
         put_item_in_rect(gen_items, ITEM_PIG, 40, 50, 200, 144, 40);
@@ -499,7 +503,11 @@ static void generate_level_9(std::vector<generator_item_info> &gen_items) {
         put_item_in_rect(gen_items, ITEM_GOLD_8, 16, 50, 224, 100);
 
         for (u8 i = 0; i < 7; i++) {
-            put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 70, 224, 140);
+            if (i % 2 == 0) {
+                put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 70 + i * 8, 80, 140);
+            } else {
+                put_item_in_rect(gen_items, ITEM_DIAMOND, 160, 70 + i * 8, 224, 140);
+            }
         }
     }
 }
@@ -542,8 +550,8 @@ static void generate_level_10(std::vector<generator_item_info> &gen_items) {
     } else {
         put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 60, 60, 200, 90, 40);
         put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 60, 60, 200, 90, 40);
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 80, 60, 200, 120, 40);
-        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 80, 60, 200, 120, 40);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 80, 90, 200, 120, 40);
+        put_item_in_rect(gen_items, ITEM_PIG_DIAMOND, 80, 90, 200, 120, 40);
 
         put_item_in_rect(gen_items, ITEM_GOLD_25, 16, 130, 224, 144);
         put_item_in_rect(gen_items, ITEM_GOLD_25, 16, 130, 224, 144);
@@ -562,7 +570,11 @@ static void generate_level_10(std::vector<generator_item_info> &gen_items) {
         put_item_in_rect(gen_items, ITEM_GOLD_8, 16, 50, 224, 100);
 
         for (u8 i = 0; i < 7; i++) {
-            put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 70, 224, 140);
+            if (i % 2 == 0) {
+                put_item_in_rect(gen_items, ITEM_DIAMOND, 16, 70 + i * 8, 80, 140);
+            } else {
+                put_item_in_rect(gen_items, ITEM_DIAMOND, 160, 70 + i * 8, 224, 140);
+            }
         }
     }
 }

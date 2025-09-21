@@ -4,6 +4,7 @@
 #include "shop.h"
 #include "info_scene.h"
 #include "title_scene.h"
+#include "game_state.h"
 
 GameScene game_scene;
 ShopScene shop_scene;
@@ -30,6 +31,7 @@ int main(void) {
     REG_DISPCNT = 0;
 
     load_palette();
+    save_state.load();
 
     Scene::main_loop(title_scene);
 }

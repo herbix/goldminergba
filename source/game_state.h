@@ -22,6 +22,16 @@ class GameState {
         void enter_shop();
 };
 
+class SaveState {
+    public:
+        u32 magic; // MINE
+        u32 max_money;
+        u16 max_level;
+        void load();
+        void save() const;
+};
+
 extern GameState game_state;
+extern SaveState save_state;
 
 #endif

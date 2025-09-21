@@ -3,7 +3,6 @@
 #include "game_scene.h"
 #include "game_state.h"
 #include "miner_png_bin.h"
-#include "hook_png_bin.h"
 #include "item_anim_bin.h"
 #include "explosion_small_png_bin.h"
 #include "sound_throw_bin.h"
@@ -11,6 +10,7 @@
 #include "sound_collect_bin.h"
 #include "sound_ding_bin.h"
 #include "sound_explode_bin.h"
+#include "hook_anim_png_bin.h"
 #include <cstdlib>
 
 Player::Player(Scene &scene, TimerSet &timer_set, MineField &mine_field)
@@ -26,11 +26,14 @@ void Player::enter() {
     player_sprite->set_priority(3);
     player_sprite->set_visible(true);
 
-    ImageData hook_image(hook_png_bin);
-    add(hook_sprite = new SpriteAffine(scene, 16, 16, PALETTE_WHEEL));
-    hook_sprite->set_priority(2);
-    hook_sprite->set_image(hook_image, 0, 8, 0, 0, 16, 16);
-    hook_sprite->set_visible(true);
+    AnimDataV2 hook_anim(hook_anim_png_bin);
+    add(hook_sprite_left = new AnimSpriteV2(scene, hook_anim, {PALETTE_WHEEL}));
+    hook_sprite_left->set_priority(2);
+    hook_sprite_left->set_visible(true);
+    add(hook_sprite_right = new AnimSpriteV2(scene, hook_anim, {PALETTE_WHEEL}));
+    hook_sprite_right->set_priority(3);
+    hook_sprite_right->set_visible(true);
+    hook_sprite_right->set_flip(true, false);
 
     rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 2, 2);
     rope_surface->clear();
@@ -49,7 +52,8 @@ void Player::enter() {
 
 void Player::exit() {
     remove_delete_setnull(player_sprite);
-    remove_delete_setnull(hook_sprite);
+    remove_delete_setnull(hook_sprite_left);
+    remove_delete_setnull(hook_sprite_right);
     remove_delete_setnull(rope_head_sprite);
     for (SpriteAffine *rope_sprite : rope_sprites) {
         remove_delete(rope_sprite);
@@ -72,7 +76,7 @@ void Player::draw() {
 
 void Player::update() {
     GameScene &game_scene = static_cast<GameScene&>(scene);
-    if (game_scene.is_exiting_game()) {
+    if (game_scene.is_exiting_game_scene()) {
         Container::update();
         return;
     }
@@ -90,12 +94,18 @@ void Player::update() {
 }
 
 void Player::update_rope_and_hook(Fixed swing_angle, Fixed sin_angle, Fixed cos_angle) {
-    Matrix22 matrix;
-    matrix.rotate(swing_angle);
-    hook_sprite->set_affine_matrix(matrix);
-    hook_sprite->set_center_position(ROPE_POS(rope_length + 8));
+    hook_sprite_left->set_position(ROPE_POS_X(rope_length + 1) - 8, ROPE_POS_Y(rope_length + 1) - 8);
+    hook_sprite_right->set_position(hook_sprite_left->get_x() - 1, hook_sprite_left->get_y());
+    Fixed hook_left_frame = (swing_angle + 95.625f) / 11.25f;
+    u16 swing_frame = s32(hook_left_frame);
+    u16 frame_offset = (state == DRAG || state == COLLECT) && draging_item != nullptr ?
+        (draging_item->get_collision_zone().get_width() > 10 ? 1 : 2) : 0;
+    hook_sprite_left->set_frame(swing_frame + frame_offset);
+    hook_sprite_right->set_frame(16 - swing_frame + frame_offset);
+    hook_sprite_left->set_priority(swing_frame <= 8 ? 2 : 3);
+    hook_sprite_right->set_priority(swing_frame <= 8 ? 3 : 2);
 
-    matrix.reset();
+    Matrix22 matrix;
     matrix.scale(1, 2);
     matrix.rotate(swing_angle);
     u16 rope_length_remaining, rope_index;
@@ -132,7 +142,7 @@ void Player::update_rope_and_hook(Fixed swing_angle, Fixed sin_angle, Fixed cos_
 void Player::update_player_state(Fixed sin_angle, Fixed cos_angle) {
     switch (state) {
         case SWING: {
-            if (key_hit(KEY_DOWN)) {
+            if (key_hit(KEY_DOWN) || key_hit(KEY_A)) {
                 player_sprite_timer = 30;
                 state = THROW;
                 direct_sound_player.play(SoundData(sound_throw_bin, sound_throw_bin_size));
@@ -146,7 +156,7 @@ void Player::update_player_state(Fixed sin_angle, Fixed cos_angle) {
         }
         case THROW: {
             CollisionZone hook_zone;
-            hook_zone.set_size_circle(9);
+            hook_zone.set_size_circle(7);
             hook_zone.set_position(ROPE_POS_X(rope_length + 1) - 4, ROPE_POS_Y(rope_length + 1) - 4);
 
             Item *item = mine_field.get_intersecting_item(hook_zone);
@@ -189,7 +199,7 @@ void Player::update_player_state(Fixed sin_angle, Fixed cos_angle) {
 
             if (draging_item != nullptr) {
                 u16 size = max(draging_item->info.width, draging_item->info.height);
-                draging_item->set_center_position(ROPE_POS(rope_length + 6 + size / 2));
+                draging_item->set_center_position(ROPE_POS(rope_length + 3 + size / 2));
             }
 
             rope_length -= dragging_speed;
@@ -205,7 +215,7 @@ void Player::update_player_state(Fixed sin_angle, Fixed cos_angle) {
                 }
             }
 
-            if (key_hit(KEY_UP) && draging_item != nullptr && game_state.num_dynamite > 0) {
+            if ((key_hit(KEY_UP) || key_hit(KEY_B)) && draging_item != nullptr && game_state.num_dynamite > 0) {
                 state = THROW_DYNAMITE;
                 throw_dynamite();
             }
