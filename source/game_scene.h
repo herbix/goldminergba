@@ -13,7 +13,7 @@
 
 class TopPanel : public Container {
     public:
-        TopPanel(Scene &scene);
+        TopPanel();
         void enter() override;
         void exit() override;
         void draw() override;
@@ -33,7 +33,7 @@ class TopPanel : public Container {
 
 class MineField : public Container {
     public:
-        MineField(Scene &scene);
+        MineField();
         void enter() override;
         void exit() override;
         void draw() override;
@@ -51,6 +51,8 @@ class MineField : public Container {
         friend class LevelGenerator;
 };
 
+class GameScene;
+
 class Player : public Container {
     public:
         enum player_state {
@@ -60,15 +62,14 @@ class Player : public Container {
             COLLECT = 3,
             THROW_DYNAMITE = 4,
         };
-        Player(Scene &scene, TimerSet &timer_set, MineField &mine_field);
+        Player(GameScene &game_scene);
         void enter() override;
         void exit() override;
         void draw() override;
         void update() override;
         player_state get_state() const { return state; }
     private:
-        MineField &mine_field;
-        TimerSet &timer_set;
+        GameScene &game_scene;
         AnimSpriteV2 *player_sprite = nullptr;
         AnimSpriteV2 *hook_sprite_left = nullptr;
         AnimSpriteV2 *hook_sprite_right = nullptr;
@@ -105,6 +106,8 @@ class GameScene : public Scene {
         void draw() override;
         void update() override;
         bool is_exiting_game_scene() const { return exiting_game_scene; }
+        TimerSet& get_timer_set() { return timer_set; }
+        MineField& get_mine_field() { return mine_field; }
     private:
         void exit_level();
         TopPanel top_panel;

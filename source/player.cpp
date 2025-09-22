@@ -13,24 +13,24 @@
 #include "hook_anim_png_bin.h"
 #include <cstdlib>
 
-Player::Player(Scene &scene, TimerSet &timer_set, MineField &mine_field)
-    : Container(scene), mine_field(mine_field), timer_set(timer_set), state(SWING) {
+Player::Player(GameScene &game_scene)
+    : Container(), game_scene(game_scene), state(SWING) {
 }
 
 void Player::enter() {
     Container::enter();
 
     AnimDataV2 miner(miner_png_bin);
-    add(player_sprite = new AnimSpriteV2(scene, miner, {PALETTE_WHEEL, PALETTE_MINER, PALETTE_ITEM2}));
+    add(player_sprite = new AnimSpriteV2(miner, {PALETTE_WHEEL, PALETTE_MINER, PALETTE_ITEM2}));
     player_sprite->set_position(114, 6);
     player_sprite->set_priority(3);
     player_sprite->set_visible(true);
 
     AnimDataV2 hook_anim(hook_anim_png_bin);
-    add(hook_sprite_left = new AnimSpriteV2(scene, hook_anim, {PALETTE_WHEEL}));
+    add(hook_sprite_left = new AnimSpriteV2(hook_anim, {PALETTE_WHEEL}));
     hook_sprite_left->set_priority(2);
     hook_sprite_left->set_visible(true);
-    add(hook_sprite_right = new AnimSpriteV2(scene, hook_anim, {PALETTE_WHEEL}));
+    add(hook_sprite_right = new AnimSpriteV2(hook_anim, {PALETTE_WHEEL}));
     hook_sprite_right->set_priority(3);
     hook_sprite_right->set_visible(true);
     hook_sprite_right->set_flip(true, false);
@@ -38,7 +38,7 @@ void Player::enter() {
     rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 2, 2);
     rope_surface->clear();
     rope_surface->fill(7, 0, 1, 16, 14);
-    add(rope_head_sprite = new SpriteAffine(scene, *rope_surface, PALETTE_WHEEL));
+    add(rope_head_sprite = new SpriteAffine(*rope_surface, PALETTE_WHEEL));
     rope_head_sprite->set_priority(2);
 
     rope_affine = vram_sprite_manager.allocate_affine_matrix();
@@ -59,7 +59,7 @@ void Player::exit() {
         remove_delete(rope_sprite);
     }
     rope_sprites.clear();
-    delete rope_surface;
+    rope_surface = nullptr;
     rope_affine = nullptr;
 
     Container::exit();
@@ -75,7 +75,6 @@ void Player::draw() {
 #define ROPE_POS(length) ROPE_POS_X(length), ROPE_POS_Y(length)
 
 void Player::update() {
-    GameScene &game_scene = static_cast<GameScene&>(scene);
     if (game_scene.is_exiting_game_scene()) {
         Container::update();
         return;
@@ -111,8 +110,8 @@ void Player::update_rope_and_hook(Fixed swing_angle, Fixed sin_angle, Fixed cos_
     u16 rope_length_remaining, rope_index;
     for (rope_length_remaining = s32(rope_length), rope_index = 0; rope_length_remaining > 32; rope_length_remaining -= 32, rope_index++) {
         if (rope_index >= rope_sprites.size()) {
-            SpriteAffine *rope_sprite = new SpriteAffine(scene, *rope_surface, PALETTE_WHEEL, rope_affine);
-            add_defered(rope_sprite);
+            SpriteAffine *rope_sprite = new SpriteAffine(*rope_surface, PALETTE_WHEEL, rope_affine);
+            add(rope_sprite);
             rope_sprite->set_priority(2);
             rope_sprites.push_back(rope_sprite);
         }
@@ -125,7 +124,7 @@ void Player::update_rope_and_hook(Fixed swing_angle, Fixed sin_angle, Fixed cos_
 
     u16 used_rope_sprite_index = rope_index;
     for (; rope_index < rope_sprites.size(); rope_index++) {
-        remove_delete_defered(rope_sprites[rope_index]);
+        remove_delete(rope_sprites[rope_index]);
     }
     rope_sprites.resize(used_rope_sprite_index);
     
@@ -159,7 +158,7 @@ void Player::update_player_state(Fixed sin_angle, Fixed cos_angle) {
             hook_zone.set_size_circle(7);
             hook_zone.set_position(ROPE_POS_X(rope_length + 1) - 4, ROPE_POS_Y(rope_length + 1) - 4);
 
-            Item *item = mine_field.get_intersecting_item(hook_zone);
+            Item *item = game_scene.get_mine_field().get_intersecting_item(hook_zone);
             if (item != nullptr) {
                 state = DRAG;
                 draging_item = item;
@@ -232,10 +231,10 @@ void Player::update_player_state(Fixed sin_angle, Fixed cos_angle) {
 #undef ROPE_POS_Y
 
 void Player::do_collect_effect() {
-    SpriteRegular *sprite = new SpriteRegular(scene, 32, 16, PALETTE_TEXT);
+    SpriteRegular *sprite = new SpriteRegular(32, 16, PALETTE_TEXT);
     u8 target_x, target_y;
     bool is_strength;
-    add_defered(sprite);
+    add(sprite);
 
     sprite->set_priority(2);
     sprite->get_surface().clear();
@@ -246,7 +245,7 @@ void Player::do_collect_effect() {
     u8 mid_x = (start_x + target_x) / 2;
     u8 mid_y = (start_y + target_y) / 2;
     
-    timer_set
+    game_scene.get_timer_set()
         .add_timer(15, [this, is_strength, sprite, start_x, start_y, mid_x, mid_y](u16 d, u16 md) {
             sprite->set_position((start_x * d + mid_x * (md - d)) / md, (start_y * d + mid_y * (md - d)) / md);
             if (is_strength) {
@@ -262,7 +261,7 @@ void Player::do_collect_effect() {
             sprite->set_position((mid_x * d + target_x * (md - d)) / md, (mid_y * d + target_y * (md - d)) / md);
         }, [this, sprite]() {
             draging_item->complete_collect();
-            mine_field.remove_delete(draging_item);
+            game_scene.get_mine_field().remove_delete(draging_item);
             draging_item = nullptr;
             state = SWING;
             rope_swing_timer = rand() % ROPE_SWING_TIMER_MAX;
@@ -276,8 +275,8 @@ void Player::do_collect_effect() {
 void Player::throw_dynamite() {
     game_state.num_dynamite--;
 
-    SpriteRegular *dynamite_sprite = new SpriteRegular(scene, 16, 16, PALETTE_ITEM2);
-    add_defered(dynamite_sprite);
+    SpriteRegular *dynamite_sprite = new SpriteRegular(16, 16, PALETTE_ITEM2);
+    add(dynamite_sprite);
     AnimData item_image(item_anim_bin);
     auto &img = item_image.get_img_frame(ITEM_IMG_DYNAMITE, 0);
     dynamite_sprite->set_image(item_image.img_data, img.x, img.y, img.width, img.height);
@@ -286,8 +285,8 @@ void Player::throw_dynamite() {
     dynamite_sprite->set_visible(false);
 
     AnimDataV2 explosion_data(explosion_small_png_bin);
-    AnimSpriteV2 *explosion_sprite = new AnimSpriteV2(scene, explosion_data, {PALETTE_ITEM1});
-    add_defered(explosion_sprite);
+    AnimSpriteV2 *explosion_sprite = new AnimSpriteV2(explosion_data, {PALETTE_ITEM1});
+    add(explosion_sprite);
     explosion_sprite->set_visible(false);
     explosion_sprite->set_priority(2);
     explosion_sprite->set_position(draging_item->get_collision_zone().get_center_x() - explosion_data.data.width / 2,
@@ -295,7 +294,7 @@ void Player::throw_dynamite() {
 
     u8 target_x = draging_item->get_collision_zone().get_center_x() - img.width / 2;
     u8 target_y = draging_item->get_collision_zone().get_center_y() - img.height / 2;
-    timer_set
+    game_scene.get_timer_set()
         .add_timer(6, [this](u16 d, u16 md) {
             player_sprite_timer = 50 + (md - d - 1) * 5;
         })
@@ -318,7 +317,7 @@ void Player::throw_dynamite() {
             explosion_sprite->set_frame((md - d) * explosion_data.data.frame_num / md);
             if (d == 7 && draging_item != nullptr) {
                 draging_item->on_exploded();
-                mine_field.remove_delete(draging_item);
+                game_scene.get_mine_field().remove_delete(draging_item);
                 draging_item = nullptr;
                 dragging_speed = 2;
             }

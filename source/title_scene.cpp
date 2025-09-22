@@ -8,7 +8,7 @@
 
 extern InfoScene info_scene;
 
-TitleScene::TitleScene() : Scene(), title_bg(3), timer_set(scene) {
+TitleScene::TitleScene() : Scene(), title_bg(3), timer_set() {
     add(&timer_set);
 }
 

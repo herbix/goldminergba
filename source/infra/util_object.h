@@ -21,7 +21,7 @@ class TimerSet : public Object {
                 std::function<void()> on_timeout = nullptr,
                 std::function<void()> on_end = nullptr);
         };
-        TimerSet(Scene &scene) : Object(scene) {}
+        TimerSet() : Object() {}
         void update() override;
         void draw() override;
         void exit() override;

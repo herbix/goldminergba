@@ -581,11 +581,11 @@ static void generate_level_10(std::vector<generator_item_info> &gen_items) {
 
 Item* MineField::create_item(u8 item_type) {
     if (item_type == ITEM_TNT) {
-        return new TNT(scene, item_infos[item_type], *item_surfaces[item_type], *item_surfaces[ITEM_IMG_TNT_REMAINING]);
+        return new TNT(*this, item_infos[item_type], *item_surfaces[item_type], *item_surfaces[ITEM_IMG_TNT_REMAINING]);
     }
 
     if (item_type == ITEM_BAG) {
-        return new Bag(scene, item_infos[item_type], *item_surfaces[item_type]);
+        return new Bag(*this, item_infos[item_type], *item_surfaces[item_type]);
     }
 
     if (item_type >= item_surfaces.size()) {
@@ -593,10 +593,10 @@ Item* MineField::create_item(u8 item_type) {
     }
 
     Item::item_info &info = item_infos[item_type];
-    return new Item(scene, info, *item_surfaces[item_type]);
+    return new Item(*this, info, *item_surfaces[item_type]);
 }
 
 Pig* MineField::create_pig(bool has_diamond) {
     Item::item_info &info = item_infos[has_diamond ? ITEM_PIG_DIAMOND : ITEM_PIG];
-    return new Pig(scene, info, has_diamond, pig_anim_surfaces);
+    return new Pig(*this, info, has_diamond, pig_anim_surfaces);
 }

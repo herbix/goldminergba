@@ -4,15 +4,11 @@
 // VramScreenBlock
 //==================================================
 
-VramScreenBlock::VramScreenBlock(VramManager &mgr, void *base_ptr, const u32 size, const u16 size_def, const bool affine, const u8 tile_width, const u8 tile_height)
+VramScreenBlock::VramScreenBlock(void *base_ptr, const u32 size, const u16 size_def, const bool affine, const u8 tile_width, const u8 tile_height)
     : base_ptr(base_ptr), 
     sbb_id(base_ptr != nullptr ? ((u32)base_ptr - MEM_VRAM) / SBB_SIZE : 0),
     sbb_size(size / SBB_SIZE), size_def(size_def), affine(affine), tile_width(tile_width), tile_height(tile_height),
-    manager(mgr), size(size) {
-}
-
-VramScreenBlock::~VramScreenBlock() {
-    manager.deallocate_screen_block(this, base_ptr, size);
+    size(size) {
 }
 
 void VramScreenBlock::clear() {
@@ -23,8 +19,8 @@ void VramScreenBlock::clear() {
 // VramScreenBlockRegular
 //==================================================
 
-VramScreenBlockRegular::VramScreenBlockRegular(VramManager &mgr, void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height)
-    : VramScreenBlock(mgr, base_ptr, size, size_def, false, width, height) {
+VramScreenBlockRegular::VramScreenBlockRegular(void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height)
+    : VramScreenBlock(base_ptr, size, size_def, false, width, height) {
 }
 
 void VramScreenBlockRegular::clear(s16 x, s16 y, u16 w, u16 h) {
@@ -103,8 +99,8 @@ void VramScreenBlockRegular::put_tilemap(VramSurface &tileset, TileMapData &tile
 // VramScreenBlockAffine
 //==================================================
 
-VramScreenBlockAffine::VramScreenBlockAffine(VramManager &mgr, void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height)
-    : VramScreenBlock(mgr, base_ptr, size, size_def, true, width, height) {
+VramScreenBlockAffine::VramScreenBlockAffine(void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height)
+    : VramScreenBlock(base_ptr, size, size_def, true, width, height) {
 }
 
 void VramScreenBlockAffine::clear(s16 x, s16 y, u16 w, u16 h) {

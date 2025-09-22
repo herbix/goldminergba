@@ -22,7 +22,7 @@ extern GameScene game_scene;
 extern ShopScene shop_scene;
 extern TitleScene title_scene;
 
-InfoScene::InfoScene() : Scene(), info_bg(1), board_bg(2), timer_set(scene) {
+InfoScene::InfoScene() : Scene(), info_bg(1), board_bg(2), timer_set() {
     add(&timer_set);
 }
 

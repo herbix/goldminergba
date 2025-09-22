@@ -1,6 +1,6 @@
 #include <cstdlib>
-#include "item.h"
 #include "game_scene.h"
+#include "item.h"
 #include "font_png_bin.h"
 #include "pig_png_bin.h"
 #include "explosion_png_bin.h"
@@ -13,15 +13,15 @@
 #include "sound_explode_bin.h"
 #include "game_state.h"
 
-Item::Item(Scene &scene, item_info &info, VramSurface &image)
-    : Item(scene, info) {
-    sprite = new SpriteRegular(scene, image, info.palette);
+Item::Item(MineField &mine_field, item_info &info, VramSurface &image)
+    : Item(mine_field, info) {
+    sprite = new SpriteRegular(image, info.palette);
     sprite->set_visible(true);
     sprite->set_priority(3);
 }
 
-Item::Item(Scene &scene, item_info &info)
-    : Object(scene), info(info), sprite(nullptr) {
+Item::Item(MineField &mine_field, item_info &info)
+    : Object(), info(info), sprite(nullptr), mine_field(mine_field) {
     if (info.shape == RECTANGLE) {
         collision_zone.set_size_rectangle(info.width, info.height);
     } else if (info.shape == CIRCLE) {
@@ -98,12 +98,12 @@ void Item::complete_collect() {
 }
 
 void Item::on_exploded() {
-    parent->remove_delete_defered(this);
+    mine_field.remove_delete(this);
 }
 
-Pig::Pig(Scene &scene, item_info &info, bool has_diamond,  std::vector<VramSurface*> &anim_surfaces)
-    : Item(scene, info), has_diamond(has_diamond) {
-    sprite = new AnimSpriteV2SurfaceShared(scene, AnimDataV2(pig_png_bin), {PALETTE_ITEM3}, anim_surfaces);
+Pig::Pig(MineField &mine_field, item_info &info, bool has_diamond,  std::vector<VramSurface*> &anim_surfaces)
+    : Item(mine_field, info), has_diamond(has_diamond) {
+    sprite = new AnimSpriteV2SurfaceShared(AnimDataV2(pig_png_bin), {PALETTE_ITEM3}, anim_surfaces);
     sprite->set_visible(true);
     sprite->set_priority(3);
     if (has_diamond) {
@@ -170,10 +170,10 @@ void Pig::set_sprite_position(s16 x, s16 y) {
     }
 }
 
-TNT::TNT(Scene &scene, item_info &info, VramSurface &image, VramSurface &explode_image)
-    : Item(scene, info), explosion_anim_data(explosion_png_bin), explosion_sprite(nullptr),
+TNT::TNT(MineField &mine_field, item_info &info, VramSurface &image, VramSurface &explode_image)
+    : Item(mine_field, info), explosion_anim_data(explosion_png_bin), explosion_sprite(nullptr),
     exploded_image(explode_image), explode_timer(0), exploded(false), keep_remaining(true) {
-    sprite = new SpriteRegular(scene, image, info.palette);
+    sprite = new SpriteRegular(image, info.palette);
     sprite->set_visible(true);
     sprite->set_priority(3);
 }
@@ -184,7 +184,6 @@ void TNT::update() {
         explosion_sprite->update();
         explosion_sprite->set_visible(true);
         if (explode_timer == explode_timer_max / 2) {
-            MineField &mine_field = static_cast<MineField&>(*parent);
             CollisionZone explosion_zone;
             explosion_zone.set_size_circle(60);
             explosion_zone.set_center_position(explosion_center_x, explosion_center_y);
@@ -200,7 +199,7 @@ void TNT::update() {
         delete explosion_sprite;
         explosion_sprite = nullptr;
         if (!keep_remaining) {
-            parent->remove_delete_defered(this);
+            mine_field.remove_delete(this);
         }
     }
 }
@@ -231,7 +230,7 @@ void TNT::trigger_explosion(bool keep_remaining) {
     explode_timer = explode_timer_max;
     exploded = true;
 
-    explosion_sprite = new AnimSpriteV2(scene, explosion_anim_data, {PALETTE_ITEM1});
+    explosion_sprite = new AnimSpriteV2(explosion_anim_data, {PALETTE_ITEM1});
     explosion_sprite->set_visible(false);
     explosion_sprite->set_priority(2);
     explosion_sprite->set_position(collision_zone.get_center_x() - explosion_anim_data.data.width / 2,
@@ -255,8 +254,8 @@ void TNT::trigger_explosion(bool keep_remaining) {
     }
 }
 
-Bag::Bag(Scene &scene, item_info &info, VramSurface &image)
-    : Item(scene, info, image) {
+Bag::Bag(MineField &mine_field, item_info &info, VramSurface &image)
+    : Item(mine_field, info, image) {
 }
 
 void Bag::start_drag(Fixed &weight) {

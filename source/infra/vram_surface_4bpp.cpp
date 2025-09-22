@@ -8,8 +8,8 @@
 #define PIXEL_MASK ((1 << BITS_PER_PIXEL) - 1)
 #define U32S_PER_ROW (BYTES_PER_TILE / TILE_SIZE / sizeof(u32))
 
-VramSurface4Bpp::VramSurface4Bpp(VramManager& mgr, const u8 char_block_id, const u8 width, const u8 height, void *base_ptr, const u32 size)
-    : VramSurface(mgr, char_block_id, width, height, base_ptr, size, base_ptr != nullptr ? ((u32)base_ptr - (MEM_VRAM + char_block_id * CBB_SIZE)) / BYTES_PER_TILE : 0, false) {
+VramSurface4Bpp::VramSurface4Bpp(const u8 char_block_id, const u8 width, const u8 height, void *base_ptr, const u32 size)
+    : VramSurface(char_block_id, width, height, base_ptr, size, base_ptr != nullptr ? ((u32)base_ptr - (MEM_VRAM + char_block_id * CBB_SIZE)) / BYTES_PER_TILE : 0, false) {
 }
 
 void VramSurface4Bpp::clear() {

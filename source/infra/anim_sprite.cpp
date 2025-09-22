@@ -1,8 +1,8 @@
 #include "anim_sprite.h"
 #include "sprite.h"
 
-AnimSpriteBase::AnimSpriteBase(Scene &scene)
-    : Container(scene), x(0), y(0), frame(0), frame_image(0), flip_x(false), flip_y(false) {
+AnimSpriteBase::AnimSpriteBase()
+    : Container(), x(0), y(0), frame(0), frame_image(0), flip_x(false), flip_y(false) {
 }
 
 AnimSpriteBase::~AnimSpriteBase() {
@@ -51,15 +51,15 @@ void AnimSpriteBase::draw() {
     Container::draw();
 }
 
-AnimSprite::AnimSprite(Scene &scene, const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic)
-    : AnimSpriteBase(scene), anim_data(anim_data) {
+AnimSprite::AnimSprite(const AnimData &anim_data, std::vector<u8> palettes, const bool dynamic)
+    : AnimSpriteBase(), anim_data(anim_data) {
 
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
         const AnimData::anim_layer_data &layer = anim_data.layers[i];
         if (dynamic) {
-            add(new SpriteRegularDynamic(scene, layer.width, layer.height, palettes[layer.palette]));
+            add(new SpriteRegularDynamic(layer.width, layer.height, palettes[layer.palette]));
         } else {
-            add(new SpriteRegular(scene, layer.width, layer.height, palettes[layer.palette]));
+            add(new SpriteRegular(layer.width, layer.height, palettes[layer.palette]));
         }
     }
 
@@ -108,23 +108,23 @@ void AnimSprite::set_sprites_position() {
     }
 }
 
-AnimSpriteV2::AnimSpriteV2(Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, const bool dynamic)
-    : AnimSpriteBase(scene), anim_data(anim_data) {
+AnimSpriteV2::AnimSpriteV2(const AnimDataV2 &anim_data, std::vector<u8> palettes, const bool dynamic)
+    : AnimSpriteBase(), anim_data(anim_data) {
 
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
         const AnimDataV2::anim_layer_data &layer = anim_data.layers[i];
         if (dynamic) {
-            add(new SpriteRegularDynamic(scene, layer.width, layer.height, palettes[layer.palette]));
+            add(new SpriteRegularDynamic(layer.width, layer.height, palettes[layer.palette]));
         } else {
-            add(new SpriteRegular(scene, layer.width, layer.height, palettes[layer.palette]));
+            add(new SpriteRegular(layer.width, layer.height, palettes[layer.palette]));
         }
     }
 
     set_frame_image(0, true);
 }
 
-AnimSpriteV2::AnimSpriteV2(Scene &scene, const AnimDataV2 &anim_data)
-    : AnimSpriteBase(scene), anim_data(anim_data) {
+AnimSpriteV2::AnimSpriteV2(const AnimDataV2 &anim_data)
+    : AnimSpriteBase(), anim_data(anim_data) {
 }
 
 void AnimSpriteV2::set_frame_image(u16 frame, bool force_redraw) {
@@ -170,16 +170,16 @@ void AnimSpriteV2::set_sprites_position() {
     }
 }
 
-AnimSpriteV2SurfaceShared::AnimSpriteV2SurfaceShared(Scene &scene, const AnimDataV2 &anim_data, std::vector<u8> palettes, std::vector<VramSurface*> anim_surfaces, const bool dynamic)
-    : AnimSpriteV2(scene, anim_data), anim_surfaces(std::move(anim_surfaces)) {
+AnimSpriteV2SurfaceShared::AnimSpriteV2SurfaceShared(const AnimDataV2 &anim_data, std::vector<u8> palettes, std::vector<VramSurface*> anim_surfaces, const bool dynamic)
+    : AnimSpriteV2(anim_data), anim_surfaces(std::move(anim_surfaces)) {
 
     for (u16 i = 0; i < anim_data.data.layer_num; i++) {
         const AnimDataV2::anim_layer_data &layer = anim_data.layers[i];
         const AnimDataV2::anim_layer_frame_data &frame = anim_data.get_layer_frame(i, 0);
         if (dynamic) {
-            add(new SpriteRegularDynamic(scene, *this->anim_surfaces[frame.img_index], palettes[layer.palette]));
+            add(new SpriteRegularDynamic(*this->anim_surfaces[frame.img_index], palettes[layer.palette]));
         } else {
-            add(new SpriteRegular(scene, *this->anim_surfaces[frame.img_index], palettes[layer.palette]));
+            add(new SpriteRegular(*this->anim_surfaces[frame.img_index], palettes[layer.palette]));
         }
     }
 }

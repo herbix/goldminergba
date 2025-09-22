@@ -8,7 +8,7 @@
 
 extern InfoScene info_scene;
 
-GameScene::GameScene() : Scene(), top_panel(scene), mine_field(scene), player(scene, timer_set, mine_field), timer_set(scene) {
+GameScene::GameScene() : Scene(), top_panel(), mine_field(), player(*this), timer_set() {
     add(&top_panel);
     add(&player);
     add(&mine_field);

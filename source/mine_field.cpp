@@ -5,8 +5,8 @@
 #include "pig_png_bin.h"
 #include "game_state.h"
 
-MineField::MineField(Scene &scene)
-    : Container(scene), field_bg(3) {
+MineField::MineField()
+    : Container(), field_bg(3) {
 }
 
 void MineField::enter() {
@@ -52,13 +52,7 @@ void MineField::exit() {
         delete obj;
     }
     objects.clear();
-    for (VramSurface *surface : item_surfaces) {
-        delete surface;
-    }
     item_surfaces.clear();
-    for (VramSurface *surface : pig_anim_surfaces) {
-        delete surface;
-    }
     pig_anim_surfaces.clear();
     Container::exit();
 }

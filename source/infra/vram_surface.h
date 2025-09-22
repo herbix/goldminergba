@@ -16,7 +16,7 @@ class VramSurface {
         virtual void draw_tile_set(const TileSetData &tile_set, u16 src_tile_index, s16 dst_tile_x, s16 dst_tile_y, u16 tile_width, u16 tile_height) = 0;
         void draw_tile_set(const TileSetData &tile_set, u16 src_tile_index = 0) { draw_tile_set(tile_set, src_tile_index, 0, 0, tile_set.data.tile_num, 1); }
         virtual u16 draw_text(const FontData &font, const char *str, s16 x, s16 y, u8 color_in_palette, bool transparent = false) = 0;
-        virtual ~VramSurface();
+        virtual ~VramSurface() {};
         const u8 char_block_id;
         const u8 tile_width;
         const u8 tile_height;
@@ -27,15 +27,13 @@ class VramSurface {
         VramSurface(const VramSurface&) = delete;
         VramSurface& operator=(const VramSurface&) = delete;
     protected:
-        VramSurface(VramManager& mgr, const u8 char_block_id, const u8 tile_width, const u8 tile_height, void *base_ptr, const u32 size, const u16 base_index, const bool bpp8);
-        VramManager& manager;
+        VramSurface(const u8 char_block_id, const u8 tile_width, const u8 tile_height, void *base_ptr, const u32 size, const u16 base_index, const bool bpp8);
         const u32 size;
-
+        friend class VramManager;
 };
 
 class VramSurface4Bpp final : public VramSurface {
     public:
-        VramSurface4Bpp(VramManager &mgr, const u8 char_block_id, const u8 tile_width, const u8 tile_height, void *base_ptr, const u32 size);
         void clear() override;
         void clear(s16 x, s16 y, u16 w, u16 h) override;
         void fill(s16 x, s16 y, u16 w, u16 h, u8 color_in_palette) override;
@@ -47,11 +45,12 @@ class VramSurface4Bpp final : public VramSurface {
         void draw_image_transparent(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);
         void draw_char_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 width, u16 height, u8 color, bool transparent);
         void draw_tile_set_row(const TileSetData &tile_set, u16 src_tile_index, s16 dst_tile_index, u16 num_tiles);
+        VramSurface4Bpp(const u8 char_block_id, const u8 tile_width, const u8 tile_height, void *base_ptr, const u32 size);
+        friend class VramManager;
 };
 
 class VramSurface8Bpp : public VramSurface {
     public:
-        VramSurface8Bpp(VramManager &mgr, const u8 char_block_id, const u8 tile_width, const u8 tile_height, void *base_ptr, const u32 size);
         void clear() override;
         void clear(s16 x, s16 y, u16 w, u16 h) override;
         void fill(s16 x, s16 y, u16 w, u16 h, u8 color_in_palette) override;
@@ -62,6 +61,8 @@ class VramSurface8Bpp : public VramSurface {
         void draw_image_8bbp(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h, bool transparent);
         void draw_char_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 width, u16 height, u8 color, bool char_bpp8, bool transparent);
         void draw_tile_set_row(const TileSetData &tile_set, u16 src_tile_index, s16 dst_tile_index, u16 num_tiles);
+        VramSurface8Bpp(const u8 char_block_id, const u8 tile_width, const u8 tile_height, void *base_ptr, const u32 size);
+        friend class VramManager;
 };
 
 #endif

@@ -2,55 +2,49 @@
 #include <algorithm>
 #include <tonc.h>
 
-bool Container::add(Object *object) {
-    if (object != nullptr && &object->scene == &scene && !iterating) {
-        object->parent = this;
+Container::ContainerResult Container::add(Object *object) {
+    if (object == nullptr) {
+        return NULLPTR;
+    }
+    if (!iterating) {
         objects.push_back(object);
-        if (Scene::current_scene == &scene) {
+        if (in_screen) {
             object->enter();
         }
-        return true;
+        return ADDED;
+    } else {
+        to_add.push_back(object);
+        return WILL_ADD;
     }
-    return false;
 }
 
-bool Container::remove(Object *object) {
-    if (object != nullptr && &object->scene == &scene && !iterating) {
-        object->parent = nullptr;
-        if (Scene::current_scene == &scene) {
+Container::ContainerResult Container::remove(Object *object) {
+    if (object == nullptr) {
+        return NULLPTR;
+    }
+    if (!iterating) {
+        if (in_screen) {
             object->exit();
         }
         objects.erase(std::remove(objects.begin(), objects.end(), object), objects.end());
-        return true;
+        return REMOVED;
+    } else {
+        object->mark_remove = true;
+        return WILL_REMOVE;
     }
-    return false;
 }
 
-bool Container::remove_delete(Object *object) {
-    if (remove(object)) {
+Container::ContainerResult Container::remove_delete(Object *object) {
+    Container::ContainerResult result = remove(object);
+    if (result == REMOVED) {
         delete object;
-        return true;
-    }
-    return false;
-}
-
-void Container::add_defered(Object *object) {
-    if (object != nullptr && &object->scene == &scene) {
-        to_add.push_back(object);
-    }
-}
-
-void Container::remove_defered(Object *object) {
-    if (object != nullptr && &object->scene == &scene) {
-        object->mark_remove = true;
-    }
-}
-
-void Container::remove_delete_defered(Object *object) {
-    if (object != nullptr && &object->scene == &scene) {
-        object->mark_remove = true;
+        return DELETED;
+    } else if (result == WILL_REMOVE) {
         object->mark_delete = true;
-    }    
+        return WILL_DELETE;
+    } else {
+        return result;
+    }
 }
 
 void Container::draw() {
@@ -59,6 +53,8 @@ void Container::draw() {
         object->draw();
     }
     iterating = false;
+
+    // No need to process_defered() because update() will be called after draw()
 }
 
 void Container::update() {
@@ -68,41 +64,19 @@ void Container::update() {
     }
     iterating = false;
 
-    for (auto it = objects.begin(); it != objects.end(); ) {
-        Object *object = *it;
-        if (!object->mark_remove) {
-            ++it;
-            continue;
-        }
-
-        if (Scene::current_scene == &scene) {
-            object->exit();
-        }
-        it = objects.erase(it);
-        if (object->mark_delete) {
-            delete object;
-        } else {
-            object->parent = nullptr;
-            object->mark_remove = false;
-        }
-    }
-
-    for (Object* object : to_add) {
-        object->parent = this;
-        objects.push_back(object);
-        if (Scene::current_scene == &scene) {
-            object->enter();
-        }
-    }
-    to_add.clear();
+    process_defered();
 }
 
 void Container::enter() {
+    Object::enter();
+
     iterating = true;
     for (Object* object : objects) {
         object->enter();
     }
     iterating = false;
+
+    process_defered();
 }
 
 void Container::exit() {
@@ -112,6 +86,12 @@ void Container::exit() {
     }
     iterating = false;
 
+    process_defered();
+
+    Object::exit();
+}
+
+void Container::process_defered() {
     for (auto it = objects.begin(); it != objects.end(); ) {
         Object *object = *it;
         if (!object->mark_remove) {
@@ -119,17 +99,24 @@ void Container::exit() {
             continue;
         }
 
+        if (in_screen) {
+            object->exit();
+        }
         it = objects.erase(it);
         if (object->mark_delete) {
             delete object;
         } else {
-            object->parent = nullptr;
             object->mark_remove = false;
         }
     }
-}
 
-Container::~Container() {
+    for (Object* object : to_add) {
+        objects.push_back(object);
+        if (in_screen) {
+            object->enter();
+        }
+    }
+    to_add.clear();
 }
 
 Scene* Scene::current_scene = nullptr;

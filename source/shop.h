@@ -17,7 +17,7 @@
 
 class ShopItem : public Object {
     public:
-        ShopItem(Scene &scene, u8 item_type, VramSurface &surface, u16 x);
+        ShopItem(u8 item_type, VramSurface &surface, u16 x);
         void draw() override;
         void update() override;
         s16 get_center_x() const { return sprite.get_x() + (s16)sprite.get_width() / 2; }
@@ -33,7 +33,7 @@ class ShopItem : public Object {
 
 class ShopItemSet : public Container {
     public:
-        ShopItemSet(Scene &scene);
+        ShopItemSet();
         void enter() override;
         void exit() override;
         void clear();
@@ -80,7 +80,7 @@ class ShopScene : public Scene {
 
 class ShopGoldEffect : public Object {
     public:
-        ShopGoldEffect(Scene &scene, VramSurface &gold_surface, s16 x, s16 y);
+        ShopGoldEffect(VramSurface &gold_surface, s16 x, s16 y);
         void draw() override;
         void update() override;
     private:

@@ -23,21 +23,16 @@ class VramManager final {
         VramSurface& allocate_surface(const u8 char_block_id, const u8 tile_width, const u8 tile_height, const bool bpp8 = false);
         VramScreenBlockRegular& allocate_screen_block_regular(const u16 size_def /* BG_REG_?x? */);
         VramScreenBlockAffine& allocate_screen_block_affine(const u16 size_def /* BG_AFF_?x? */);
+        void deallocate_surface(VramSurface &surface);
+        void deallocate_screen_block(VramScreenBlock &screen_block);
     private:
         VramScreenBlock& allocate_screen_block(const u16 size_def /* BG_REG_?x? or BG_AFF_?x? */, const bool affine = false);
-        void deallocate_surface(VramSurface *surface, void *ptr, u32 size);
-        void deallocate_screen_block(VramScreenBlock *screen_block, void *ptr, u32 size);
         void deallocate_vram(void *p, u32 size);
 
         bool resetting = false;
         std::list<node> unused_vram;
-        std::vector<VramSurface*> allocated_surfaces;
-        std::vector<VramScreenBlock*> allocated_screen_blocks;
-
-        friend class VramSurface;
-        friend class VramSurface4Bpp;
-        // friend class VramSurface8Bpp;
-        friend class VramScreenBlock;
+        std::list<VramSurface*> allocated_surfaces;
+        std::list<VramScreenBlock*> allocated_screen_blocks;
 };
 
 INLINE void clamp_rect(s16 &x, s16 &y, u16 &w, u16 &h, u16 max_width, u16 max_height) {

@@ -24,7 +24,7 @@
 extern InfoScene info_scene;
 
 ShopScene::ShopScene()
-    : Scene(), shop_bg(3), keeper_and_text(2), shop_item_set(scene), timer_set(scene), cursor(nullptr) {
+    : Scene(), shop_bg(3), keeper_and_text(2), shop_item_set(), timer_set(), cursor(nullptr) {
     add(&shop_item_set);
     add(&timer_set);
 }
@@ -68,7 +68,7 @@ void ShopScene::enter() {
     Scene::enter();
 
     money_display = game_state.money;
-    money_sprite = new SpriteRegular(*this, 64, 32, PALETTE_TEXT);
+    money_sprite = new SpriteRegular(64, 32, PALETTE_TEXT);
     FontData font(font_png_bin);
     char buffer[16];
     sprintf(buffer, "$%u", money_display);
@@ -81,7 +81,7 @@ void ShopScene::enter() {
 
     ShopItem *item = shop_item_set[0];
     TileSetData cursor_tiles(cursor_png_bin);
-    cursor = new SpriteRegular(*this, 16, 16, PALETTE_ITEM1);
+    cursor = new SpriteRegular(16, 16, PALETTE_ITEM1);
     cursor->set_image_tile_set(cursor_tiles, 0, 2, 2);
     cursor->set_position(item->get_center_x() - 3,  item->get_center_y());
     cursor->set_priority(3);
@@ -113,10 +113,6 @@ void ShopScene::exit() {
     shop_bg.set_visible(false);
     keeper_and_text.set_visible(false);
 
-    delete shop_bg_surface;
-    delete shop_bg_screen_block;
-    delete item_desc_surface;
-    delete help_text_surface;
     shop_bg_surface = nullptr;
     shop_bg_screen_block = nullptr;
     item_desc_surface = nullptr;
@@ -278,13 +274,13 @@ void ShopScene::exit_shop() {
         auto img_frame = item_anim_data.get_img_frame(ITEM_GOLD_14, 0);
         gold_surface.draw_image(item_anim_data.img_data, img_frame.x, img_frame.y, 0, 0, img_frame.width, img_frame.height);
 
-        ShopGoldEffect *effect1 = new ShopGoldEffect(scene, gold_surface, 35, 88);
-        ShopGoldEffect *effect2 = new ShopGoldEffect(scene, gold_surface, 45, 80);
+        ShopGoldEffect *effect1 = new ShopGoldEffect(gold_surface, 35, 88);
+        ShopGoldEffect *effect2 = new ShopGoldEffect(gold_surface, 45, 80);
         add(effect1);
         add(effect2);
         timer_set.add_timer(60, nullptr, [this, effect1, effect2]() {
-            remove_delete_defered(effect1);
-            remove_delete_defered(effect2);
+            remove_delete(effect1);
+            remove_delete(effect2);
         });
     }
 
@@ -297,8 +293,8 @@ void ShopScene::exit_shop() {
     });
 }
 
-ShopItemSet::ShopItemSet(Scene &scene)
-    : Container(scene) {
+ShopItemSet::ShopItemSet()
+    : Container() {
 }
 
 void ShopItemSet::enter() {
@@ -323,9 +319,6 @@ void ShopItemSet::exit() {
         delete obj;
     }
     objects.clear();
-    for (VramSurface *surface : shop_item_surfaces) {
-        delete surface;
-    }
     shop_item_surfaces.clear();
     Container::exit();
 }
@@ -340,23 +333,23 @@ void ShopItemSet::clear() {
 void ShopItemSet::generate_shop_items() {
     u16 x = 10;
     if (game_state.num_dynamite < 5) {
-        add(new ShopItem(scene, SHOP_ITEM_DYNAMITE, *shop_item_surfaces[SHOP_ITEM_DYNAMITE], x));
+        add(new ShopItem(SHOP_ITEM_DYNAMITE, *shop_item_surfaces[SHOP_ITEM_DYNAMITE], x));
         x += 30;
     }
     if (rand() % 5 < 2) {
-        add(new ShopItem(scene, SHOP_ITEM_STRENGTH_TONIC, *shop_item_surfaces[SHOP_ITEM_STRENGTH_TONIC], x));
+        add(new ShopItem(SHOP_ITEM_STRENGTH_TONIC, *shop_item_surfaces[SHOP_ITEM_STRENGTH_TONIC], x));
         x += 30;
     }
     if (rand() % 5 < 2) {
-        add(new ShopItem(scene, SHOP_ITEM_LUCKY_CLOVER, *shop_item_surfaces[SHOP_ITEM_LUCKY_CLOVER], x));
+        add(new ShopItem(SHOP_ITEM_LUCKY_CLOVER, *shop_item_surfaces[SHOP_ITEM_LUCKY_CLOVER], x));
         x += 30;
     }
     if (rand() % 5 < 3) {
-        add(new ShopItem(scene, SHOP_ITEM_ROCK_BOOK, *shop_item_surfaces[SHOP_ITEM_ROCK_BOOK], x));
+        add(new ShopItem(SHOP_ITEM_ROCK_BOOK, *shop_item_surfaces[SHOP_ITEM_ROCK_BOOK], x));
         x += 30;
     }
     if (rand() % 5 < 3) {
-        add(new ShopItem(scene, SHOP_ITEM_BONE_BOOK, *shop_item_surfaces[SHOP_ITEM_BONE_BOOK], x));
+        add(new ShopItem(SHOP_ITEM_BONE_BOOK, *shop_item_surfaces[SHOP_ITEM_BONE_BOOK], x));
         x += 30;
     }
     if (rand() % 2 < 1) {
@@ -364,7 +357,7 @@ void ShopItemSet::generate_shop_items() {
             x -= 30;
             remove_delete(objects.back());
         }
-        add(new ShopItem(scene, SHOP_ITEM_DIAMOND_POLISH, *shop_item_surfaces[SHOP_ITEM_DIAMOND_POLISH], x));
+        add(new ShopItem(SHOP_ITEM_DIAMOND_POLISH, *shop_item_surfaces[SHOP_ITEM_DIAMOND_POLISH], x));
         x += 30;
     }
 }
@@ -374,8 +367,8 @@ static u8 shop_item_palette[] = {
     PALETTE_ITEM3, PALETTE_ITEM1, PALETTE_ITEM2,
 };
 
-ShopItem::ShopItem(Scene &scene, u8 item_type, VramSurface &surface, u16 x)
-    : Object(scene), sprite(scene, surface, shop_item_palette[item_type]), price_sprite(scene, 32, 16, PALETTE_TEXT), price(0), item_type(item_type) {
+ShopItem::ShopItem(u8 item_type, VramSurface &surface, u16 x)
+    : Object(), sprite(surface, shop_item_palette[item_type]), price_sprite(32, 16, PALETTE_TEXT), price(0), item_type(item_type) {
     sprite.set_position(x, 80);
     sprite.set_priority(3);
     sprite.set_visible(true);
@@ -422,8 +415,8 @@ void ShopItem::update() {
     price_sprite.update();
 }
 
-ShopGoldEffect::ShopGoldEffect(Scene &scene, VramSurface &surface, s16 x, s16 y)
-    : Object(scene), sprite(scene, surface, PALETTE_ITEM1), x(x * 4), y(y * 4), vx(4), vy(0) {
+ShopGoldEffect::ShopGoldEffect(VramSurface &surface, s16 x, s16 y)
+    : Object(), sprite(surface, PALETTE_ITEM1), x(x * 4), y(y * 4), vx(4), vy(0) {
     sprite.set_position(x, y);
     sprite.set_priority(3);
     sprite.set_visible(true);

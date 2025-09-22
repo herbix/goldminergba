@@ -10,7 +10,6 @@ class VramManager;
 class VramScreenBlock {
     public:
         void clear();
-        virtual ~VramScreenBlock();
         void* const base_ptr;
         const u16 sbb_id;
         const u16 sbb_size;
@@ -19,13 +18,13 @@ class VramScreenBlock {
         const u8 tile_width;
         const u8 tile_height;
     protected:
-        VramScreenBlock(VramManager &mgr, void *base_ptr, const u32 size, const u16 size_def, const bool affine, const u8 tile_width, const u8 tile_height);
+        VramScreenBlock(void *base_ptr, const u32 size, const u16 size_def, const bool affine, const u8 tile_width, const u8 tile_height);
     private:
-        VramManager& manager;
         const u32 size;
 
         VramScreenBlock(const VramScreenBlock&) = delete;
         VramScreenBlock& operator=(const VramScreenBlock&) = delete;
+        friend class VramManager;
 };
 
 class VramScreenBlockRegular final : public VramScreenBlock {
@@ -52,7 +51,7 @@ class VramScreenBlockRegular final : public VramScreenBlock {
         void put_surface(VramSurface &surface, u8 palette_index, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);
         void put_tilemap(VramSurface &tileset, TileMapData &tilemap, u8 palette_index, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);
     private:
-        VramScreenBlockRegular(VramManager &mgr, void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height);
+        VramScreenBlockRegular(void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height);
         friend class VramManager;
 };
 
@@ -98,7 +97,7 @@ class VramScreenBlockAffine final : public VramScreenBlock {
         void put_surface(VramSurface8Bpp &surface, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);
         void put_tilemap(VramSurface8Bpp &tileset, TileMapData &tilemap, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h);
     private:
-        VramScreenBlockAffine(VramManager &mgr, void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height);
+        VramScreenBlockAffine(void *base_ptr, const u32 size, const u16 size_def, const u8 width, const u8 height);
         friend class VramManager;
 };
 

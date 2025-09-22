@@ -34,15 +34,15 @@ struct sprite_size_info get_sprite_size_info(u16 width, u16 height) {
     }
 }
 
-SpriteBase::SpriteBase(Scene &scene, u16 width, u16 height, u8 palette)
-    : Object(scene), surface(nullptr), x(0), y(0), palette(palette), priority(0), visible(false), shared_surface(false) {
+SpriteBase::SpriteBase(u16 width, u16 height, u8 palette)
+    : Object(), surface(nullptr), x(0), y(0), palette(palette), priority(0), visible(false), shared_surface(false) {
     const struct sprite_size_info sas = get_sprite_size_info(width, height);
     surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, sas.tile_width, sas.tile_height);
     surface->clear();
 }
 
-SpriteBase::SpriteBase(Scene &scene, VramSurface &surface, u8 palette)
-    : Object(scene), surface(&surface), x(0), y(0), palette(palette), priority(0), visible(false), shared_surface(true) {
+SpriteBase::SpriteBase(VramSurface &surface, u8 palette)
+    : Object(), surface(&surface), x(0), y(0), palette(palette), priority(0), visible(false), shared_surface(true) {
     const struct sprite_size_info sas = get_sprite_size_info(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
     if (sas.tile_width != surface.tile_width || sas.tile_height != surface.tile_height) {
         nocash_printf("Warning: SpriteBase surface size (%u, %u) can't be used for sprites (%u, %u)\n",
@@ -53,7 +53,7 @@ SpriteBase::SpriteBase(Scene &scene, VramSurface &surface, u8 palette)
 
 SpriteBase::~SpriteBase() {
     if (!shared_surface) {
-        delete surface;
+        vram_manager.deallocate_surface(*surface);
     }
 }
 
@@ -89,12 +89,12 @@ void SpriteBase::set_palette(u8 palette) {
     this->palette = palette;
 }
 
-SpriteRegularBase::SpriteRegularBase(Scene &scene, u16 width, u16 height, u8 palette)
-    : SpriteBase(scene, width, height, palette), flip_x(false), flip_y(false) {
+SpriteRegularBase::SpriteRegularBase(u16 width, u16 height, u8 palette)
+    : SpriteBase(width, height, palette), flip_x(false), flip_y(false) {
 }
 
-SpriteRegularBase::SpriteRegularBase(Scene &scene, VramSurface &surface, u8 palette)
-    : SpriteBase(scene, surface, palette), flip_x(false), flip_y(false) {
+SpriteRegularBase::SpriteRegularBase(VramSurface &surface, u8 palette)
+    : SpriteBase(surface, palette), flip_x(false), flip_y(false) {
 }
 
 void SpriteRegularBase::set_flip(bool flip_x, bool flip_y) {
@@ -102,15 +102,15 @@ void SpriteRegularBase::set_flip(bool flip_x, bool flip_y) {
     this->flip_y = flip_y;
 }
 
-SpriteRegular::SpriteRegular(Scene &scene, u16 width, u16 height, u8 palette)
-    : SpriteRegularBase(scene, width, height, palette) {
+SpriteRegular::SpriteRegular(u16 width, u16 height, u8 palette)
+    : SpriteRegularBase(width, height, palette) {
     const struct sprite_size_info sas = get_sprite_size_info(width, height);
     sprite = vram_sprite_manager.allocate_regular();
     sprite.set_image(*surface, sas.shape, sas.size, 0, palette, priority);
 }
 
-SpriteRegular::SpriteRegular(Scene &scene, VramSurface &surface, u8 palette)
-    : SpriteRegularBase(scene, surface, palette) {
+SpriteRegular::SpriteRegular(VramSurface &surface, u8 palette)
+    : SpriteRegularBase(surface, palette) {
     const struct sprite_size_info sas = get_sprite_size_info(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
     sprite = vram_sprite_manager.allocate_regular();
     sprite.set_image(surface, sas.shape, sas.size, 0, palette, priority);
@@ -137,15 +137,15 @@ void SpriteRegular::draw() {
     sprite.set_visible(visible);
 }
 
-SpriteRegularDynamic::SpriteRegularDynamic(Scene &scene, u16 width, u16 height, u8 palette)
-    : SpriteRegularBase(scene, width, height, palette), size(0), shape(0) {
+SpriteRegularDynamic::SpriteRegularDynamic(u16 width, u16 height, u8 palette)
+    : SpriteRegularBase(width, height, palette), size(0), shape(0) {
     const struct sprite_size_info sas = get_sprite_size_info(width, height);
     size = sas.size;
     shape = sas.shape;
 }
 
-SpriteRegularDynamic::SpriteRegularDynamic(Scene &scene, VramSurface &surface, u8 palette)
-    : SpriteRegularBase(scene, surface, palette), size(0), shape(0) {
+SpriteRegularDynamic::SpriteRegularDynamic(VramSurface &surface, u8 palette)
+    : SpriteRegularBase(surface, palette), size(0), shape(0) {
     const struct sprite_size_info sas = get_sprite_size_info(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
     size = sas.size;
     shape = sas.shape;
@@ -171,12 +171,12 @@ void SpriteRegularDynamic::draw() {
     }
 }
 
-SpriteAffineBase::SpriteAffineBase(Scene &scene, u16 width, u16 height, u8 palette)
-    : SpriteBase(scene, width, height, palette) {
+SpriteAffineBase::SpriteAffineBase(u16 width, u16 height, u8 palette)
+    : SpriteBase(width, height, palette) {
 }
 
-SpriteAffineBase::SpriteAffineBase(Scene &scene, VramSurface &surface, u8 palette)
-    : SpriteBase(scene, surface, palette) {
+SpriteAffineBase::SpriteAffineBase(VramSurface &surface, u8 palette)
+    : SpriteBase(surface, palette) {
 }
 
 void SpriteAffineBase::set_center_position(s16 x, s16 y) {
@@ -187,15 +187,15 @@ void SpriteAffineBase::set_affine_matrix(Matrix22 &matrix) {
     affine_matrix = matrix;
 }
 
-SpriteAffine::SpriteAffine(Scene &scene, u16 width, u16 height, u8 palette, ObjAffine affine)
-    : SpriteAffineBase(scene, width, height, palette) {
+SpriteAffine::SpriteAffine(u16 width, u16 height, u8 palette, ObjAffine affine)
+    : SpriteAffineBase(width, height, palette) {
     const struct sprite_size_info sas = get_sprite_size_info(width, height);
     sprite = vram_sprite_manager.allocate_affine(affine);
     sprite.set_image(*surface, sas.shape, sas.size, 0, palette, priority);
 }
 
-SpriteAffine::SpriteAffine(Scene &scene, VramSurface &surface, u8 palette, ObjAffine affine)
-    : SpriteAffineBase(scene, surface, palette) {
+SpriteAffine::SpriteAffine(VramSurface &surface, u8 palette, ObjAffine affine)
+    : SpriteAffineBase(surface, palette) {
     const struct sprite_size_info sas = get_sprite_size_info(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
     sprite = vram_sprite_manager.allocate_affine(affine);
     sprite.set_image(surface, sas.shape, sas.size, 0, palette, priority);
@@ -224,15 +224,15 @@ void SpriteAffine::draw() {
     sprite.set_visible(visible);
 }
 
-SpriteAffineDynamic::SpriteAffineDynamic(Scene &scene, u16 width, u16 height, u8 palette, ObjAffine affine)
-    : SpriteAffineBase(scene, width, height, palette), size(0), shape(0), allocated_affine(affine) {
+SpriteAffineDynamic::SpriteAffineDynamic(u16 width, u16 height, u8 palette, ObjAffine affine)
+    : SpriteAffineBase(width, height, palette), size(0), shape(0), allocated_affine(affine) {
     const struct sprite_size_info sas = get_sprite_size_info(width, height);
     size = sas.size;
     shape = sas.shape;
 }
 
-SpriteAffineDynamic::SpriteAffineDynamic(Scene &scene, VramSurface &surface, u8 palette, ObjAffine affine)
-    : SpriteAffineBase(scene, surface, palette), size(0), shape(0), allocated_affine(affine) {
+SpriteAffineDynamic::SpriteAffineDynamic(VramSurface &surface, u8 palette, ObjAffine affine)
+    : SpriteAffineBase(surface, palette), size(0), shape(0), allocated_affine(affine) {
     const struct sprite_size_info sas = get_sprite_size_info(surface.tile_width * VramSurface::TILE_SIZE, surface.tile_height * VramSurface::TILE_SIZE);
     size = sas.size;
     shape = sas.shape;
