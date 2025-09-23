@@ -22,7 +22,7 @@ void GameScene::enter() {
     paused = false;
 
     // Set first tile to transparent
-    vram_manager.allocate_surface(0, 1, 1).clear();
+    vram_manager.allocate_surface(0, 1, 1);
 
     vram_control.set_mode(DCNT_MODE0);
 

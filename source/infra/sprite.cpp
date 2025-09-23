@@ -38,7 +38,6 @@ SpriteBase::SpriteBase(u16 width, u16 height, u8 palette)
     : Object(), surface(nullptr), x(0), y(0), palette(palette), priority(0), visible(false), shared_surface(false) {
     const struct sprite_size_info sas = get_sprite_size_info(width, height);
     surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, sas.tile_width, sas.tile_height);
-    surface->clear();
 }
 
 SpriteBase::SpriteBase(VramSurface &surface, u8 palette)

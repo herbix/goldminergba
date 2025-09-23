@@ -9,7 +9,7 @@ class VramManager;
 
 class VramScreenBlock {
     public:
-        void clear();
+        void clear() { dma3_fill(base_ptr, 0, size); }
         void* const base_ptr;
         const u16 sbb_id;
         const u16 sbb_size;

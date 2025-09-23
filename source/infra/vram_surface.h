@@ -9,7 +9,7 @@ class VramManager;
 class VramSurface {
     public:
         static const u32 TILE_SIZE = 8;
-        virtual void clear() = 0;
+        void clear() { dma3_fill(base_ptr, 0, size); }
         virtual void clear(s16 x, s16 y, u16 w, u16 h) = 0;
         virtual void fill(s16 x, s16 y, u16 w, u16 h, u8 color_in_palette) = 0;
         virtual void draw_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h, bool transparent = false) = 0;
@@ -34,7 +34,6 @@ class VramSurface {
 
 class VramSurface4Bpp final : public VramSurface {
     public:
-        void clear() override;
         void clear(s16 x, s16 y, u16 w, u16 h) override;
         void fill(s16 x, s16 y, u16 w, u16 h, u8 color_in_palette) override;
         void draw_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h, bool transparent = false) override;
@@ -51,7 +50,6 @@ class VramSurface4Bpp final : public VramSurface {
 
 class VramSurface8Bpp : public VramSurface {
     public:
-        void clear() override;
         void clear(s16 x, s16 y, u16 w, u16 h) override;
         void fill(s16 x, s16 y, u16 w, u16 h, u8 color_in_palette) override;
         void draw_image(const ImageData &img, s16 sx, s16 sy, s16 dx, s16 dy, u16 w, u16 h, bool transparent = false) override;

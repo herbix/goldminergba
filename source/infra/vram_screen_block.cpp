@@ -11,10 +11,6 @@ VramScreenBlock::VramScreenBlock(void *base_ptr, const u32 size, const u16 size_
     size(size) {
 }
 
-void VramScreenBlock::clear() {
-    dma3_fill(base_ptr, 0, size);
-}
-
 //==================================================
 // VramScreenBlockRegular
 //==================================================

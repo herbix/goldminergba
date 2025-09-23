@@ -18,7 +18,6 @@ void TopPanel::enter() {
 
     TileMapData toppanel_tiles(toppanel_bin);
     VramScreenBlockRegular &toppanel_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_32x32);
-    toppanel_screen_block.clear();
     toppanel_screen_block.put_tilemap(toppaneltiles_surface, toppanel_tiles, PALETTE_TOP_PANEL, 0, 0, 0, 0, toppanel_tiles.data.width, toppanel_tiles.data.height);
 
     panel.set_offset(0, 1);
@@ -30,19 +29,16 @@ void TopPanel::enter() {
     add(money_sprite = new SpriteRegular(64, 32, PALETTE_TEXT));
     money_sprite->set_position(30, 4);
     money_sprite->set_priority(3);
-    money_sprite->get_surface().clear();
     money_sprite->set_visible(true);
     
     add(level_time_sprite = new SpriteRegular(32, 32, PALETTE_TEXT));
     level_time_sprite->set_position(219, 4);
     level_time_sprite->set_priority(3);
-    money_sprite->get_surface().clear();
     level_time_sprite->set_visible(true);
 
     add(bomb_sprite = new SpriteRegular(32, 16, PALETTE_ITEM2));
     bomb_sprite->set_position(155, 19);
     bomb_sprite->set_priority(3);
-    bomb_sprite->get_surface().clear();
     bomb_sprite->set_visible(true);
 
     current_money = -1;

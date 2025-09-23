@@ -36,7 +36,6 @@ void Player::enter() {
     hook_sprite_right->set_flip(true, false);
 
     rope_surface = &vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 2, 2);
-    rope_surface->clear();
     rope_surface->fill(7, 0, 1, 16, 14);
     add(rope_head_sprite = new SpriteAffine(*rope_surface, PALETTE_WHEEL));
     rope_head_sprite->set_priority(2);
@@ -237,7 +236,6 @@ void Player::do_collect_effect() {
     add(sprite);
 
     sprite->set_priority(2);
-    sprite->get_surface().clear();
     draging_item->start_collect(*sprite, target_x, target_y, is_strength);
     sprite->set_visible(true);
     u8 start_x = sprite->get_x();

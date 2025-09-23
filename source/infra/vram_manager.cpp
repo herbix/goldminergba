@@ -44,15 +44,18 @@ static void split_vram_manager_node(std::list<VramManager::node> &unused_vram, s
 }
 
 VramManager::VramManager() {
+    dma3_fill((void*)MEM_VRAM, 0, VRAM_BG_SIZE + VRAM_OBJ_SIZE);
     init_vram_manager_node(unused_vram);
 }
 
 void VramManager::reset() {
     resetting = true;
     for (VramSurface* item : allocated_surfaces) {
+        item->clear();
         delete item;
     }
     for (VramScreenBlock* item : allocated_screen_blocks) {
+        item->clear();
         delete item;
     }
     unused_vram.clear();
@@ -65,9 +68,11 @@ void VramManager::reset() {
 VramManager::~VramManager() {
     resetting = true;
     for (VramSurface* item : allocated_surfaces) {
+        item->clear();
         delete item;
     }
     for (VramScreenBlock* item : allocated_screen_blocks) {
+        item->clear();
         delete item;
     }
     resetting = false;
@@ -186,6 +191,7 @@ void VramManager::deallocate_surface(VramSurface &surface) {
     nocash_printf("Deallocating surface: ptr %x, size %x. resetting %d.\n", (u32)ptr, size, resetting);
     if (!resetting) {
         allocated_surfaces.erase(std::remove(allocated_surfaces.begin(), allocated_surfaces.end(), &surface), allocated_surfaces.end());
+        surface.clear();
         deallocate_vram(ptr, size);
         delete &surface;
     }
@@ -197,6 +203,7 @@ void VramManager::deallocate_screen_block(VramScreenBlock &screen_block) {
     nocash_printf("Deallocating screen block: ptr %x, size %x. resetting %d.\n", (u32)ptr, size, resetting);
     if (!resetting) {
         allocated_screen_blocks.erase(std::remove(allocated_screen_blocks.begin(), allocated_screen_blocks.end(), &screen_block), allocated_screen_blocks.end());
+        screen_block.clear();
         deallocate_vram(ptr, size);
         delete &screen_block;
     }

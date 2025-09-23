@@ -16,7 +16,6 @@ void MineField::enter() {
     bg_surface.draw_tile_set(bg_tileset, 18 * 30 * bg_id, 0, 0, 30, 18);
 
     VramScreenBlockRegular &bg_screen_block = vram_manager.allocate_screen_block_regular(BG_REG_32x32);
-    bg_screen_block.clear();
     bg_screen_block.put_surface(bg_surface, PALETTE_BG, 0, 0, 0, 0, 30, 18);
 
     field_bg.set_offset(0, -16);
@@ -28,7 +27,6 @@ void MineField::enter() {
         auto img_frame = item_img_data.get_img_frame(i, 0);
         struct sprite_size_info ssi = get_sprite_size_info(img_frame.width, img_frame.height);
         VramSurface &item_surface = vram_manager.allocate_surface(CHAR_BLOCK_OBJ, ssi.tile_width, ssi.tile_height);
-        item_surface.clear();
         item_surface.draw_image(item_img_data.img_data, img_frame.x, img_frame.y, 0, 0, img_frame.width, img_frame.height);
         item_surfaces.push_back(&item_surface);
     }
@@ -37,7 +35,6 @@ void MineField::enter() {
     for (u16 i = 0; i < pig_anim_data.data.img_num; i++) {
         auto img_frame = pig_anim_data.img_frames[i];
         VramSurface &pig_surface = vram_manager.allocate_surface(CHAR_BLOCK_OBJ, img_frame.tile_width, img_frame.tile_height);
-        pig_surface.clear();
         pig_surface.draw_tile_set(pig_anim_data.tile_set_data, img_frame.tile_index, 0, 0, img_frame.tile_width, img_frame.tile_height);
         pig_anim_surfaces.push_back(&pig_surface);
     }

@@ -37,7 +37,7 @@ void ShopScene::enter() {
     timer_set.fade_in_black(16);
 
     // Set first tile to transparent
-    vram_manager.allocate_surface(0, 1, 1).clear();
+    vram_manager.allocate_surface(0, 1, 1);
     
     TileSetData shoptiles(shoptiles_png_bin);
     shop_bg_surface = &vram_manager.allocate_surface(0, shoptiles.data.tile_num, 1);
@@ -45,7 +45,6 @@ void ShopScene::enter() {
     
     TileMapData shop_bg_tiles(shopbg_bin);
     shop_bg_screen_block = &vram_manager.allocate_screen_block_regular(BG_REG_32x32);
-    shop_bg_screen_block->clear();
     shop_bg_screen_block->put_tilemap(*shop_bg_surface, shop_bg_tiles, PALETTE_SHOP, 0, 0, 0, 0, shop_bg_tiles.data.width, shop_bg_tiles.data.height);
     shop_bg.set_offset(0, 0);
     shop_bg.set_screen_block(*shop_bg_screen_block, *shop_bg_surface, 3);
@@ -54,10 +53,7 @@ void ShopScene::enter() {
     TileMapData keeper(shopkeeper_bin);
     keeper_screen_block = &vram_manager.allocate_screen_block_regular(BG_REG_32x32);
     item_desc_surface = &vram_manager.allocate_surface(0, 26, 4);
-    item_desc_surface->clear();
     help_text_surface = &vram_manager.allocate_surface(0, 21, 4);
-    help_text_surface->clear();
-    keeper_screen_block->clear();
     keeper_screen_block->put_tilemap(*shop_bg_surface, keeper, PALETTE_SHOP, 0, 0, 20, 6, keeper.data.width, keeper.data.height);
     keeper_screen_block->put_surface(*item_desc_surface, PALETTE_SHOP_DESC, 0, 0, 2, 16, item_desc_surface->tile_width, item_desc_surface->tile_height);
     keeper_screen_block->put_surface(*help_text_surface, PALETTE_SHOP_DESC, 0, 0, 1, 4, help_text_surface->tile_width, help_text_surface->tile_height);
@@ -270,7 +266,6 @@ void ShopScene::exit_shop() {
     } else {
         AnimData item_anim_data(item_anim_bin);
         VramSurface &gold_surface = vram_manager.allocate_surface(CHAR_BLOCK_OBJ, 2, 2);
-        gold_surface.clear();
         auto img_frame = item_anim_data.get_img_frame(ITEM_GOLD_14, 0);
         gold_surface.draw_image(item_anim_data.img_data, img_frame.x, img_frame.y, 0, 0, img_frame.width, img_frame.height);
 
