@@ -314,7 +314,6 @@ void Player::throw_dynamite() {
         .then(15, [this, explosion_sprite, explosion_data](u16 d, u16 md) {
             explosion_sprite->set_frame((md - d) * explosion_data.data.frame_num / md);
             if (d == 7 && draging_item != nullptr) {
-                draging_item->on_exploded();
                 game_scene.get_mine_field().remove_delete(draging_item);
                 draging_item = nullptr;
                 dragging_speed = 2;

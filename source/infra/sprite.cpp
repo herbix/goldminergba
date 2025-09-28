@@ -56,15 +56,6 @@ SpriteBase::~SpriteBase() {
     }
 }
 
-void SpriteBase::set_position(s16 x, s16 y) {
-    this->x = x;
-    this->y = y;
-}
-
-void SpriteBase::set_priority(u8 priority) {
-    this->priority = priority;
-}
-
 void SpriteBase::set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h) {
     surface->clear();
     surface->draw_image(img, sx, sy, 0, 0, w, h);
@@ -80,25 +71,12 @@ void SpriteBase::set_image_tile_set(const TileSetData &tile_set, u16 src_tile_in
     surface->draw_tile_set(tile_set, src_tile_index, 0, 0, tile_width, tile_height);
 }
 
-void SpriteBase::set_visible(bool visible) {
-    this->visible = visible;
-}
-
-void SpriteBase::set_palette(u8 palette) {
-    this->palette = palette;
-}
-
 SpriteRegularBase::SpriteRegularBase(u16 width, u16 height, u8 palette)
     : SpriteBase(width, height, palette), flip_x(false), flip_y(false) {
 }
 
 SpriteRegularBase::SpriteRegularBase(VramSurface &surface, u8 palette)
     : SpriteBase(surface, palette), flip_x(false), flip_y(false) {
-}
-
-void SpriteRegularBase::set_flip(bool flip_x, bool flip_y) {
-    this->flip_x = flip_x;
-    this->flip_y = flip_y;
 }
 
 SpriteRegular::SpriteRegular(u16 width, u16 height, u8 palette)
@@ -176,14 +154,6 @@ SpriteAffineBase::SpriteAffineBase(u16 width, u16 height, u8 palette)
 
 SpriteAffineBase::SpriteAffineBase(VramSurface &surface, u8 palette)
     : SpriteBase(surface, palette) {
-}
-
-void SpriteAffineBase::set_center_position(s16 x, s16 y) {
-    set_position(x - surface->tile_width * VramSurface::TILE_SIZE / 2, y - surface->tile_height * VramSurface::TILE_SIZE / 2);
-}
-
-void SpriteAffineBase::set_affine_matrix(Matrix22 &matrix) {
-    affine_matrix = matrix;
 }
 
 SpriteAffine::SpriteAffine(u16 width, u16 height, u8 palette, ObjAffine affine)

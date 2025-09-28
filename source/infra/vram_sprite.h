@@ -56,6 +56,7 @@ class VramSpriteAffine : public VramSprite {
             affine.pc = matrix.pc.get_value();
             affine.pd = matrix.pd.get_value();
         };
+        ObjAffine get_affine() { return affine; }
     private:
         ObjAffine affine;
         friend class VramSpriteManager;

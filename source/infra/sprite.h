@@ -21,13 +21,13 @@ class SpriteBase : public Object {
         SpriteBase(u16 width, u16 height, u8 palette);
         SpriteBase(VramSurface &surface, u8 palette);
         ~SpriteBase() override;
-        void set_position(s16 x, s16 y);
-        void set_priority(u8 priority);
-        void set_visible(bool visible);
+        void set_position(s16 x, s16 y) { this->x = x; this->y = y; }
+        void set_priority(u8 priority) { this->priority = priority; }
+        void set_visible(bool visible) { this->visible = visible; }
+        void set_palette(u8 palette) { this->palette = palette; }
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 w, u16 h);
         void set_image(const ImageData &img, u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h);
         void set_image_tile_set(const TileSetData &tile_set, u16 src_tile_index, u16 tile_width, u16 tile_height);
-        void set_palette(u8 palette);
         virtual void set_surface(VramSurface &surface) = 0;
         void update() override {};
         VramSurface &get_surface() { return *surface; }
@@ -48,7 +48,7 @@ class SpriteRegularBase : public SpriteBase {
     public:
         SpriteRegularBase(u16 width, u16 height, u8 palette);
         SpriteRegularBase(VramSurface &surface, u8 palette);
-        void set_flip(bool flip_x, bool flip_y);
+        void set_flip(bool flip_x, bool flip_y) { this->flip_x = flip_x; this->flip_y = flip_y; }
     protected:
         bool flip_x, flip_y;
 };
@@ -60,6 +60,7 @@ class SpriteRegular : public SpriteRegularBase {
         ~SpriteRegular() override;
         void set_surface(VramSurface &surface) override;
         void draw() override;
+        VramSpriteRegular& get_vram_sprite() { return sprite; }
     private:
         VramSpriteRegular sprite;
 };
@@ -79,8 +80,10 @@ class SpriteAffineBase : public SpriteBase {
     public:
         SpriteAffineBase(u16 width, u16 height, u8 palette);
         SpriteAffineBase(VramSurface &surface, u8 palette);
-        void set_affine_matrix(Matrix22 &matrix);
-        void set_center_position(s16 x, s16 y);
+        void set_affine_matrix(Matrix22 &matrix) { affine_matrix = matrix; }
+        void set_center_position(s16 x, s16 y) {
+            set_position(x - surface->tile_width * VramSurface::TILE_SIZE / 2, y - surface->tile_height * VramSurface::TILE_SIZE / 2);
+        }
     protected:
         Matrix22 affine_matrix;
 };
@@ -92,6 +95,7 @@ class SpriteAffine : public SpriteAffineBase {
         void set_surface(VramSurface &surface) override;
         ~SpriteAffine() override;
         void draw() override;
+        VramSpriteAffine& get_vram_sprite() { return sprite; }
     private:
         VramSpriteAffine sprite;
 };
