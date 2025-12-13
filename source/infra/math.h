@@ -5,7 +5,7 @@
 
 class Fixed {
     public:
-        Fixed() : value(0) {}
+        Fixed() = default;
         Fixed(const s32 value) : value(int2fx(value)) {}
         Fixed(const float value) : value(float2fx(value)) {}
         static Fixed from_FIXED(const FIXED value) { return Fixed(value, true); }
