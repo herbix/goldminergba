@@ -1,7 +1,8 @@
 #include "audio.h"
 
+//============================= DirectSoundPlayer ============================
+
 DirectSoundPlayer direct_sound_player;
-DmgSoundPlayer dmg_sound_player;
 
 static u16 snddscnt_cache = 0;
 static u32 play_sound_ds_a_size = 0;
@@ -11,9 +12,6 @@ static u32 play_sound_ds_b_size = 0;
 static bool play_sound_ds_b_loop;
 static bool playing_sound_ds_a = false;
 static bool playing_sound_ds_b = false;
-
-static u16 snddmgcnt_cache = 0;
-static u16 snd3sel_cache = 0;
 
 static void play_sound_ds_a(const void *sound_data, u32 sound_size_in_bytes);
 static void play_sound_ds_b(const void *sound_data, u32 sound_size_in_bytes, bool loop);
@@ -133,45 +131,65 @@ void stop_sound_ds_b() {
     playing_sound_ds_b = false;
 }
 
+// ============================= DmgSoundPlayer ============================
+
+DmgSoundPlayer dmg_sound_player;
+static u8 dmg_volume = 7;
+
+#define WAVE_VOLUME(v) (((v) & 0x7) << 0xD)
+#define WAVE_ENABLE (1 << 7)
+#define WAVE_BANK64 (1 << 5)
+#define WAVE_BANK32 0
+#define WAVE_BANK_SELECT_MASK (1 << 6)
+
+static u16 snddmgcnt_cache = 0;
+static u16 snd3sel_cache = 0;
+
 void DmgSoundPlayer::play_square1(u8 duty, u8 length, u16 rate, u8 initial_volume, bool increase, u8 step_time, u8 sweep_number, u8 sweep_step_time, bool sweep_down) {
+    bool timed = (length != 0);
+    length = 64 - (length > 64 ? 64 : length);
+
+    u16 freq = SFREQ_BUILD(rate, timed, true);
+    u16 sweep = SSW_BUILD(sweep_number, sweep_down, sweep_step_time);
+    u16 control = SSQR_ENV_BUILD(initial_volume, increase, step_time) | SSQR_DUTY(duty) | SSQR_LEN(length);
+    this->play_square1_raw(control, freq, sweep);
+}
+
+void DmgSoundPlayer::play_square1_raw(u16 control, u16 freq, u16 sweep) {
     snddscnt_cache |= SDS_DMG100;
     REG_SNDDSCNT = snddscnt_cache;
     REG_SNDSTAT = SSTAT_ENABLE;
 
-    snddmgcnt_cache |= SDMG_LVOL(7) | SDMG_RVOL(7) | SDMG_LSQR1 | SDMG_RSQR1;
+    snddmgcnt_cache |= SDMG_LVOL(dmg_volume) | SDMG_RVOL(dmg_volume) | SDMG_LSQR1 | SDMG_RSQR1;
     REG_SNDDMGCNT = snddmgcnt_cache;
 
-    bool timed = (length != 0);
-    length = 64 - (length > 64 ? 64 : length);
-
-    REG_SND1FREQ = SFREQ_BUILD(rate, timed, true);
-    REG_SND1SWEEP = SSW_BUILD(sweep_number, sweep_down, sweep_step_time);
-    REG_SND1CNT = SSQR_ENV_BUILD(initial_volume, increase, step_time) | SSQR_DUTY(duty) | SSQR_LEN(length);
+    REG_SND1FREQ = freq;
+    REG_SND1SWEEP = sweep;
+    REG_SND1CNT = control;
 }
 
 void DmgSoundPlayer::play_square2(u8 duty, u8 length, u16 rate, u8 initial_volume, bool increase, u8 step_time) {
-    snddscnt_cache |= SDS_DMG100;
-    REG_SNDDSCNT = snddscnt_cache;
-    REG_SNDSTAT = SSTAT_ENABLE;
-
-    snddmgcnt_cache |= SDMG_LVOL(7) | SDMG_RVOL(7) | SDMG_LSQR2 | SDMG_RSQR2;
-    REG_SNDDMGCNT = snddmgcnt_cache;
-
     bool timed = (length != 0);
     length = 64 - (length > 64 ? 64 : length);
 
-    REG_SND2FREQ = SFREQ_BUILD(rate, timed, true);
-    REG_SND2CNT = SSQR_ENV_BUILD(initial_volume, increase, step_time) | SSQR_DUTY(duty) | SSQR_LEN(length);
+    u16 freq = SFREQ_BUILD(rate, timed, true);
+    u16 control = SSQR_ENV_BUILD(initial_volume, increase, step_time) | SSQR_DUTY(duty) | SSQR_LEN(length);
+    this->play_square2_raw(control, freq);
 }
 
-void DmgSoundPlayer::play_noise(u8 length, u8 clock_divider, u8 pre_stepper, bool seven_stages, u8 initial_volume, bool increase, u8 step_time) {
+void DmgSoundPlayer::play_square2_raw(u16 control, u16 freq) {
     snddscnt_cache |= SDS_DMG100;
     REG_SNDDSCNT = snddscnt_cache;
     REG_SNDSTAT = SSTAT_ENABLE;
 
-    snddmgcnt_cache |= SDMG_LVOL(7) | SDMG_RVOL(7) | SDMG_LNOISE | SDMG_RNOISE;
+    snddmgcnt_cache |= SDMG_LVOL(dmg_volume) | SDMG_RVOL(dmg_volume) | SDMG_LSQR2 | SDMG_RSQR2;
     REG_SNDDMGCNT = snddmgcnt_cache;
 
+    REG_SND2FREQ = freq;
+    REG_SND2CNT = control;
+}
+
+void DmgSoundPlayer::play_noise(u8 length, u8 clock_divider, u8 pre_stepper, bool seven_stages, u8 initial_volume, bool increase, u8 step_time) {
     bool timed = (length != 0);
     length = 64 - (length > 64 ? 64 : length);
 
@@ -183,14 +201,27 @@ void DmgSoundPlayer::play_noise(u8 length, u8 clock_divider, u8 pre_stepper, boo
     // 0-13: Q/(2^(n+1))
     // 14-15: not used
 
-    u8 rate = (clock_divider & 0x3) | (seven_stages ? 0x8 : 0) | ((pre_stepper & 0xF) << 4);
-    REG_SND4FREQ = SFREQ_BUILD(rate, timed, true);
-    REG_SND4CNT = SSQR_ENV_BUILD(initial_volume, increase, step_time) | SSQR_LEN(length);
+    u8 rate = (clock_divider & 0x7) | (seven_stages ? 0x8 : 0) | ((pre_stepper & 0xF) << 4);
+    u16 freq = SFREQ_BUILD(rate, timed, true);
+    u16 control = SSQR_ENV_BUILD(initial_volume, increase, step_time) | SSQR_LEN(length);
+    this->play_noise_raw(control, freq);
+}
+
+void DmgSoundPlayer::play_noise_raw(u16 control, u16 freq) {
+    snddscnt_cache |= SDS_DMG100;
+    REG_SNDDSCNT = snddscnt_cache;
+    REG_SNDSTAT = SSTAT_ENABLE;
+
+    snddmgcnt_cache |= SDMG_LVOL(dmg_volume) | SDMG_RVOL(dmg_volume) | SDMG_LNOISE | SDMG_RNOISE;
+    REG_SNDDMGCNT = snddmgcnt_cache;
+
+    REG_SND4FREQ = freq;
+    REG_SND4CNT = control;
 }
 
 void DmgSoundPlayer::swap_wave_bank() {
     REG_SNDSTAT = SSTAT_ENABLE;
-    snd3sel_cache ^= (1 << 6);
+    snd3sel_cache ^= WAVE_BANK_SELECT_MASK;
     REG_SND3SEL = snd3sel_cache;
 }
 
@@ -203,19 +234,25 @@ void DmgSoundPlayer::fill_wave_bank(u32 v0, u32 v1, u32 v2, u32 v3) {
 }
 
 void DmgSoundPlayer::play_wave(u8 length, u16 rate, u8 volume, bool bank64) {
+    bool timed = length != 0;
+    length = 256 - length;
+
+    u16 freq = SFREQ_BUILD(rate, timed, true);
+    u16 control = WAVE_VOLUME(volume) | SSQR_LEN(length);
+    this->play_wave_raw(control, freq, bank64);
+}
+
+void DmgSoundPlayer::play_wave_raw(u16 control, u16 freq, bool bank64) {
     snddscnt_cache |= SDS_DMG100;
     REG_SNDDSCNT = snddscnt_cache;
     REG_SNDSTAT = SSTAT_ENABLE;
 
-    snddmgcnt_cache |= SDMG_LVOL(7) | SDMG_RVOL(7) | SDMG_LWAVE | SDMG_RWAVE;
+    snddmgcnt_cache |= SDMG_LVOL(dmg_volume) | SDMG_RVOL(dmg_volume) | SDMG_LWAVE | SDMG_RWAVE;
     REG_SNDDMGCNT = snddmgcnt_cache;
 
-    bool timed = length != 0;
-    length = 256 - length;
-
-    REG_SND3FREQ = SFREQ_BUILD(rate, timed, true);
-    REG_SND3CNT = ((volume & 0x3) << 0xD) | SSQR_LEN(length);
-    snd3sel_cache = (bank64 ? (1 << 5) : 0) | (snd3sel_cache & (1 << 6)) | (1 << 7);
+    REG_SND3FREQ = freq;
+    REG_SND3CNT = control;
+    snd3sel_cache = (bank64 ? WAVE_BANK64 : WAVE_BANK32) | (snd3sel_cache & WAVE_BANK_SELECT_MASK) | WAVE_ENABLE;
     REG_SND3SEL = snd3sel_cache;
 }
 
@@ -233,6 +270,116 @@ void DmgSoundPlayer::stop_noise() {
 
 void DmgSoundPlayer::stop_wave() {
     REG_SNDDMGCNT &= ~(SDMG_LWAVE | SDMG_RWAVE);
-    //snd3sel_cache &= ~(1 << 7);
+    //snd3sel_cache &= ~WAVE_ENABLE;
     //REG_SND3SEL = snd3sel_cache;
+}
+
+void DmgSoundPlayer::set_volume(u8 volume) {
+    dmg_volume = volume > 7 ? 7 : volume;
+    snddmgcnt_cache &= ~(SDMG_LVOL(7) | SDMG_RVOL(7));
+    snddmgcnt_cache |= SDMG_LVOL(dmg_volume) | SDMG_RVOL(dmg_volume);
+    REG_SNDDMGCNT = snddmgcnt_cache;
+}
+
+// ============================ MusicPlayer ============================
+
+MusicPlayer music_player;
+
+void *music_cmd_ptr = nullptr;
+void *music_end_ptr = nullptr;
+
+static void loop_music_player_data() {
+    if (music_cmd_ptr == nullptr) {
+        return;
+    }
+
+    MusicData::music_command_data *cmd = (MusicData::music_command_data*)music_cmd_ptr;
+    while ((u32)music_cmd_ptr < (u32)music_end_ptr && cmd->type != MusicData::WAIT) {
+        switch (cmd->type)
+        {
+            case MusicData::SQR1:
+                dmg_sound_player.play_square1_raw(
+                    cmd->param.note.control,
+                    cmd->param.note.freq,
+                    cmd->param.note.sweep);
+                break;
+            case MusicData::SQR2:
+                dmg_sound_player.play_square2_raw(
+                    cmd->param.note.control,
+                    cmd->param.note.freq);
+                break;
+            case MusicData::WAVE:
+                dmg_sound_player.play_wave_raw(
+                    cmd->param.note.control,
+                    cmd->param.note.freq,
+                    false);
+                break;
+            case MusicData::NOISE:
+                dmg_sound_player.play_noise_raw(
+                    cmd->param.note.control,
+                    cmd->param.note.freq);
+                break;
+            case MusicData::STOP_SQR1:
+                dmg_sound_player.stop_square1();
+                break;
+            case MusicData::STOP_SQR2:
+                dmg_sound_player.stop_square2();
+                break;
+            case MusicData::STOP_WAVE:
+                dmg_sound_player.stop_wave();
+                break;
+            case MusicData::STOP_NOISE:
+                dmg_sound_player.stop_noise();
+                break;
+            case MusicData::SET_WAVE:
+                dmg_sound_player.fill_wave_bank(
+                    cmd->param.wave_data[0] | ((u32)cmd->param.wave_data[1] << 16),
+                    cmd->param.wave_data[2] | ((u32)cmd->param.wave_data[3] << 16),
+                    cmd->param.wave_data[4] | ((u32)cmd->param.wave_data[5] << 16),
+                    cmd->param.wave_data[6] | ((u32)cmd->param.wave_data[7] << 16));
+                dmg_sound_player.swap_wave_bank();
+                break;
+            case MusicData::GOTO:
+                music_cmd_ptr = (void*)((u8*)music_cmd_ptr + cmd->param.word_offset * 2);
+                break;
+        }
+
+        music_cmd_ptr = (void*)((u8*)music_cmd_ptr + cmd->length);
+        cmd = (MusicData::music_command_data*)music_cmd_ptr;
+    }
+
+    if ((u32)music_cmd_ptr >= (u32)music_end_ptr) {
+        return;
+    }
+
+    if (cmd->type == MusicData::WAIT) {
+        music_cmd_ptr = (void*)((u8*)music_cmd_ptr + cmd->length);
+        
+        REG_TM3D = 0xFFFF - cmd->param.time;
+        REG_TM3CNT = 0;
+        REG_TM3CNT = TM_ENABLE | TM_FREQ_256 | TM_IRQ;
+        return;
+    }
+
+    REG_TM3CNT = 0;
+    irq_delete(II_TIMER3);
+}
+
+static void music_player_timer3_isr() {
+    loop_music_player_data();
+}
+
+void MusicPlayer::play(MusicData music) {
+    music_cmd_ptr = (void*)music.data;
+    music_end_ptr = (void*)((u8*)music.data + music.size);
+    irq_add(II_TIMER3, music_player_timer3_isr);
+
+    loop_music_player_data();
+}
+
+void MusicPlayer::stop() {
+    music_cmd_ptr = nullptr;
+    music_end_ptr = nullptr;
+    REG_TM3CNT = 0;
+    irq_delete(II_TIMER3);
 }

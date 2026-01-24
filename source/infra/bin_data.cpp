@@ -50,3 +50,7 @@ FontData::FontData(const uint8_t *data)
 SoundData::SoundData(const uint8_t *data, const u32 size)
     : data((void*)data), size(size) {
 }
+
+MusicData::MusicData(const uint8_t *data, const u32 size)
+    : data((void*)data), size(size) {
+}

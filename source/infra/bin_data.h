@@ -166,4 +166,38 @@ class SoundData {
 		const u32 size;
 };
 
+class MusicData {
+	public:
+		enum {
+			SQR1 = 0,
+			SQR2 = 1,
+			WAVE = 2,
+			NOISE = 3,
+			STOP_SQR1 = 4,
+			STOP_SQR2 = 5,
+			STOP_WAVE = 6,
+			STOP_NOISE = 7,
+			WAIT = 8,
+			SET_WAVE = 9,
+			GOTO = 10,
+		};
+		struct music_command_data {
+			const u8 length;
+			const u8 type;
+			const union {
+				u16 time; // wait (time+1)/65536s
+				s16 word_offset; // goto
+				u16 wave_data[8]; // set_wave
+				struct {
+					u16 control;
+					u16 freq;
+					u16 sweep; // square 1 only
+				} note;
+			} param;
+		};
+		MusicData(const uint8_t *data, const u32 size);
+		const void *const data;
+		const u32 size;
+};
+
 #endif

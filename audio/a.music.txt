@@ -1,0 +1,108 @@
+instrument: square1
+type=square
+duty=50%
+volume=1
+#fadeIn=0.2
+fadeOut=0.3
+#sweepStepTime=0.2
+#sweepMultiplier=1.001
+
+instrument: square2
+type=square
+duty=25%
+volume=0.5
+fadeOut=0.25
+
+instrument: noise
+type=noise
+volume=0.5
+fadeOut=0.3
+
+instrument: wave
+type=wave
+volume=1
+# sine wave
+wave=89acdeefffeedca98653211000112356
+
+section: square1-1
+instrument=square1
+octave=4
+# each note per beat
+notesPerBeat=2
+{
+E - E - F - G - G - F - E - D -
+C - C - D - E - E - - D D - x x
+# ----
+E - E - F - G - G - F - E - D -
+C - C - D - E - D - - C C - x x
+}
+
+section: square2-1
+instrument=square2
+octave=5
+notesPerBeat=2
+{
+E - E - F - G - G - F - E - D -
+C - C - D - E - E - - D D - x x
+# ----
+E - E - F - G - G - F - E - D -
+C - C - D - E - D - - C C - x x
+}
+
+section: wave-1
+instrument=wave
+octave=5
+notesPerBeat=2
+{
+E - E - F - G - G - F - E - D -
+C - C - D - E - E - - D D - x x
+# ----
+E - E - F - G - G - F - E - D -
+C - C - D - E - D - - C C - x x
+}
+
+section: noise1-1
+instrument=noise
+octave=2
+notesPerBeat=2
+{
+C x G#v x C x G#v x
+C x G#v x C x G#v x
+C x G#v x C x G#v x
+C x G#v x C x G#v x
+# ----
+C x G#v x C x G#v x
+C x G#v x C x G#v x
+C x G#v x C x G#v x
+C x G#v x C x G#v x
+}
+
+music: mymusic
+{
+bpm:180
+label:start
+# square1,square2,wave,noise
+play:square1-1,square2-1,wave-1,noise1-1
+goto:start
+}
+
+# u8 len;
+# u8 type; wait, sqr1, sqr2, wave, noise, setwave, goto, stop(sqr1,sqr2,wave,noise)
+# wait:
+# u16 time; (n+1)/65536s
+# sqr1:
+# u16 control; u16 freq; u16 sweep;
+# sqr2:
+# u16 control; u16 freq;
+# wave:
+# u16 control; u16 freq;
+# noise：
+# u16 control; u16 freq;
+# setwave:
+# u32 wave[4];
+# goto:
+# s16 offset; by 2-bytes
+# stop(sqr1,sqr2,wave,noise):
+# no arg
+#
+# noise: C - 1, D - 8/7, F - 4/3, G# - 8/5
