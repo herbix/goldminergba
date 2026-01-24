@@ -166,15 +166,15 @@ soundbank.bin soundbank.h : $(AUDIOFILES)
 
 %.png.bin : %.png.txt %.png
 	@echo $(notdir $<)
-	@java -cp $(DEPSDIR)/../tools/gbagfxhelper.jar io.chaofan.gbagfxhelper.GfxHelper $< $(DEPSDIR)
+	@java -cp $(DEPSDIR)/../tools/gbahelper.jar io.chaofan.gbahelper.GfxHelper $< $(DEPSDIR)
 
 %.anim.bin : %.anim.txt %.json
 	@echo $(notdir $<)
-	@java -cp $(DEPSDIR)/../tools/gbagfxhelper.jar io.chaofan.gbagfxhelper.AnimConverter $< $(DEPSDIR)
+	@java -cp $(DEPSDIR)/../tools/gbahelper.jar io.chaofan.gbahelper.AnimConverter $< $(DEPSDIR)
 
 palette.bin : toppanelpalette.png shoppalette.png info_board_palette.png bgpalette.png title_bg_palette.png mineritempalette.png
 	@echo $(notdir $^)
-	@java -cp $(DEPSDIR)/../tools/gbagfxhelper.jar io.chaofan.gbagfxhelper.PaletteMerger $^ $(DEPSDIR)/palette.bin
+	@java -cp $(DEPSDIR)/../tools/gbahelper.jar io.chaofan.gbahelper.PaletteMerger $^ $(DEPSDIR)/palette.bin
 
 -include $(DEPSDIR)/*.d
 #---------------------------------------------------------------------------------------
